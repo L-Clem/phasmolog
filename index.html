@@ -636,8 +636,7 @@ body .signTag{display:inline-block;font:600 .8rem/1.45 var(--sans);color:#bfddff
   font-weight: 650;
   text-decoration: none;
 }
-#matchJump::-webkit-details-marker { display: none; }
-#matchJump:hover { background: var(--btn); }
+.sessionBar #matchJump:hover { background: var(--btn); }
 #matchJump time, .matchStamp, #matchHuntClock {
   color: var(--chosen);
   font: 650 .9375rem/1.35 var(--mono);
@@ -653,11 +652,12 @@ body .signTag{display:inline-block;font:600 .8rem/1.45 var(--sans);color:#bfddff
   border-width: 0 2px 2px 0;
   transform: translateY(-2px) rotate(45deg);
 }
-#matchTracker[open] .matchChevron { transform: translateY(2px) rotate(225deg); }
+#matchJump[aria-expanded="true"] .matchChevron { transform: translateY(2px) rotate(225deg); }
 .matchBody { padding: var(--pad); border-top: 1px solid var(--line); }
 .matchLayout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--pad); }
 .matchJournal { border-inline-start: 1px solid var(--line); padding-inline-start: var(--pad); min-width: 0; }
-.matchClockActions, .matchQuick, .matchFormActions, .matchRowActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.matchClockActions, .matchQuick { display: flex; flex-wrap: wrap; gap: 8px; }
+.matchFormActions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .matchClockActions > button { flex: 1 1 9rem; }
 .matchQuick { margin-top: 10px; }
 #matchTracker button { min-height: 44px; margin: 0; }
@@ -714,7 +714,24 @@ body .signTag{display:inline-block;font:600 .8rem/1.45 var(--sans);color:#bfddff
 .matchStamp { padding-top: 2px; }
 .matchItem[data-kind="hunt"] .matchStamp { color: var(--amber); }
 .matchItem p { margin: 3px 0 0; color: var(--muted); overflow-wrap: anywhere; }
-.matchRowActions { grid-column: 2; gap: 5px; }
+.matchRowActions {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: stretch;
+  gap: 6px;
+}
+.matchRowActions [data-match-action="edit"] { grid-column: 2; }
+.matchRowActions [data-match-action="delete"] { grid-column: 3; }
+.matchJournal { container-type: inline-size; }
+@container (max-width: 25rem) {
+  .matchItem .matchRowActions {
+    grid-column: 1/-1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .matchItem .matchRowActions button { grid-column: auto; }
+  .matchItem .matchRowActions [data-match-action="filter"] { grid-column: 1/-1; }
+}
 #matchTracker .matchRowActions button { min-height: 36px; padding: 4px 8px; font-size: .875rem; }
 .matchRowActions button[aria-pressed="true"] { color: var(--chosen); background: var(--soft); border-color: var(--chosen); }
 #chase #mindPanel #mind { grid-template-columns: minmax(0, 1fr); }
@@ -803,9 +820,20 @@ body main header .copy small.sub { letter-spacing: .12em; font-size: .75rem; }
   border-top: 0;
   border-radius: 0 0 14px 14px;
 }
-.sessionBar #matchTracker { margin: 0; border: 0; background: transparent; }
+.sessionBar #matchTracker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+.sessionBar .matchBody { grid-column: 1/-1; min-width: 0; }
 .sessionBar #matchJump {
   display: flex;
+  background: transparent;
+  border: 0;
+  font-size: 1rem;
   width: fit-content;
   min-height: 64px;
   border-radius: 0 0 0 14px;
@@ -817,13 +845,11 @@ body main header .copy small.sub { letter-spacing: .12em; font-size: .75rem; }
 .sessionBar #matchClock { border-inline-start: 1px solid var(--stroke); padding-inline-start: 16px; }
 #matchTracker[data-hunting] :is(#matchState,#matchClock) { color: var(--amber); }
 .sessionBar .peerToolbar {
-  position: absolute;
-  top: 10px;
-  right: 14px;
+  align-items: center;
   display: flex;
   flex-wrap: nowrap;
   margin: 0;
-  padding: 0;
+  padding: 8px var(--pad) 8px 0;
   border: 0;
   gap: 10px;
 }
@@ -844,7 +870,7 @@ body main header .copy small.sub { letter-spacing: .12em; font-size: .75rem; }
 #matchTimeline { position: relative; scrollbar-gutter: auto; margin-top: 8px; max-height: 20rem; }
 .matchItem { padding-block: 12px; }
 .matchItem p { line-height: 1.45; }
-#matchTracker .matchRowActions button { min-height: 40px; }
+#matchTracker .matchRowActions button { min-height: 44px; line-height: 1.25; }
 #matchTracker [data-match-action="delete"] { color: var(--denied); background: transparent; border-color: transparent; }
 #matchTracker [data-match-action="delete"]:hover { border-color: currentColor; }
 .matchJournalHead .matchCategory select { margin: 0; }
@@ -870,7 +896,29 @@ body main #guide { padding: 14px; margin-bottom: 0; }
 body main #guide h3 { font-size: 1.075rem; }
 body main #guide p { margin: 5px 0 12px; }
 body main #guide .guideTools { margin-top: 9px; padding-top: 8px; }
-body main #guide .guideTools button.link { background: transparent; border-color: transparent; color: var(--muted); }
+body main #guide .guideTools button.link {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  margin: 0;
+  text-wrap: balance;
+}
+body main #guide .answers { align-items: stretch; grid-auto-rows: 1fr; }
+body main #guide .answers button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+#list article .entityActions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; }
+#list article .entityActions button { min-width: 0; margin: 0; }
+#list article .entityActions .readWiki { justify-content: flex-start; text-align: left; }
+body main #entryPanel #ev .row button { align-self: stretch; margin: 0; padding-inline: 3px; }
+body main #entryPanel #ev .row button[aria-pressed=true] { white-space: nowrap; }
+body main #entryPanel #ev .row button[aria-pressed=true]::before { margin-right: 0; }
 body main #guide .guideTools button.link:hover { background: var(--btn); color: var(--chosen); }
 body main #result #findRoom { margin: 12px 0 4px; background: #15292d; padding: 9px 13px; }
 body main #result #findRoom span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
@@ -921,14 +969,18 @@ body main #chase #mindJump { display: grid; grid-template-columns: 22px minmax(0
 @media (max-width: 60rem) {
   .sessionBar #matchJump { width: 100%; min-height: 52px; padding: 9px 15px; gap: 10px; }
   .sessionBar #matchClock { margin-left: auto; padding: 0; border: 0; }
-  .sessionBar .peerToolbar { position: static; display: grid; grid-template-columns: 1.4fr 1fr; padding: 0 12px 12px; gap: 8px; }
+  .sessionBar #matchTracker { grid-template-columns: minmax(0, 1fr); }
+  .sessionBar .peerToolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    padding: 0 var(--pad) 12px;
+    gap: 8px;
+  }
   .sessionBar #peerBadge { grid-column: 1/-1; order: 1; max-width: none; }
-  .sessionBar .peerToolbar button { justify-content: center; padding: 7px; min-width: 0; font-size: .9rem; }
+  .sessionBar .peerToolbar button { justify-content: center; padding: 7px 3px; min-width: 0; font-size: .9rem; gap: 5px; }
   .sessionBar #matchToggle { min-width: 0; }
-  .sessionBar #matchTracker[open] .matchBody { padding-bottom: 14px; }
-  .sessionBar:has(#matchTracker[open]) .peerToolbar { position: absolute; top: 54px; left: 0; right: 0; }
-  .sessionBar #matchTracker[open] #matchJump { margin-bottom: 58px; }
-  .sessionBar:has(#peerBadge:not(:empty)) #matchTracker[open] #matchJump { margin-bottom: 105px; }
+
 }
 @media (max-width: 40rem) {
   body main header .copy { padding: 17px 15px; }
@@ -945,8 +997,14 @@ body main #chase #mindJump { display: grid; grid-template-columns: 22px minmax(0
   .matchFields { gap: 12px; }
   #matchTracker .matchRowActions button { padding-inline: 7px; }
 }
+@media (max-width: 27rem) {
+  .sessionBar #peerOpen svg { display: none; }
+  .sessionBar #matchJump { flex-wrap: wrap; gap: 6px; }
+  .sessionBar #matchJump .sessionTitle { margin-right: auto; }
+  .sessionBar #matchClock { margin-left: 0; }
+}
 @media (max-width: 23rem) {
-  .sessionTitle svg, .sessionBar #peerOpen svg { display: none; }
+  .sessionTitle svg { display: none; }
   body main .rail .actionStrip :is(button,#reset), html body main #entryPanel>nav button { font-size: .78rem; }
   html body main #entryPanel>nav:not(:has([hidden])) { grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.9fr); padding: 4px; gap: 1px; }
   html body main #entryPanel>nav button { min-width: 0; padding-inline: 1px; }
@@ -958,6 +1016,93 @@ body main #chase #mindJump { display: grid; grid-template-columns: 22px minmax(0
 }
 @media (prefers-reduced-motion: reduce) {
   html body *, html { scroll-behavior: auto !important; transition: none !important; }
+}
+
+/* Navigation et actions des fiches */
+body :is(#wiki,#learn,#roomsDialog) :is(.whead,.roomHeader) {
+  padding: 12px clamp(14px, 2vw, 22px);
+}
+body :is(#wiki,#learn) .whead .top,
+body #roomsDialog .roomHeader {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 44px;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+body :is(#wikiTitle,#learnTitle,#roomHeading) {
+  margin: 0;
+  font: 680 1.35rem/1.2 var(--sans);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+body :is(#wiki,#learn,#roomsDialog) :is(#wikiClose,#learnClose,#roomsClose) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  font: 500 1.5rem/1 var(--sans);
+}
+body :is(#wiki,#learn) .whead .wtools {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+body :is(#wiki,#learn) .whead .wtools:not(:has(button:not([hidden]))) { display: none; }
+body :is(#wiki,#learn) .wtools button { margin: 0; min-height: 44px; }
+body :is(#wiki,#learn) :is(.relatedEntities,#learnContent .wtools) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 12rem),1fr));
+  align-items: stretch;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+body :is(#wiki,#learn) :is(.relatedEntities,#learnContent .wtools) button {
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+#wiki .wchecks {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 9rem;
+  gap: 10px 8px;
+  align-items: stretch;
+}
+#wiki .wchecks button { min-width: 0; margin: 0; min-height: 44px; }
+#wiki .wchecks .lessonLink { padding: 8px; text-align: center; border: 1px solid var(--stroke); }
+#wiki .wchecks p { grid-column: 1/-1; }
+#learn #learnToggle { width: 100%; margin: 0; min-height: 44px; }
+#roomsDialog :is(#roomPhase,#roomEditor) .top {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+#roomsDialog :is(#roomPhase,#roomEditor) .top :is(button,h3) { margin: 0; }
+#roomsDialog :is(#roomPhase,#roomEditor) .top button { min-height: 44px; }
+#roomsDialog :is(#roomForm,#roomTempForm)>div {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 5.5rem;
+  gap: 8px;
+  align-items: stretch;
+}
+#roomsDialog :is(#roomForm,#roomTempForm)>div :is(input,button) {
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
+}
+@media (max-width: 40rem) {
+  #wiki .wchecks { grid-template-columns: minmax(0,1fr); gap: 6px; }
+  #wiki .wchecks .lessonLink { margin-bottom: 10px; }
+  #roomsDialog #roomPhase .top { grid-template-columns: minmax(0,1fr); }
+  #roomsDialog #roomEditor .top button { max-width: 7rem; }
+  body :is(#wiki,#learn,#roomsDialog) :is(#wikiTitle,#learnTitle,#roomHeading) { font-size: 1.18rem; }
 }
 
 </style><main><a class="skipTo" href="#entryPanel">Aller à la saisie</a><a class="skipTo" href="#result">Aller au diagnostic</a><div class="mast"><header><svg class="scene" viewBox="0 0 1100 220" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -992,9 +1137,14 @@ body main #chase #mindJump { display: grid; grid-template-columns: 22px minmax(0
 <path filter="url(#film)" opacity=".21" d="M0 0h1100v220H0Z"/><path fill="url(#edge)" d="M0 0h1100v220H0Z"/></svg>
 <div class="copy"><div><h1>Carnet d’enquête</h1><small class="sub"><i></i> Phasmophobia · version 0.21</small></div></div><div class="lens" aria-hidden="true"><span>CAM 01</span><svg viewBox="0 0 100 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 13h16l3-4 3 8 4-5h7l3 2 4-11 5 19 5-15 3 6h12l3-6 4 10 4-4h22"/></svg></div></header>
 <div class="sessionBar">
-<details id="matchTracker">
-<summary id="matchJump"><span class="sessionTitle"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6m-3 0v3m6 2 2-2M12 9v4l3 2M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/></svg>Suivi de partie</span><time id="matchClock" datetime="PT0S">00:00</time><span id="matchState">Prêt</span><span class="matchChevron" aria-hidden="true"></span></summary>
-<div class="matchBody">
+<div id="matchTracker">
+<button type="button" id="matchJump" aria-expanded="false" aria-controls="matchBody"><span class="sessionTitle"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6m-3 0v3m6 2 2-2M12 9v4l3 2M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/></svg>Suivi de partie</span><time id="matchClock" datetime="PT0S">00:00</time><span id="matchState">Prêt</span><span class="matchChevron" aria-hidden="true"></span></button>
+<div class="peerToolbar">
+<button id="peerOpen" type="button" aria-haspopup="dialog" aria-controls="peerDialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 20v-2a6 5 0 0 0-12 0v2M12.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 7m1 3q4 1 4 5"/></svg><span>Partie en équipe</span></button>
+<span id="peerBadge" role="status"></span>
+<button id="matchToggle" type="button">Démarrer le chrono</button>
+</div>
+<div class="matchBody" id="matchBody" hidden>
 <div class="matchLayout">
 <div class="matchEntry">
 <div class="matchClockActions">
@@ -1042,12 +1192,7 @@ body main #chase #mindJump { display: grid; grid-template-columns: 22px minmax(0
 </div>
 </div>
 
-</div></details>
-<div class="peerToolbar">
-<button id="peerOpen" type="button" aria-haspopup="dialog" aria-controls="peerDialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 20v-2a6 5 0 0 0-12 0v2M12.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 7m1 3q4 1 4 5"/></svg><span>Partie en équipe</span></button>
-<span id="peerBadge" role="status"></span>
-<button id="matchToggle" type="button">Démarrer le chrono</button>
-</div>
+</div></div>
 </div></div>
 <div class="rail"><div class="actionStrip">
 <button id="openWiki" aria-label="Entités · Wiki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>Entités</button>
@@ -1101,9 +1246,9 @@ body main #chase #mindJump { display: grid; grid-template-columns: 22px minmax(0
 </section><section hidden id="traits" tabindex="-1"><div class="top"><h2>Comportements</h2><b id="total"></b></div><p>Les signes « Filtrant » écartent les entités incompatibles. Coche-les seulement si le test est confirmé. Les autres indices ajustent le classement.</p><label class="levelFilter"><input type="checkbox" id="hideList">Masquer les comportements experts</label><p><strong>Normal</strong> : tu le vois ou l’entends directement.<br><strong>Expert</strong> : il faut mesurer, chronométrer ou comparer plusieurs chasses.</p><button id="learnTab">Wiki des comportements</button><select id="scope" aria-label="Périmètre des tests"><option value="">Pistes restantes</option><option value="all">Tous les tests</option><option value="picked">Observations cochées</option></select><select id="groupCheck" aria-label="Catégorie de comportement"></select><input type="search" id="search" placeholder="Ex. Aswang, cachette, téléportation…" aria-label="Filtrer les comportements"><p id="obsHint" aria-live="polite"></p><p hidden id="empty">Aucun comportement trouvé.</p><div id="obs" class="obs"></div></section></div>
 <div id="right"><section id="result" tabindex="-1" aria-label="Diagnostic"><h2 id="count" aria-live="polite"></h2><div id="manualExclusions" role="group" aria-label="Entités exclues manuellement" hidden></div><div id="signFilters" hidden></div><button id="matchDiagnostic" type="button" aria-controls="matchTracker" hidden></button><button id="findRoom" type="button" aria-haspopup="dialog" aria-controls="roomsDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V4l11-2v19M16 5h3v16m-7-8v1"/></svg><span>Pièce favorite<small id="roomLine">Localiser la pièce</small></span><b aria-hidden="true">›</b></button><label class="levelFilter"><input type="checkbox" id="hideGuide">Masquer les comportements experts</label><p id="levelNote" role="status"></p><button id="behaviorMode" aria-pressed="false">Questions de comportement</button><div id="guide" tabindex="-1" role="group" aria-label="Question de diagnostic"></div><p id="notice" role="status"></p></section><section id="cards" tabindex="-1" aria-label="Fiches des entités compatibles"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7l3 3h8v12H3zM3 11h18"/></svg>Fiches des entités</h2><div id="list"></div></section></div></div>
 <details><summary>Comment lire les résultats</summary><p>Le diagnostic commence par le sexe quand cette information peut écarter une piste. Il propose ensuite des questions sur la chasse et les comportements des entités restantes. Renseigne les sept preuves dans la rubrique « Preuves ». Les tests associés restent disponibles dans « Comportements ». Passer une question conserve toutes les pistes. « Exclure » retire une entité pour cette enquête. Pour la réintégrer, touche son nom dans les exclusions manuelles. Les observations cochées dans le wiki et le diagnostic sont synchronisées. Deux indices proches ont un poids limité pour ne pas compter deux fois le même événement. Un comportement marqué « Filtrant » ne garde que les pistes compatibles. Le Mimic reste possible si ses preuves lui permettent de reproduire le signe. Les autres observations ajustent le classement. « Non observé » n’élimine rien.</p><p>Un sexe masculin confirmé exclut la Banshee et le Dayan. Un sexe féminin reste compatible avec toutes les entités. Vérifie l’icône du journal. La voix de la Spirit Box et les apparences saisonnières ne suffisent pas.</p><p>Les vitesses affichées intègrent le réglage de la partie et la lune de sang, avant accélération progressive. Les barres séparent des vitesses distinctes. La vitesse normale est estimée entre 1,60 et 1,80 m/s à 100 %. La mesure chiffrée accepte un écart de 0,09 m/s à 100 %. Le classement privilégie les comportements caractéristiques, puis la concordance des vitesses et des conditions de chasse. Les seuils de santé mentale sont indicatifs. Une chasse maudite désactive cette comparaison.</p><p>Chaque fiche indique les trois preuves possibles en mode complet. En mode réduit, une preuve exclue peut être masquée. Le filtre examine toutes les combinaisons visibles autorisées. Le diagnostic affiche les preuves possibles dans la partie. Le wiki conserve les caractéristiques générales. Une observation devenue incompatible est ignorée jusqu’au rétablissement des réglages. Une exclusion vise les preuves visibles de ce contrat. Les critères de chasse servent au classement, sans exclusion définitive. Les seuils sont approximatifs et les mesures de santé du camion peuvent fluctuer. Un pouvoir spécial ou une imitation peut produire une chasse atypique. La vitesse de base du Moroï est estimée à partir de la santé moyenne au départ, avant toute modification en chasse. Le Goryo impose les DOTS, le Hantu le gel, l’Obake les UV, le Moroï et le Deogen la Spirit Box dès qu’une preuve est disponible.</p><p>Les orbes du Mimic s’ajoutent au quota, même à zéro preuve. Un comportement concordant place une piste en tête sans fournir de probabilité. Plusieurs signatures différentes justifient de vérifier le Mimic. Les tests proposés supposent les mécaniques habituelles du jeu.</p></details>
-<footer>30 entités · Contrôle du 12 décembre 2026 · <a href="https://www.kineticgames.co.uk/news/phasmophobia-v02100-december-update-patch-notes" target="_blank" rel="noopener">Version 0.21.0.0</a> · <a href="https://davoltamedia.com/en/phasmophobia/ghosts.html" target="_blank" rel="noopener">Vitesses et preuves imposées</a> · <a href="https://phasmophobia.fandom.com/wiki/Difficulty" target="_blank" rel="noopener">Contrats</a> · <a href="https://game.antewise.com/guides/phasmophobia-evidence-cheat-sheet/" target="_blank" rel="noopener">Preuves</a> · <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3635613545" target="_blank" rel="noopener">Comportements</a> · <a href="https://phasmophobia.wattle.wiki/wiki/Ghost_model" target="_blank" rel="noopener">Sexe</a></footer></main><dialog id="wiki" aria-labelledby="wikiTitle"><div class="whead"><div class="top"><small>PHASMOPHOBIA / WIKI</small><button id="wikiClose" autofocus>Fermer ×</button></div><div class="wtools"><button id="wikiBack">← Retour</button><h2 id="wikiTitle" tabindex="-1">Wiki des entités</h2><button id="wikiHome">Les 30 fiches</button></div></div><div id="wikiScroll"><div id="wikiIndex"><input type="search" id="wikiQuery" aria-label="Recherche dans le wiki" placeholder="Nom, preuve ou comportement…"><div id="directory"></div></div><div id="wikiBody"></div><footer>Vitesses des fiches ajustées au contrat. Les exemples à 100 % supposent une météo ordinaire. Les seuils concernent les chasses naturelles. Le Mimic peut reproduire des comportements. <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3635613545" target="_blank" rel="noopener">Guide des mécaniques</a> · <a href="https://www.phasmophobia-fr.com/les-entites/" target="_blank" rel="noopener">Phasmophobia FR</a></footer></div></dialog>
-<dialog id="learn" aria-labelledby="learnTitle"><div class="whead"><div class="top"><small>PHASMOPHOBIA / TERRAIN</small><button id="learnClose" autofocus>Fermer ×</button></div><div class="wtools"><button id="learnBack">← Index</button><h2 id="learnTitle" tabindex="-1">Wiki des comportements</h2></div></div><div id="learnScroll"><div id="learnTools"><label class="levelFilter"><input type="checkbox" id="hideWiki">Masquer les comportements experts</label><p>Recherche un signe, une entité ou un outil. Chaque fiche explique quoi noter et quoi éviter de confondre.</p><input type="search" id="learnSearch" placeholder="Ex. cri, sel, EMF, cachette…" aria-label="Recherche dans le wiki des comportements"><div class="twocol"><select id="learnCat" aria-label="Thème"></select><select id="learnMode" aria-label="Filtre du wiki"><option value="">Toutes les fiches</option><option value="live">Pistes restantes</option><option value="picked">Observations cochées</option></select></div><p id="learnCount" aria-live="polite"></p></div><div id="learnContent"></div></div></dialog><dialog id="roomsDialog" aria-labelledby="roomHeading">
-<div class="roomHeader"><div><small>DIAGNOSTIC / TERRAIN</small><h2 id="roomHeading">Pièce favorite</h2></div><button id="roomsClose" aria-label="Fermer la recherche">×</button></div>
+<footer>30 entités · Contrôle du 12 décembre 2026 · <a href="https://www.kineticgames.co.uk/news/phasmophobia-v02100-december-update-patch-notes" target="_blank" rel="noopener">Version 0.21.0.0</a> · <a href="https://davoltamedia.com/en/phasmophobia/ghosts.html" target="_blank" rel="noopener">Vitesses et preuves imposées</a> · <a href="https://phasmophobia.fandom.com/wiki/Difficulty" target="_blank" rel="noopener">Contrats</a> · <a href="https://game.antewise.com/guides/phasmophobia-evidence-cheat-sheet/" target="_blank" rel="noopener">Preuves</a> · <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3635613545" target="_blank" rel="noopener">Comportements</a> · <a href="https://phasmophobia.wattle.wiki/wiki/Ghost_model" target="_blank" rel="noopener">Sexe</a></footer></main><dialog id="wiki" aria-labelledby="wikiTitle"><div class="whead"><div class="top"><h2 id="wikiTitle" tabindex="-1">Wiki des entités</h2><button id="wikiClose" aria-label="Fermer le wiki des entités" autofocus>×</button></div><div class="wtools"><button id="wikiBack">← Retour</button><button id="wikiHome">Les 30 fiches</button></div></div><div id="wikiScroll"><div id="wikiIndex"><input type="search" id="wikiQuery" aria-label="Recherche dans le wiki" placeholder="Nom, preuve ou comportement…"><div id="directory"></div></div><div id="wikiBody"></div><footer>Vitesses des fiches ajustées au contrat. Les exemples à 100 % supposent une météo ordinaire. Les seuils concernent les chasses naturelles. Le Mimic peut reproduire des comportements. <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3635613545" target="_blank" rel="noopener">Guide des mécaniques</a> · <a href="https://www.phasmophobia-fr.com/les-entites/" target="_blank" rel="noopener">Phasmophobia FR</a></footer></div></dialog>
+<dialog id="learn" aria-labelledby="learnTitle"><div class="whead"><div class="top"><h2 id="learnTitle" tabindex="-1">Wiki des comportements</h2><button id="learnClose" aria-label="Fermer le wiki des comportements" autofocus>×</button></div><div class="wtools"><button id="learnBack">← Index</button></div></div><div id="learnScroll"><div id="learnTools"><label class="levelFilter"><input type="checkbox" id="hideWiki">Masquer les comportements experts</label><p>Recherche un signe, une entité ou un outil. Chaque fiche explique quoi noter et quoi éviter de confondre.</p><input type="search" id="learnSearch" placeholder="Ex. cri, sel, EMF, cachette…" aria-label="Recherche dans le wiki des comportements"><div class="twocol"><select id="learnCat" aria-label="Thème"></select><select id="learnMode" aria-label="Filtre du wiki"><option value="">Toutes les fiches</option><option value="live">Pistes restantes</option><option value="picked">Observations cochées</option></select></div><p id="learnCount" aria-live="polite"></p></div><div id="learnContent"></div></div></dialog><dialog id="roomsDialog" aria-labelledby="roomHeading">
+<div class="roomHeader"><h2 id="roomHeading">Pièce favorite</h2><button id="roomsClose" aria-label="Fermer la recherche">×</button></div>
 <div class="roomScroll" id="roomScroll">
 <div class="favStatus">
 <label class="levelFilter"><input id="favFound" type="checkbox" aria-controls="favOptions">J’ai trouvé la pièce favorite</label>
@@ -1843,7 +1988,7 @@ if(q){
 const [key,title,help,buttons]=q;
 html='<h3>'+(key.startsWith('check:')?badge(lookup.get(key.slice(6))):'')+title+'</h3><p>'+help+'</p><div class="answers">'+buttons.map(([v,label,n])=>'<button data-q="'+key+'" data-a="'+v+'">'+label+(n===undefined?'':'<span>'+n+' piste'+(n<=1?' écartée':'s écartées')+'</span>')+'</button>').join('')+'</div><button class="link" data-q="'+key+'" data-a="skip">'+guideIcon('skip')+'<span>Passer la question</span></button>';
 }else if(c>1)html='<p>Aucune autre question pour départager ces pistes avec les filtres actuels.'+(hideExpert?' Réaffiche les comportements experts pour élargir les tests.':'')+'</p><button class="link" data-action="traits">'+guideIcon('traits')+'<span>Voir les comportements</span></button>';
-if(q&&q[0].startsWith('check:'))html+='<button class="link" data-action="learn" data-id="'+q[0].slice(6)+'">'+guideIcon('learn')+'<span>Comment le détecter ?</span></button><button class="link" data-action="traits">'+guideIcon('traits')+'<span>Parcourir les observations</span></button>';if(skip.size&&c>1)html+='<button class="link" data-action="retry">'+guideIcon('retry')+'<span>Revoir les questions passées</span></button>';
+if(q&&q[0].startsWith('check:'))html+='<button class="link" data-action="learn" data-id="'+q[0].slice(6)+'">'+guideIcon('learn')+'<span>Comment le détecter ?</span></button><button class="link" data-action="traits">'+guideIcon('traits')+'<span>Parcourir les observations</span></button>';if(skip.size&&c>1)html+='<button class="link" data-action="retry">'+guideIcon('retry')+'<span>Revoir les questions passées</span></button>';
 if(trail.length)html+='<button class="link" data-action="undo">'+guideIcon('undo')+'<span>Annuler la dernière réponse</span></button>';
 let toolsAt=html.indexOf('<button class="link"');if(toolsAt>=0)html=html.slice(0,toolsAt)+'<div class="guideTools">'+html.slice(toolsAt)+'</div>';
 $('guide').hidden=!html;if($('guide').innerHTML!==html)$('guide').innerHTML=html;
@@ -2282,7 +2427,7 @@ let live=activePicks(),w=book[t],n=+val('limit'),remaining=solve(n,states).find(
 let applicable=checks.filter(x=>allowed(x)&&x.types.includes(t)&&(scopeFor(x,live).direct.includes(t)&&canMark(x,live)||seen.has(x.id)));
 let selected=w.links.find(x=>viable.includes(x))||viable.find(x=>x!==t)||links[0];
 let proofLine=(n===0?'Ce contrat n’affiche aucune preuve ordinaire.':n<3?'Sur ce contrat, '+n+' preuve'+(n>1?'s':'')+' ordinaire'+(n>1?'s':'')+' sur 3.':'Les 3 preuves ordinaires peuvent apparaître.')+(t==='Le Mimic'?' Orbes bonus en plus.':'')+(remaining?' '+proofText(remaining):'');
-$('wikiBody').innerHTML='<div class="whero"><small>'+(viable.includes(t)?'Encore possible':'Écartée ici')+'</small><h2>'+w.title+'</h2><small>PREUVES DU WIKI</small><div class="wchips">'+tagList(clueList(t))+'</div>'+plainRead(proofLine)+'<div class="twocol"><div><small>VITESSE (CONTRAT)</small>'+speedsFor(t)+'</div><div><small>CHASSE NATURELLE</small>'+threshold(t)+'</div></div>'+plainRead((female.includes(t)?'Féminin seulement.':'Homme ou femme.')+' '+(t==='Le Mimic'?'Vitesse selon imitation.':fixed.includes(t)?'Pas d’accélération progressive en te voyant.':'Peut accélérer en te voyant.'))+'</div><h3>En bref</h3>'+plainRead(w.how)+'<h3>Comment vérifier</h3>'+plainRead(w.test)+'<div class="pitfalls"><h3>À ne pas confondre</h3>'+plainRead(w.trap)+w.links.map(u=>'<button data-entity="'+u+'">'+u+' ↗</button>').join('')+'</div><h3>Tests du carnet</h3><div class="wchecks">'+(applicable.length?'':'<p class="readPara">Aucun test disponible avec ces filtres.</p>')+applicable.map(x=>'<button data-mark="'+x.id+'" aria-pressed="'+seen.has(x.id)+'" '+(!canMark(x,live)&&!seen.has(x.id)?'disabled':'')+'>'+(seen.has(x.id)?'✓ ':'')+x.label+'<small>'+badge(x)+scopeText(x,scopeFor(x,live))+'</small></button><button class="lessonLink" data-read="'+x.id+'">Guide pas à pas</button>').join('')+'</div><h3>Comparer</h3><select aria-label="Autre entité" id="versus">'+links.map(u=>'<option value="'+u+'" '+(u===selected?'selected':'')+'>'+u+(viable.includes(u)?' · ok':'')+'</option>').join('')+'</select><div id="comparison">'+comp(t,selected)+'</div>';
+$('wikiBody').innerHTML='<div class="whero"><small>'+(viable.includes(t)?'Encore possible':'Écartée ici')+'</small><h2>'+w.title+'</h2><small>PREUVES DU WIKI</small><div class="wchips">'+tagList(clueList(t))+'</div>'+plainRead(proofLine)+'<div class="twocol"><div><small>VITESSE (CONTRAT)</small>'+speedsFor(t)+'</div><div><small>CHASSE NATURELLE</small>'+threshold(t)+'</div></div>'+plainRead((female.includes(t)?'Féminin seulement.':'Homme ou femme.')+' '+(t==='Le Mimic'?'Vitesse selon imitation.':fixed.includes(t)?'Pas d’accélération progressive en te voyant.':'Peut accélérer en te voyant.'))+'</div><h3>En bref</h3>'+plainRead(w.how)+'<h3>Comment vérifier</h3>'+plainRead(w.test)+'<div class="pitfalls"><h3>À ne pas confondre</h3>'+plainRead(w.trap)+'<div class="relatedEntities">'+w.links.map(u=>'<button data-entity="'+u+'">'+u+' ↗</button>').join('')+'</div></div><h3>Tests du carnet</h3><div class="wchecks">'+(applicable.length?'':'<p class="readPara">Aucun test disponible avec ces filtres.</p>')+applicable.map(x=>'<button data-mark="'+x.id+'" aria-pressed="'+seen.has(x.id)+'" '+(!canMark(x,live)&&!seen.has(x.id)?'disabled':'')+'>'+(seen.has(x.id)?'✓ ':'')+x.label+'<small>'+badge(x)+scopeText(x,scopeFor(x,live))+'</small></button><button class="lessonLink" data-read="'+x.id+'">Guide pas à pas</button>').join('')+'</div><h3>Comparer</h3><select aria-label="Autre entité" id="versus">'+links.map(u=>'<option value="'+u+'" '+(u===selected?'selected':'')+'>'+u+(viable.includes(u)?' · ok':'')+'</option>').join('')+'</select><div id="comparison">'+comp(t,selected)+'</div>';
 $('versus').onchange=()=>{$('comparison').innerHTML=comp(t,val('versus'))}
 }
 function openWiki(t=''){
@@ -2947,8 +3092,13 @@ function matchPaint(result, ordered, criteria, count) {
   matchPaintJournal(ordered, criteria);
 }
 
+function setTrackerOpen(open) {
+  $('matchJump').setAttribute('aria-expanded', String(open));
+  $('matchBody').hidden = !open;
+}
+$('matchJump').onclick = () => setTrackerOpen($('matchBody').hidden);
 function matchOpen() {
-  $('matchTracker').open = true;
+  setTrackerOpen(true);
   moveFocus('matchJump');
 }
 function matchEdit(kind, event = null, origin = null) {
