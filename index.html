@@ -661,9 +661,8 @@ body .signTag{display:inline-block;font:600 .8rem/1.45 var(--sans);color:#bfddff
 .matchClockActions > button { flex: 1 1 9rem; }
 .matchQuick { margin-top: 10px; }
 #matchTracker button { min-height: 44px; margin: 0; }
-#matchTracker #matchToggle, #matchTracker #matchSave { color: var(--on); background: var(--chosen); border-color: var(--chosen); }
-#matchTracker #matchToggle:hover, #matchTracker #matchSave:hover { background: var(--paper); border-color: var(--paper); }
-#matchTracker[data-running] #matchToggle { color: var(--paper); background: var(--btn); border-color: var(--stroke); }
+#matchTracker #matchSave { color: var(--on); background: var(--chosen); border-color: var(--chosen); }
+#matchTracker #matchSave:hover { background: var(--paper); border-color: var(--paper); }
 #matchTracker[data-hunting] #matchHunt { color: var(--ink); background: var(--amber); border-color: var(--amber); }
 #matchHuntLive { display: flex; justify-content: space-between; gap: 10px; margin: 9px 0 0; color: var(--amber); }
 #matchHuntClock { color: inherit; }
@@ -787,6 +786,180 @@ body .signTag{display:inline-block;font:600 .8rem/1.45 var(--sans);color:#bfddff
   font: .875rem/1.35 var(--mono);
 }
 #peerMembers { padding-inline-start: 1.3rem; margin-bottom: 0; }
+/* Cadre du carnet et commandes de partie */
+html:not(.highContrast) body {
+  background: radial-gradient(ellipse at 65% 0, #14262d, transparent 56rem), #091115;
+  --line: #324650;
+}
+body main { --pad: 18px; --gap: 14px; }
+body main .mast header { border-radius: 14px 14px 0 0; box-shadow: none; }
+body main header .copy { padding: 18px 24px; }
+body main header .copy h1 { font-size: 2.45rem; letter-spacing: -.035em; font-weight: 720; }
+body main header .copy small.sub { letter-spacing: .12em; font-size: .75rem; }
+.sessionBar {
+  position: relative;
+  background: #101e25;
+  border: 1px solid #42535a;
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+}
+.sessionBar #matchTracker { margin: 0; border: 0; background: transparent; }
+.sessionBar #matchJump {
+  display: flex;
+  width: fit-content;
+  min-height: 64px;
+  border-radius: 0 0 0 14px;
+  padding: 10px 22px;
+  gap: 16px;
+}
+.sessionTitle, .sessionBar #peerOpen { display: inline-flex; align-items: center; gap: 9px; }
+.sessionBar :is(.sessionTitle,#peerOpen) svg { width: 21px; height: 21px; color: var(--aux); flex: none; }
+.sessionBar #matchClock { border-inline-start: 1px solid var(--stroke); padding-inline-start: 16px; }
+#matchTracker[data-hunting] :is(#matchState,#matchClock) { color: var(--amber); }
+.sessionBar .peerToolbar {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  display: flex;
+  flex-wrap: nowrap;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  gap: 10px;
+}
+#peerBadge { order: -1; max-width: 13rem; font-size: .875rem; line-height: 1.3; }
+#peerBadge:empty { display: none; }
+.sessionBar .peerToolbar button { min-height: 44px; margin: 0; padding: 8px 15px; }
+.sessionBar #peerOpen { color: var(--paper); background: transparent; border-color: var(--stroke); }
+.sessionBar #peerOpen:hover { background: var(--btn); border-color: var(--chosen); }
+.sessionBar #matchToggle { min-width: 8rem; font-weight: 650; color: var(--on); background: var(--chosen); border-color: var(--chosen); }
+.sessionBar #matchToggle:hover { background: var(--paper); }
+.sessionBar:has([data-running]) #matchToggle { color: var(--chosen); background: var(--soft); }
+#matchTracker .matchQuick { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+#matchTracker .matchQuick button:last-child { grid-column: 1/-1; }
+#matchTracker .matchQuick button { line-height: 1.25; }
+#matchTracker .matchQuick button[aria-pressed=true] { border-color: var(--chosen); background: var(--soft); color: var(--chosen); }
+#matchTracker #matchHunt { border-color: #9e794e; color: var(--amber); }
+#matchTracker[data-hunting] #matchHunt { color: #20170d; }
+#matchTimeline { position: relative; scrollbar-gutter: auto; margin-top: 8px; max-height: 20rem; }
+.matchItem { padding-block: 12px; }
+.matchItem p { line-height: 1.45; }
+#matchTracker .matchRowActions button { min-height: 40px; }
+#matchTracker [data-match-action="delete"] { color: var(--denied); background: transparent; border-color: transparent; }
+#matchTracker [data-match-action="delete"]:hover { border-color: currentColor; }
+.matchJournalHead .matchCategory select { margin: 0; }
+#matchTracker #matchForm :is(input:not([type=checkbox]),select,textarea) { border-color: var(--stroke); background: var(--ink); }
+#matchTracker #matchForm :is(input,textarea)::placeholder, body dialog :is(input,textarea)::placeholder { color: #a3b8c2; opacity: 1; }
+body :is(button,input,select,textarea,summary,a):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+body :is(button,input,select,textarea,summary) { scroll-margin-block: 12px; }
+body :is(button,summary) { touch-action: manipulation; }
+body :is(dialog, #guide, #list article, .contract) { overflow-wrap: anywhere; }
+body dialog::backdrop { background: #030a10c9; }
+body dialog :is(.whead,.pTop,.roomHeader) { border-bottom-color: var(--line); }
+body dialog :is(.whead,.pTop,.roomHeader) button { min-height: 44px; }
+body dialog :is(#directory,.learnGrid) button { padding: 14px; text-align: left; }
+body dialog :is(.readPara,.whero p,.roomMethod p) { line-height: 1.6; }
+body main :is(#entryPanel,#result,#cards,.contract) { box-shadow: none; }
+body main #entryPanel>nav { display: grid; grid-template-columns: 1fr 1fr 1.52fr; }
+html body main #entryPanel>nav button { border-radius: 8px; font-size: .94rem; box-shadow: none; }
+body main #entryPanel>nav button[aria-pressed=false]:hover { color: var(--paper); background: var(--btn); }
+body main :is(section h2,.contract>summary) { font-size: 1.22rem; letter-spacing: -.02em; }
+body main #count { font-size: 1.5rem; letter-spacing: -.025em; }
+body main :is(#guide,#list article) { background: #16272f; border-color: #39505b; }
+body main #guide { padding: 14px; margin-bottom: 0; }
+body main #guide h3 { font-size: 1.075rem; }
+body main #guide p { margin: 5px 0 12px; }
+body main #guide .guideTools { margin-top: 9px; padding-top: 8px; }
+body main #guide .guideTools button.link { background: transparent; border-color: transparent; color: var(--muted); }
+body main #guide .guideTools button.link:hover { background: var(--btn); color: var(--chosen); }
+body main #result #findRoom { margin: 12px 0 4px; background: #15292d; padding: 9px 13px; }
+body main #result #findRoom span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+body main #result #roomLine { margin: 0; color: var(--aux); }
+body main #result .levelFilter { margin: 0; min-height: 44px; }
+body main #result #behaviorMode { margin: 2px 0 12px; }
+body main #result #notice:not(:empty) { margin: 12px 0 0; border-left-width: 1px; }
+body main #cards>h2 { margin: 0 0 13px; }
+body main #cards #list { padding-right: 4px; }
+body main #list article strong { font-size: 1.2rem; }
+body main #entryPanel #ev .row { padding: 7px 0; min-height: 59px; }
+body main #entryPanel #ev .row button { min-height: 44px; }
+body main #proofHelp { margin: 6px 0 12px; color: var(--muted); }
+#proofResult { display: none; }
+body main #chase #mindJump { display: grid; grid-template-columns: 22px minmax(0,1fr) 12px; gap: 4px 10px; padding: 12px; }
+#chase #mindPreview { grid-column: 2; text-align: left; margin: 0; }
+#chase #mindJump .foldIcon { grid-column: 3; grid-row: 1/3; }
+#chase #mind .mindPick { grid-template-columns: 1fr; }
+#chase #mind .historyBox { border-left: 0; border-top: 1px solid var(--line); }
+@media (min-width: 75rem) {
+  body main { grid-template-columns: minmax(16rem,19rem) minmax(0,1fr) minmax(0,1.12fr); }
+  body main .rail .actionStrip :is(button,#reset) { min-height: 44px; }
+  body main .rail .contractGrid { gap: 9px; padding: 15px; }
+  main #entryPanel>section, main .rail, main #cards #list { overscroll-behavior: auto; }
+}
+@media (min-width: 75rem) and (max-width: 99.999rem) {
+  body main #right { position: static; height: auto; }
+  body main #right>#result { max-height: none; overflow: visible; }
+  body main #right>#cards { flex: auto; }
+  body main #right>#cards #list { max-height: 76dvh; }
+}
+@media (min-width: 100rem) {
+  body main { grid-template-columns: minmax(16rem,18rem) repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 62rem) {
+  body main { --pad: 15px; --gap: 12px; }
+  body main .grid { display: flex; flex-direction: column; gap: var(--gap); }
+  body main #right { display: contents; }
+  body main .grid #result { order: 0; }
+  body main #proofResult { display: block; width: 100%; margin-top: 10px; background: var(--soft); color: var(--chosen); border-color: #55887b; }
+  body main #entryPanel { margin: 0; }
+  body main .rail .actionStrip { margin: 12px 0; }
+  body main .rail .contract { margin: 0 0 12px; }
+  html body #mobileNav :is(button,#jump) { font-size: .75rem; }
+  body main #matchTracker .matchRowActions button { min-height: 44px; }
+  body main :is(input:not([type=checkbox]),textarea,select), body dialog :is(input:not([type=checkbox]),textarea,select) { font-size: 1rem; }
+}
+@media (max-width: 60rem) {
+  .sessionBar #matchJump { width: 100%; min-height: 52px; padding: 9px 15px; gap: 10px; }
+  .sessionBar #matchClock { margin-left: auto; padding: 0; border: 0; }
+  .sessionBar .peerToolbar { position: static; display: grid; grid-template-columns: 1.4fr 1fr; padding: 0 12px 12px; gap: 8px; }
+  .sessionBar #peerBadge { grid-column: 1/-1; order: 1; max-width: none; }
+  .sessionBar .peerToolbar button { justify-content: center; padding: 7px; min-width: 0; font-size: .9rem; }
+  .sessionBar #matchToggle { min-width: 0; }
+  .sessionBar #matchTracker[open] .matchBody { padding-bottom: 14px; }
+  .sessionBar:has(#matchTracker[open]) .peerToolbar { position: absolute; top: 54px; left: 0; right: 0; }
+  .sessionBar #matchTracker[open] #matchJump { margin-bottom: 58px; }
+  .sessionBar:has(#peerBadge:not(:empty)) #matchTracker[open] #matchJump { margin-bottom: 105px; }
+}
+@media (max-width: 40rem) {
+  body main header .copy { padding: 17px 15px; }
+  body main header .copy h1 { font-size: 1.65rem; }
+  body main header .copy small.sub { font-size: .65rem; letter-spacing: .07em; }
+  .sessionBar #matchJump { font-size: .94rem; }
+  .sessionBar #matchClock { font-size: 1rem; }
+  .sessionTitle { gap: 6px; }
+  body main .rail .actionStrip :is(button,#reset) { font-size: .84rem; }
+  html body main #entryPanel>nav button { font-size: .85rem; }
+  body main #entryPanel #ev .row { gap: 6px; }
+  body main #entryPanel #ev .row button { padding-inline: 3px; font-size: .875rem; }
+  body main #entryPanel #ev .row span { line-height: 1.3; }
+  .matchFields { gap: 12px; }
+  #matchTracker .matchRowActions button { padding-inline: 7px; }
+}
+@media (max-width: 23rem) {
+  .sessionTitle svg, .sessionBar #peerOpen svg { display: none; }
+  body main .rail .actionStrip :is(button,#reset), html body main #entryPanel>nav button { font-size: .78rem; }
+  html body main #entryPanel>nav:not(:has([hidden])) { grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.9fr); padding: 4px; gap: 1px; }
+  html body main #entryPanel>nav button { min-width: 0; padding-inline: 1px; }
+  html body #mobileNav :is(button,#jump) { font-size: .65rem; padding-inline: 0; }
+  :root body #mobileNav { gap: 1px; padding-inline: 2px; grid-template-columns: 1fr 1fr .85fr 1.25fr 1fr; }
+  #jumpCount { left: auto; right: 0; width: max-content; white-space: nowrap; padding-inline: 3px; }
+  body main #entryPanel #ev .row { grid-template-columns: minmax(0,1fr) repeat(2,4.2rem); }
+  body main #entryPanel #ev .row span { grid-column: auto; overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body *, html { scroll-behavior: auto !important; transition: none !important; }
+}
+
 </style><main><a class="skipTo" href="#entryPanel">Aller à la saisie</a><a class="skipTo" href="#result">Aller au diagnostic</a><div class="mast"><header><svg class="scene" viewBox="0 0 1100 220" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <radialGradient id="fog" cx=".62" cy=".53" r=".55"><stop stop-color="#b6d6c6"/><stop offset=".35" stop-color="#5a8787"/><stop offset=".8" stop-color="#203e4a"/><stop offset="1" stop-color="#0b141a"/></radialGradient>
 <linearGradient id="edge"><stop stop-color="#0b141a"/><stop offset=".43" stop-color="#0b141a" stop-opacity="0"/></linearGradient>
@@ -818,17 +991,13 @@ body .signTag{display:inline-block;font:600 .8rem/1.45 var(--sans);color:#bfddff
 <path d="M225 175Q428 151 639 186L380 175zM920 167l-167 29 337-27z" fill="#bbded7" opacity=".11"/>
 <path filter="url(#film)" opacity=".21" d="M0 0h1100v220H0Z"/><path fill="url(#edge)" d="M0 0h1100v220H0Z"/></svg>
 <div class="copy"><div><h1>Carnet d’enquête</h1><small class="sub"><i></i> Phasmophobia · version 0.21</small></div></div><div class="lens" aria-hidden="true"><span>CAM 01</span><svg viewBox="0 0 100 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 13h16l3-4 3 8 4-5h7l3 2 4-11 5 19 5-15 3 6h12l3-6 4 10 4-4h22"/></svg></div></header>
+<div class="sessionBar">
 <details id="matchTracker">
-<summary id="matchJump"><span>Suivi de partie</span><time id="matchClock" datetime="PT0S">00:00</time><span id="matchState">Prêt</span><span class="matchChevron" aria-hidden="true"></span></summary>
+<summary id="matchJump"><span class="sessionTitle"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6m-3 0v3m6 2 2-2M12 9v4l3 2M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/></svg>Suivi de partie</span><time id="matchClock" datetime="PT0S">00:00</time><span id="matchState">Prêt</span><span class="matchChevron" aria-hidden="true"></span></summary>
 <div class="matchBody">
-<div class="peerToolbar">
-<button id="peerOpen" type="button" aria-haspopup="dialog" aria-controls="peerDialog">Partie en équipe</button>
-<span id="peerBadge" role="status"></span>
-</div>
 <div class="matchLayout">
 <div class="matchEntry">
 <div class="matchClockActions">
-<button id="matchToggle" type="button">Démarrer le chrono</button>
 <button id="matchHunt" type="button" aria-describedby="matchHuntLive">Début de chasse</button>
 </div>
 <p id="matchHuntLive" hidden>Chasse en cours <time id="matchHuntClock" datetime="PT0S">00:00</time></p>
@@ -873,7 +1042,13 @@ body .signTag{display:inline-block;font:600 .8rem/1.45 var(--sans);color:#bfddff
 </div>
 </div>
 
-</div></details></div>
+</div></details>
+<div class="peerToolbar">
+<button id="peerOpen" type="button" aria-haspopup="dialog" aria-controls="peerDialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 20v-2a6 5 0 0 0-12 0v2M12.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 7m1 3q4 1 4 5"/></svg><span>Partie en équipe</span></button>
+<span id="peerBadge" role="status"></span>
+<button id="matchToggle" type="button">Démarrer le chrono</button>
+</div>
+</div></div>
 <div class="rail"><div class="actionStrip">
 <button id="openWiki" aria-label="Entités · Wiki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>Entités</button>
 <button id="learnHeader" aria-label="Comportements · Wiki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Comportements</button>
@@ -885,7 +1060,7 @@ body .signTag{display:inline-block;font:600 .8rem/1.45 var(--sans);color:#bfddff
 <label>Vitesse de l’entité (%)<select id="factor"><option value="50" >50 %</option><option value="75" >75 %</option><option value="100" selected>100 %</option><option value="125" >125 %</option><option value="150" >150 %</option></select></label>
 </div><label class="moon"><input type="checkbox" id="moon"> Lune de sang (+15 %)</label>
 </div></details></div>
-<div id="mobileNav" role="navigation" aria-label="Raccourcis"><button id="toContract" data-target="contractDetails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 6h4m4 0h12M2 12h12m4 0h4M2 18h6m4 0h10"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg><span>Contrat</span></button><button id="toEntry" data-target="entryPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 12l2 2 4-4M8 17h8"/></svg><span>Indices</span></button><button id="toMatch" data-target="matchTracker" aria-controls="matchTracker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4M12 2v3M18.5 6l1-1"/></svg><span>Suivi</span></button><button id="toGuide" data-target="result"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0M15.2 15.2 21 21M8 10.5h5M10.5 8v5"/></svg><span>Diagnostic</span></button><button id="jump" data-target="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h11a2 2 0 0 1 2 2v11M3 8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 12h6M7 16h4"/></svg><span id="jumpLabel">Fiches</span><b id="jumpCount"></b></button></div><div class="grid"><div class="frame" id="entryPanel" tabindex="-1" role="region" aria-label="Saisie des indices"><nav aria-label="Observations"><button aria-pressed="true" data-panel="proof" aria-controls="proof">Preuves</button><button aria-pressed="false" data-panel="chase" aria-controls="chase">Chasse</button><button aria-pressed="false" data-panel="traits" aria-controls="traits">Comportements</button></nav><section id="proof"><div class="top"><h2>Preuves</h2><b id="progress"></b></div><p id="proofHelp"></p><button id="clearPaused" hidden>Oublier les choix en pause</button><div id="ev"></div></section>
+<div id="mobileNav" role="navigation" aria-label="Raccourcis"><button id="toContract" data-target="contractDetails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 6h4m4 0h12M2 12h12m4 0h4M2 18h6m4 0h10"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg><span>Contrat</span></button><button id="toEntry" data-target="entryPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 12l2 2 4-4M8 17h8"/></svg><span>Indices</span></button><button id="toMatch" data-target="matchTracker" aria-controls="matchTracker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4M12 2v3M18.5 6l1-1"/></svg><span>Suivi</span></button><button id="toGuide" data-target="result"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0M15.2 15.2 21 21M8 10.5h5M10.5 8v5"/></svg><span>Diagnostic</span></button><button id="jump" data-target="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h11a2 2 0 0 1 2 2v11M3 8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 12h6M7 16h4"/></svg><span id="jumpLabel">Fiches</span><b id="jumpCount"></b></button></div><div class="grid"><div class="frame" id="entryPanel" tabindex="-1" role="region" aria-label="Saisie des indices"><nav aria-label="Observations"><button aria-pressed="true" data-panel="proof" aria-controls="proof">Preuves</button><button aria-pressed="false" data-panel="chase" aria-controls="chase">Chasse</button><button aria-pressed="false" data-panel="traits" aria-controls="traits">Comportements</button></nav><section id="proof"><div class="top"><h2>Preuves</h2><b id="progress"></b></div><p id="proofHelp"></p><button id="clearPaused" hidden>Oublier les choix en pause</button><div id="ev"></div><button id="proofResult" type="button" aria-controls="result"></button></section>
 <section hidden id="chase"><h2>Chasse</h2><label>Déclenchement<select id="hunt"><option value="natural">Naturel</option><option value="cursed">Maudit / inconnu</option></select></label><p id="baseline"></p>
 <div class="fields">
 <label>Vitesse observée<select id="pace"><option value="">Inconnue</option><option value="slow">Lente</option><option value="normal">Normale</option><option value="fast">Rapide</option><option value="exact">En m/s</option></select></label>
@@ -924,7 +1099,7 @@ body .signTag{display:inline-block;font:600 .8rem/1.45 var(--sans);color:#bfddff
 <button type="button" id="mindClear">Effacer les relevés</button></div>
 </div></details>
 </section><section hidden id="traits" tabindex="-1"><div class="top"><h2>Comportements</h2><b id="total"></b></div><p>Les signes « Filtrant » écartent les entités incompatibles. Coche-les seulement si le test est confirmé. Les autres indices ajustent le classement.</p><label class="levelFilter"><input type="checkbox" id="hideList">Masquer les comportements experts</label><p><strong>Normal</strong> : tu le vois ou l’entends directement.<br><strong>Expert</strong> : il faut mesurer, chronométrer ou comparer plusieurs chasses.</p><button id="learnTab">Wiki des comportements</button><select id="scope" aria-label="Périmètre des tests"><option value="">Pistes restantes</option><option value="all">Tous les tests</option><option value="picked">Observations cochées</option></select><select id="groupCheck" aria-label="Catégorie de comportement"></select><input type="search" id="search" placeholder="Ex. Aswang, cachette, téléportation…" aria-label="Filtrer les comportements"><p id="obsHint" aria-live="polite"></p><p hidden id="empty">Aucun comportement trouvé.</p><div id="obs" class="obs"></div></section></div>
-<div id="right"><section id="result" tabindex="-1" aria-label="Diagnostic"><div class="kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Diagnostic</div><h2 id="count" aria-live="polite"></h2><div id="manualExclusions" role="group" aria-label="Entités exclues manuellement" hidden></div><div id="signFilters" hidden></div><button id="matchDiagnostic" type="button" aria-controls="matchTracker" hidden></button><button id="findRoom" type="button" aria-haspopup="dialog" aria-controls="roomsDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V4l11-2v19M16 5h3v16m-7-8v1"/></svg><span>Pièce favorite<small id="roomLine">Localiser la pièce</small></span><b aria-hidden="true">›</b></button><label class="levelFilter"><input type="checkbox" id="hideGuide">Masquer les comportements experts</label><p id="levelNote" role="status"></p><button id="behaviorMode" aria-pressed="false">Questions de comportement</button><div id="guide" tabindex="-1" role="group" aria-label="Question de diagnostic"></div><p id="notice" role="status"></p></section><section id="cards" tabindex="-1" aria-label="Fiches des entités compatibles"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7l3 3h8v12H3zM3 11h18"/></svg>Fiches des entités</h2><div id="list"></div></section></div></div>
+<div id="right"><section id="result" tabindex="-1" aria-label="Diagnostic"><h2 id="count" aria-live="polite"></h2><div id="manualExclusions" role="group" aria-label="Entités exclues manuellement" hidden></div><div id="signFilters" hidden></div><button id="matchDiagnostic" type="button" aria-controls="matchTracker" hidden></button><button id="findRoom" type="button" aria-haspopup="dialog" aria-controls="roomsDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V4l11-2v19M16 5h3v16m-7-8v1"/></svg><span>Pièce favorite<small id="roomLine">Localiser la pièce</small></span><b aria-hidden="true">›</b></button><label class="levelFilter"><input type="checkbox" id="hideGuide">Masquer les comportements experts</label><p id="levelNote" role="status"></p><button id="behaviorMode" aria-pressed="false">Questions de comportement</button><div id="guide" tabindex="-1" role="group" aria-label="Question de diagnostic"></div><p id="notice" role="status"></p></section><section id="cards" tabindex="-1" aria-label="Fiches des entités compatibles"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7l3 3h8v12H3zM3 11h18"/></svg>Fiches des entités</h2><div id="list"></div></section></div></div>
 <details><summary>Comment lire les résultats</summary><p>Le diagnostic commence par le sexe quand cette information peut écarter une piste. Il propose ensuite des questions sur la chasse et les comportements des entités restantes. Renseigne les sept preuves dans la rubrique « Preuves ». Les tests associés restent disponibles dans « Comportements ». Passer une question conserve toutes les pistes. « Exclure » retire une entité pour cette enquête. Pour la réintégrer, touche son nom dans les exclusions manuelles. Les observations cochées dans le wiki et le diagnostic sont synchronisées. Deux indices proches ont un poids limité pour ne pas compter deux fois le même événement. Un comportement marqué « Filtrant » ne garde que les pistes compatibles. Le Mimic reste possible si ses preuves lui permettent de reproduire le signe. Les autres observations ajustent le classement. « Non observé » n’élimine rien.</p><p>Un sexe masculin confirmé exclut la Banshee et le Dayan. Un sexe féminin reste compatible avec toutes les entités. Vérifie l’icône du journal. La voix de la Spirit Box et les apparences saisonnières ne suffisent pas.</p><p>Les vitesses affichées intègrent le réglage de la partie et la lune de sang, avant accélération progressive. Les barres séparent des vitesses distinctes. La vitesse normale est estimée entre 1,60 et 1,80 m/s à 100 %. La mesure chiffrée accepte un écart de 0,09 m/s à 100 %. Le classement privilégie les comportements caractéristiques, puis la concordance des vitesses et des conditions de chasse. Les seuils de santé mentale sont indicatifs. Une chasse maudite désactive cette comparaison.</p><p>Chaque fiche indique les trois preuves possibles en mode complet. En mode réduit, une preuve exclue peut être masquée. Le filtre examine toutes les combinaisons visibles autorisées. Le diagnostic affiche les preuves possibles dans la partie. Le wiki conserve les caractéristiques générales. Une observation devenue incompatible est ignorée jusqu’au rétablissement des réglages. Une exclusion vise les preuves visibles de ce contrat. Les critères de chasse servent au classement, sans exclusion définitive. Les seuils sont approximatifs et les mesures de santé du camion peuvent fluctuer. Un pouvoir spécial ou une imitation peut produire une chasse atypique. La vitesse de base du Moroï est estimée à partir de la santé moyenne au départ, avant toute modification en chasse. Le Goryo impose les DOTS, le Hantu le gel, l’Obake les UV, le Moroï et le Deogen la Spirit Box dès qu’une preuve est disponible.</p><p>Les orbes du Mimic s’ajoutent au quota, même à zéro preuve. Un comportement concordant place une piste en tête sans fournir de probabilité. Plusieurs signatures différentes justifient de vérifier le Mimic. Les tests proposés supposent les mécaniques habituelles du jeu.</p></details>
 <footer>30 entités · Contrôle du 12 décembre 2026 · <a href="https://www.kineticgames.co.uk/news/phasmophobia-v02100-december-update-patch-notes" target="_blank" rel="noopener">Version 0.21.0.0</a> · <a href="https://davoltamedia.com/en/phasmophobia/ghosts.html" target="_blank" rel="noopener">Vitesses et preuves imposées</a> · <a href="https://phasmophobia.fandom.com/wiki/Difficulty" target="_blank" rel="noopener">Contrats</a> · <a href="https://game.antewise.com/guides/phasmophobia-evidence-cheat-sheet/" target="_blank" rel="noopener">Preuves</a> · <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3635613545" target="_blank" rel="noopener">Comportements</a> · <a href="https://phasmophobia.wattle.wiki/wiki/Ghost_model" target="_blank" rel="noopener">Sexe</a></footer></main><dialog id="wiki" aria-labelledby="wikiTitle"><div class="whead"><div class="top"><small>PHASMOPHOBIA / WIKI</small><button id="wikiClose" autofocus>Fermer ×</button></div><div class="wtools"><button id="wikiBack">← Retour</button><h2 id="wikiTitle" tabindex="-1">Wiki des entités</h2><button id="wikiHome">Les 30 fiches</button></div></div><div id="wikiScroll"><div id="wikiIndex"><input type="search" id="wikiQuery" aria-label="Recherche dans le wiki" placeholder="Nom, preuve ou comportement…"><div id="directory"></div></div><div id="wikiBody"></div><footer>Vitesses des fiches ajustées au contrat. Les exemples à 100 % supposent une météo ordinaire. Les seuils concernent les chasses naturelles. Le Mimic peut reproduire des comportements. <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3635613545" target="_blank" rel="noopener">Guide des mécaniques</a> · <a href="https://www.phasmophobia-fr.com/les-entites/" target="_blank" rel="noopener">Phasmophobia FR</a></footer></div></dialog>
 <dialog id="learn" aria-labelledby="learnTitle"><div class="whead"><div class="top"><small>PHASMOPHOBIA / TERRAIN</small><button id="learnClose" autofocus>Fermer ×</button></div><div class="wtools"><button id="learnBack">← Index</button><h2 id="learnTitle" tabindex="-1">Wiki des comportements</h2></div></div><div id="learnScroll"><div id="learnTools"><label class="levelFilter"><input type="checkbox" id="hideWiki">Masquer les comportements experts</label><p>Recherche un signe, une entité ou un outil. Chaque fiche explique quoi noter et quoi éviter de confondre.</p><input type="search" id="learnSearch" placeholder="Ex. cri, sel, EMF, cachette…" aria-label="Recherche dans le wiki des comportements"><div class="twocol"><select id="learnCat" aria-label="Thème"></select><select id="learnMode" aria-label="Filtre du wiki"><option value="">Toutes les fiches</option><option value="live">Pistes restantes</option><option value="picked">Observations cochées</option></select></div><p id="learnCount" aria-live="polite"></p></div><div id="learnContent"></div></div></dialog><dialog id="roomsDialog" aria-labelledby="roomHeading">
@@ -1635,9 +1810,14 @@ if(reset)$('obs').scrollTop=0;$('empty').hidden=!!found}
 $('scope').onchange=$('groupCheck').onchange=$('search').oninput=()=>filter();
 $('mode').onchange=()=>{resetGuide();let i=$('mode').selectedIndex;if(i===5){openProfiles('base')}else{$('factor').value=100;$('moon').checked=false;current='';dirty=false;pending='';$('nickname').value='';for(let id of ['memo',...settings.map(x=>x[0])])$(id).value='';refresh('');info('')}if(i<5)preset(i);updateBar();draw()};
 $('limit').onchange=()=>{resetGuide();changed();draw()};
+$('proofResult').onclick=()=>moveFocus('result');
 $('toContract').onclick=()=>{let d=$('contractDetails');d.open=true;d.querySelector('summary').focus({preventScroll:true});d.scrollIntoView({block:'start'})};
 $('toEntry').onclick=()=>moveFocus('entryPanel');$('toGuide').onclick=()=>moveFocus('result');$('jump').onclick=()=>moveFocus($('cards').hidden?'result':'cards');
-$('reset').onclick=()=>{if(peerLocal)return;peerResetRound();dismissedGhosts.clear();resetRooms();mindReset();matchReset();behavioral=false;resetGuide();panel('proof');states={};held={};contractSignature='';seen.clear();for(let id of inputs){if($(id).tagName==='SELECT')$(id).selectedIndex=0;else $(id).value=''}$('san').disabled=false;if($('mode').selectedIndex!==5)$('moon').checked=false;for(let x of $('obs').querySelectorAll('input'))x.checked=false;$('search').value='';$('scope').value='';$('groupCheck').value='';filter();draw()};
+$('reset').onclick=()=>{if(peerLocal)return;
+const hasProgress = match.events.length || match.since !== null || match.elapsed || mindHistory.length ||
+  seen.size || dismissedGhosts.size || roomBook.length || favoriteKnown || Object.keys(states).length || Object.keys(held).length;
+if (hasProgress && !confirm('Commencer une nouvelle enquête ? Les indices, les pièces et le journal de la partie seront effacés.')) return;
+peerResetRound();dismissedGhosts.clear();resetRooms();mindReset();matchReset();behavioral=false;resetGuide();panel('proof');states={};held={};contractSignature='';seen.clear();for(let id of inputs){if($(id).tagName==='SELECT')$(id).selectedIndex=0;else $(id).value=''}$('san').disabled=false;if($('mode').selectedIndex!==5)$('moon').checked=false;for(let x of $('obs').querySelectorAll('input'))x.checked=false;$('search').value='';$('scope').value='';$('groupCheck').value='';filter();draw()};
 const skip=new Set(),trail=[];
 function resetGuide(){skip.clear();trail.length=0}
 function nextQuestion(r){
@@ -1661,7 +1841,7 @@ const q=nextQuestion(r),c=r.length;
 let html='';
 if(q){
 const [key,title,help,buttons]=q;
-html='<h3>'+(key.startsWith('check:')?badge(lookup.get(key.slice(6))):'')+title+'</h3><p>'+help+'</p><div class="answers">'+buttons.map(([v,label,n])=>'<button data-q="'+key+'" data-a="'+v+'">'+label+(n===undefined?'':'<span>'+n+' piste'+(n===1?' écartée':'s écartées')+'</span>')+'</button>').join('')+'</div><button class="link" data-q="'+key+'" data-a="skip">'+guideIcon('skip')+'<span>Passer la question</span></button>';
+html='<h3>'+(key.startsWith('check:')?badge(lookup.get(key.slice(6))):'')+title+'</h3><p>'+help+'</p><div class="answers">'+buttons.map(([v,label,n])=>'<button data-q="'+key+'" data-a="'+v+'">'+label+(n===undefined?'':'<span>'+n+' piste'+(n<=1?' écartée':'s écartées')+'</span>')+'</button>').join('')+'</div><button class="link" data-q="'+key+'" data-a="skip">'+guideIcon('skip')+'<span>Passer la question</span></button>';
 }else if(c>1)html='<p>Aucune autre question pour départager ces pistes avec les filtres actuels.'+(hideExpert?' Réaffiche les comportements experts pour élargir les tests.':'')+'</p><button class="link" data-action="traits">'+guideIcon('traits')+'<span>Voir les comportements</span></button>';
 if(q&&q[0].startsWith('check:'))html+='<button class="link" data-action="learn" data-id="'+q[0].slice(6)+'">'+guideIcon('learn')+'<span>Comment le détecter ?</span></button><button class="link" data-action="traits">'+guideIcon('traits')+'<span>Parcourir les observations</span></button>';if(skip.size&&c>1)html+='<button class="link" data-action="retry">'+guideIcon('retry')+'<span>Revoir les questions passées</span></button>';
 if(trail.length)html+='<button class="link" data-action="undo">'+guideIcon('undo')+'<span>Annuler la dernière réponse</span></button>';
@@ -1721,7 +1901,7 @@ let info=[];
 if(!r.length&&dismissedGhosts.size)info.push('Réintègre une entité ou retire un indice pour retrouver des preuves possibles.');
 else if(!n)info.push(r.some(g=>g.name==='Le Mimic')||states.o?'Aucune preuve ordinaire. Seul le Mimic peut produire des orbes bonus.':'Aucune preuve disponible. Utilise les comportements.');
 else if(!keys.some(k=>!states[k]&&available[k].show)&&r.length)info.push('Aucune preuve supplémentaire possible. Compare les comportements.');
-else info.push('Choisis une preuve vue ou exclue. Touche encore pour annuler.');
+else info.push('Appuie à nouveau pour annuler.');
 let implied=[...new Set(signRules().map(needProof).filter(k=>k&&states[k]!==1))];if(implied.length)info.push('Preuves requises par les comportements · '+implied.map(k=>E[k]).join(', ')+'.');
 if(Object.keys(held).length)info.push('En pause après changement de contrat ou de sexe : '+Object.keys(held).map(k=>E[k]+(held[k]>0?' (vue)':' (exclue)')).join(', ')+'.');
 $('proofHelp').textContent=info.join(' ');$('clearPaused').hidden=!Object.keys(held).length;
@@ -1766,10 +1946,11 @@ showEvidence(n,dismissedGhosts.size?r:proofPool);renderSigns();paintExclusions()
 $('contractSummary').textContent=[val('mode'),n+' preuve'+(n>1?'s':''),isFriendly()?'Amicale':val('factor')+' %',$('moon').checked?'Lune de sang':'',val('sex')==='m'?'Masculin':val('sex')==='f'?'Féminin':''].filter(Boolean).join(' · ');
 let count=keys.filter(k=>states[k]===1).length;
 let orbBonus=states.o===1&&proofPool.length&&proofPool.every(g=>g.name==='Le Mimic');if(orbBonus)count--;
-$('progress').textContent=count+' indice'+(count>1?'s':'')+' · quota '+n+(orbBonus?' + orbes bonus':'');
+$('progress').textContent=count+' indice'+(count>1?'s':'')+' sur '+n+(orbBonus?' + orbes bonus':'');
 $('total').textContent=seen.size+' / '+checks.length;
 let picked=selectedChecks(),conflict=picked.some(x=>x.w>0&&!canMark(x,r));let matches=r.filter(g=>marked(g.name)),mim=r.some(g=>g.name==='Le Mimic');
 let title=c===1?r[0].name:c?c+' entités compatibles':visible.length?'Toutes les pistes sont exclues':'Indices incompatibles';
+$('proofResult').textContent='Diagnostic · '+title;
 $('count').textContent=title;$('jumpLabel').textContent=c?'Fiches':'Conflit';$('jumpCount').textContent=c||'';$('jump').setAttribute('aria-label',c?'Fiches ('+c+')':'Conflit');
 $('baseline').textContent='Vitesse standard avant détection : '+fmt(1.7*mult())+' m/s. Multiplicateur total × '+String(+mult().toFixed(4)).replace('.',',')+'.';
 let msg=[];
@@ -2306,9 +2487,9 @@ $('nickname').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();saveProfile()
 
 function moveFocus(id){
 let el=$(id);
-if(el&&!el.hidden){el.focus?.({preventScroll:true});el.scrollIntoView?.({block:['entryPanel','result','cards'].includes(id)?'start':'nearest'})}
+if(el&&!el.hidden){el.focus?.({preventScroll:true});el.scrollIntoView?.({block:['entryPanel','result','cards','matchJump'].includes(id)?'start':'nearest'})}
 }
-if(typeof matchMedia==='function')$('contractDetails').open=!matchMedia('(max-width:62rem)').matches;
+if(typeof matchMedia==='function')$('contractDetails').open=matchMedia('(min-width:75rem)').matches;
 if(typeof IntersectionObserver==='function'){
 const shortcuts=[...document.querySelectorAll('#mobileNav [data-target]')],visible=new Map();
 const spy=new IntersectionObserver(entries=>{
@@ -2643,11 +2824,11 @@ function matchPaintClock() {
   const seconds = matchSeconds();
   const running = match.since !== null, hunt = matchActiveHunt();
   matchTimeElement($('matchClock'), seconds);
-  $('matchState').textContent = running ? 'En cours' : seconds || match.events.length ? 'En pause' : 'Prêt';
+  $('matchState').textContent = running ? (hunt ? 'Chasse' : 'En cours') : seconds || match.events.length ? 'En pause' : 'Prêt';
   $('matchTracker').toggleAttribute('data-running', running);
   $('matchTracker').toggleAttribute('data-hunting', !!hunt);
   const control = $('matchToggle');
-  control.textContent = running ? 'Mettre en pause' : seconds || match.events.length ? 'Reprendre' : 'Démarrer le chrono';
+  control.textContent = running ? 'Pause' : seconds || match.events.length ? 'Reprendre' : 'Démarrer';
   control.setAttribute('aria-label', running ? 'Mettre le chrono en pause' : seconds || match.events.length ? 'Reprendre le chrono' : 'Démarrer le chrono');
   $('matchHunt').textContent = hunt ? 'Fin de chasse' : 'Début de chasse';
   $('matchHunt').disabled = isFriendly() && !hunt;
@@ -2782,6 +2963,9 @@ function matchEdit(kind, event = null, origin = null) {
     field.hidden = !field.dataset.matchFor.split(' ').includes(kind);
     for (const control of field.querySelectorAll('input, select')) control.disabled = field.hidden;
   }
+  for (const button of document.querySelectorAll('[data-match-new]')) {
+    button.setAttribute('aria-pressed', String(!editing && button.dataset.matchNew === kind));
+  }
   $('matchAt').value = matchTime(matchEditor.at);
   $('matchEnd').value = matchEditor.end === null ? '' : matchTime(matchEditor.end);
   $('matchEnd').disabled = $('matchEnd').disabled || !!event && event.id === match.active;
@@ -2803,10 +2987,13 @@ function matchEdit(kind, event = null, origin = null) {
   $('matchNoteLabel').textContent = kind === 'note' ? 'Note' : 'Note facultative';
   matchFormError('');
   matchSightingHelp();
-  moveFocus('matchFormTitle');
+  const firstField = {sanity:'matchSanity', note:'matchNote', hunt:'matchAt', sighting:'matchSighting', incense:'matchIncense'};
+  $(firstField[kind]).focus({preventScroll:true});
+  form.scrollIntoView({block:'nearest'});
 }
 function matchClose(returnFocus = true) {
   $('matchForm').hidden = true;
+  for (const button of document.querySelectorAll('[data-match-new]')) button.setAttribute('aria-pressed', 'false');
   matchEditor = null;
   if (returnFocus) (matchReturn?.isConnected ? matchReturn : $('matchJump')).focus({preventScroll:true});
   matchReturn = null;
@@ -2838,6 +3025,7 @@ function matchReset() {
   match = freshMatch();
   matchClose(false);
   $('matchCategory').value = '';
+  $('matchPlayer').value = '1';
   $('matchFeedback').textContent = '';
   matchSave();
 }
@@ -2877,7 +3065,9 @@ $('matchDiagnostic').onclick = $('toMatch').onclick = matchOpen;
 $('matchSeeResult').onclick = () => moveFocus('result');
 $('matchTracker').querySelector('.matchQuick').onclick = event => {
   const button = event.target.closest('[data-match-new]');
-  if (button) matchEdit(button.dataset.matchNew, null, button);
+  if (!button) return;
+  if (button.getAttribute('aria-pressed') === 'true') matchClose();
+  else matchEdit(button.dataset.matchNew, null, button);
 };
 $('matchForm').onsubmit = event => {
   event.preventDefault();
@@ -2915,7 +3105,9 @@ $('matchForm').onsubmit = event => {
   if (val('matchCategory') && val('matchCategory') !== kind) $('matchCategory').value = '';
   matchClose();
   draw();
-  matchAnnounce(old ? 'Événement mis à jour.' : 'Événement ajouté.');
+  const savedRow = $('matchTimeline').querySelector('[data-id="' + record.id + '"]');
+  if (savedRow) $('matchTimeline').scrollTop = savedRow.offsetTop;
+  matchAnnounce((old ? 'Mis à jour' : 'Ajouté') + ' · ' + matchKinds[kind] + ' à ' + matchTime(at));
 };
 $('matchTimeline').onclick = event => {
   const button = event.target.closest('[data-match-action]');
@@ -2927,6 +3119,7 @@ $('matchTimeline').onclick = event => {
   if (action === 'edit') return matchEdit(entry.kind, entry, button);
   let focus = button;
   if (action === 'delete') {
+    if (!confirm('Supprimer cet événement du journal à ' + matchTime(entry.at) + ' ?')) return;
     focus = row.nextElementSibling || row.previousElementSibling;
     if (match.active === entry.id) match.active = null;
     if (matchEditor?.id === entry.id) matchClose(false);
