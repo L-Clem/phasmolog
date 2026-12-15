@@ -670,7 +670,8 @@ body .signTag{display:inline-block;font:600 .8rem/1.45 var(--sans);color:#bfddff
 #matchForm { margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--line); }
 #matchForm h2, .matchJournal h2 { margin: 0; font-size: 1.125rem; }
 .matchFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-block: 10px; }
-#matchForm[data-kind="sighting"] .matchFields label:last-child { grid-column: 1/-1; }
+#matchForm[data-kind="sighting"] .matchFields label:last-child,
+#matchForm[data-kind="sanity"] label[for="matchAt"] { grid-column: 1/-1; }
 #matchForm:is([data-kind="incense"],[data-kind="note"]) .matchFields { grid-template-columns: minmax(0, 1fr); }
 #matchForm label { display: block; min-width: 0; }
 #matchForm textarea {
@@ -844,6 +845,7 @@ body .signTag{display:inline-block;font:600 .8rem/1.45 var(--sans);color:#bfddff
 <label for="matchAt">Temps écoulé (mm:ss)<input id="matchAt" type="text" required maxlength="12" placeholder="04:25" aria-describedby="matchFormError"></label>
 <label for="matchEnd" data-match-for="hunt">Fin de chasse (si connue)<input id="matchEnd" type="text" maxlength="12" placeholder="05:02"></label>
 <label for="matchTrigger" data-match-for="hunt">Déclenchement<select id="matchTrigger"><option value="unknown">Inconnu</option><option value="natural">Naturel confirmé</option><option value="cursed">Maudit</option></select></label>
+<label for="matchPlayer" data-match-for="sanity">Joueur<select id="matchPlayer" required><option id="matchPlayerLegacy" value="team" hidden disabled>Moyenne de l’équipe</option><option value="1" selected>Joueur 1</option><option value="2">Joueur 2</option><option value="3">Joueur 3</option><option value="4">Joueur 4</option></select></label>
 <label for="matchSanity" data-match-for="sanity hunt"><span id="matchSanityLabel">Santé mentale moyenne (%)</span><input id="matchSanity" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="Ex. 54"></label>
 <label for="matchSighting" data-match-for="sighting">Ce que tu as vu<select id="matchSighting" aria-describedby="matchSightingHelp">
 <option value="">Ombre ou silhouette</option>
@@ -855,7 +857,7 @@ body .signTag{display:inline-block;font:600 .8rem/1.45 var(--sans);color:#bfddff
 </select></label>
 </div>
 <p id="matchSightingHelp" data-match-for="sighting"></p>
-<p id="matchSanityHelp" data-match-for="sanity">Pour filtrer, saisis la mesure dans la chasse naturelle correspondante.</p>
+<p id="matchSanityHelp" data-match-for="sanity">Pour filtrer d’après la santé de l’équipe, saisis sa moyenne dans la chasse naturelle correspondante.</p>
 <label class="matchCheck" data-match-for="incense"><input type="checkbox" id="matchIncense">Encens réussi hors chasse</label>
 <label for="matchNote"><span id="matchNoteLabel">Note facultative</span><textarea id="matchNote" rows="2" maxlength="240" placeholder="Pièce, comportement ou contexte…"></textarea></label>
 <p id="matchFormError" role="alert" hidden></p>
@@ -2594,6 +2596,7 @@ function matchValidEvent(e) {
   return !!e && Number.isSafeInteger(e.id) && e.id > 0 && Object.hasOwn(matchKinds, e.kind)
     && time(e.at) && (e.end === null || time(e.end) && e.end >= e.at)
     && (e.sanity === null || Number.isFinite(e.sanity) && e.sanity >= 0 && e.sanity <= 100)
+    && (e.player === undefined || e.kind === 'sanity' && [1, 2, 3, 4].includes(e.player))
     && Object.hasOwn(matchTriggers, e.trigger) && Object.hasOwn(matchSightings, e.sighting)
     && typeof e.note === 'string' && typeof e.confirmed === 'boolean' && typeof e.enabled === 'boolean';
 }
@@ -2711,7 +2714,10 @@ function matchRow(event, test) {
     if (event.sanity !== null) facts.push(mindPercent(event.sanity) + ' au départ');
     if (test.spacing !== null) facts.push(test.spacing + ' s depuis la chasse précédente');
   }
-  if (event.kind === 'sanity') facts.push(mindPercent(event.sanity));
+  if (event.kind === 'sanity') {
+    title += event.player ? ' · Joueur ' + event.player : ' · Moyenne de l’équipe';
+    facts.push(mindPercent(event.sanity));
+  }
   if (event.kind === 'sighting') facts.push(matchSightings[event.sighting]);
   if (event.kind === 'incense') facts.push(event.confirmed ? 'Réussi hors chasse' : 'Effet ou contexte incertain');
   const rowButton = (action, label, attrs = '') =>
@@ -2782,7 +2788,14 @@ function matchEdit(kind, event = null, origin = null) {
   $('matchTrigger').value = matchEditor.trigger;
   $('matchSanity').value = matchEditor.sanity ?? '';
   $('matchSanity').required = kind === 'sanity';
-  $('matchSanityLabel').textContent = kind === 'hunt' ? 'Sanité moyenne juste avant (%)' : 'Santé mentale moyenne (%)';
+  $('matchSanityLabel').textContent = kind === 'hunt' ? 'Sanité moyenne juste avant (%)' : 'Santé mentale (%)';
+  if (kind === 'sanity') {
+    const player = $('matchPlayer'), legacy = $('matchPlayerLegacy');
+    const wasTeamReading = editing && event.player === undefined;
+    legacy.disabled = legacy.hidden = !wasTeamReading;
+    const lastPlayer = Number(player.value) || 1;
+    player.value = wasTeamReading ? 'team' : String(event?.player || lastPlayer);
+  }
   $('matchSighting').value = matchEditor.sighting;
   $('matchIncense').checked = matchEditor.confirmed;
   $('matchNote').value = matchEditor.note;
@@ -2893,6 +2906,11 @@ $('matchForm').onsubmit = event => {
     sighting:kind === 'sighting' ? val('matchSighting') : '',
     confirmed:kind === 'incense' && $('matchIncense').checked
   };
+  if (kind === 'sanity') {
+    const player = Number(val('matchPlayer'));
+    if (player) record.player = player;
+    else delete record.player;
+  }
   matchPut(record);
   if (val('matchCategory') && val('matchCategory') !== kind) $('matchCategory').value = '';
   matchClose();
