@@ -245,8 +245,8 @@ main #guide h3{line-height:1.36;letter-spacing:-.018em;font-size:1.135rem}
 body #guide .guideTools button.link{font-size:.9rem;min-height:44px;line-height:1.3;padding:7px}
 html:not(.highContrast) main #guide .answers button:not(:disabled):not(:hover){background:#213e3c;color:#e3fff5;border:1px solid #55887b}
 html:not(.highContrast) main #guide .answers button[data-a="-1"]:not(:hover){background:#39282a;border-color:#a66a63;color:#ffcec4}
-html:not(.highContrast) main #guide .answers button:not(:disabled):hover,html:not(.highContrast) main #guide .answers button:not(:disabled):hover span{background:var(--chosen);color:var(--on)}
-#guide .answers button span{font-size:.84rem;line-height:1.3}
+html:not(.highContrast) main #guide .answers button:not(:disabled):hover{background:var(--chosen);color:var(--on)}html:not(.highContrast) main #guide .answers button:not(:disabled):hover span{color:var(--on);background:transparent}
+#guide .answers button span{font-size:.84rem;line-height:1.3;transition:background-color .15s,color .15s}
 main #notice{background:#27231d;border-color:#625339;color:#ffdb9e}
 main #notice.warn{background:#301e20;color:#ffc1b5}
 #list{counter-reset:unit}
@@ -319,7 +319,7 @@ body main #entryPanel>nav:not(:has([hidden])) button:last-child{grid-column:auto
 body main .rail .actionStrip :is(button,#reset),html body main #entryPanel>nav button{font-size:.76rem}
 body main #entryPanel>nav:not(:has([hidden])){grid-template-columns:1fr 1fr 1.9fr}
 }
-@media(prefers-reduced-motion:reduce){body button{transition:none}}
+@media(prefers-reduced-motion:reduce){body button,#guide .answers button span{transition:none}}
 @media(min-width:75rem) and (max-width:99.99rem){body main #right{height:auto;max-height:var(--colH)}body main #right>#result{flex:none;max-height:min(65dvh,40rem)}body main #right>#cards{flex:1 1 auto;min-height:min(12rem,26dvh)}}
 @media(min-width:75rem) and (max-height:36rem){body main #right{position:static;max-height:none}body main #right>#result{max-height:none}body main #right>#cards{min-height:24rem}}
 @media(min-width:75rem) and (max-width:82rem){#entryPanel #ev .row{grid-template-columns:23px minmax(0,1fr) repeat(2,4.9rem)}}
