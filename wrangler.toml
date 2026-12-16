@@ -1,5 +1,5 @@
 # Carnet d'enquête : une page statique à la racine, sans script Worker.
-name = "phasmolog"
+name = "phasmo"
 compatibility_date = "2026-12-16"
 
 [assets]
