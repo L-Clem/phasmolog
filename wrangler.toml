@@ -1,2 +1,18 @@
+# Carnet d'enquête : une page statique à la racine, sans script Worker.
+name = "phasmolog"
+compatibility_date = "2026-12-16"
+
+[assets]
+directory = "."
+html_handling = "auto-trailing-slash"
+
 [observability]
-enabled = false
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
