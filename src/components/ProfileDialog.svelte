@@ -23,7 +23,7 @@
   <div class="pTop">
     <div class="profileHeading">
       <small><i></i> {$tr("ProfileDialog.carnet_d_enquete")}</small>
-      <h2 id="profileTitle">{$tr("App.profils_personnalises")}</h2>
+      <h2 id="profileTitle">{$tr("App.reglages_contrat")}</h2>
     </div>
     <button type="button" id="rewardBtn" aria-controls="rewardPage" aria-pressed="false">
       <span id="rewardSmall">{$tr("ProfileDialog.multiplicateur_estime")}</span><strong aria-live="polite" id="liveReward"
@@ -39,7 +39,7 @@
         <path d="M9 5l7 7-7 7" />
       </svg>
     </button>
-    <button id="pClose" aria-label="{$tr("ProfileDialog.fermer_les_profils")}">
+    <button id="pClose" aria-label="{$tr("ProfileDialog.fermer_reglages")}">
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -106,7 +106,7 @@
         aria-hidden="true"
       >
         <path d="M8 4H5v17h14V4h-3M8 3h8v4H8zM9 12h6m-6 4h4" />
-      </svg><span>{$tr("App.contrat")}</span>
+      </svg><span>{$tr("ProfileDialog.lieu")}</span>
     </button>
     <button data-screen="saved" aria-controls="saved">
       <svg
@@ -119,7 +119,7 @@
         aria-hidden="true"
       >
         <path d="M3 6a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v10H3zM3 11h18" />
-      </svg><span><span class="myPrefix">{$tr("ProfileDialog.mes")} </span>{$tr("ProfileDialog.profils")}</span><span id="savedNumber"></span>
+      </svg><span><span class="myPrefix">{$tr("ProfileDialog.mes")}{' '}</span>{$tr("ProfileDialog.profils")}</span><span id="savedNumber"></span>
     </button>
     <div class="pContext">
       <small>{$tr("ProfileDialog.profil_en_cours")}</small><strong id="pCurrent"></strong><span id="pState"></span>
@@ -127,36 +127,58 @@
   </div>
   <div id="pBody" class="locker">
     <div id="base" class="pPage">
-      <label>{$tr('language')}
-        <select id="language" value={$language} disabled={loading} onchange={selectLanguage}>
-          <option value="fr" lang="fr">Français</option>
-          <option value="en" lang="en">English</option>
-        </select>
-      </label>
-      {#if failed}<p role="alert">{$tr('loadError')}</p>{/if}
-      <h3>{$tr("ProfileDialog.reglages_rapides")}</h3>
       <p>{$tr("ProfileDialog.les_changements_s_appliquent_immediatement_a")}</p>
       <div class="profileGroup">
-        <h4>{$tr("ProfileDialog.parametres_de_l_entite")}</h4>
         <div class="fields">
-          <label>{$tr("App.preuves_apportees")}<select id="pLimit"></select></label><label>
-            {$tr("App.vitesse_de_l_entite")}<select id="pFactor"></select>
+          <label>
+            {$tr("App.difficulte")}<select id="mode">
+              <option value="Amateur">{$tr("App.amateur")}</option><option value="Intermédiaire">{$tr("App.intermediaire")}</option><option value="Professionnel" selected>
+                {$tr("App.professionnel")}
+              </option><option value="Cauchemar">{$tr("App.cauchemar")}</option><option value="Démence">{$tr("App.demence")}</option><option value="Personnalisée">{$tr("App.personnalisee")}</option>
+            </select>
+          </label><label>
+            {$tr("App.preuves_apportees")}<select id="limit">
+              <option>3</option><option>2</option><option>1</option><option>0</option>
+            </select>
+          </label>
+          <label>
+            {$tr("App.sexe_de_l_entite")}<select id="sex">
+              <option value="">{$tr("App.inconnu")}</option><option value="f">{$tr("App.feminin")}</option><option value="m">
+                {$tr("App.masculin")}
+              </option>
+            </select>
+          </label>
+          <label>
+            {$tr("App.vitesse_de_l_entite")}<select id="factor">
+              <option value="50">50 %</option><option value="75">75 %</option><option value="100" selected>
+                100 %
+              </option><option value="125">125 %</option><option value="150">150 %</option>
+            </select>
           </label>
         </div>
         <label class="moon">
-          <input type="checkbox" id="pMoon" /><span>{$tr("ProfileDialog.lune_de_sang")} <b>{$tr("ProfileDialog.15_de_vitesse")}</b></span>
+          <input type="checkbox" id="moon" /><span>{$tr("ProfileDialog.lune_de_sang")} <b>{$tr("ProfileDialog.15_de_vitesse")}</b></span>
         </label>
       </div>
       <div class="profileGroup">
         <label for="memo" class="noteTitle">{$tr("ProfileDialog.notes_du_contrat")}</label><textarea
           id="memo"
+          aria-describedby="profileNote"
           rows="3"
           maxlength="1200"
           placeholder="{$tr("ProfileDialog.carte_materiel_consignes_pour_l_equipe")}"></textarea>
+        <p class="pNote" id="profileNote">
+          {$tr("ProfileDialog.le_profil_garde_les_reglages_et")}
+        </p>
       </div>
-      <p class="pNote">
-        {$tr("ProfileDialog.le_profil_garde_les_reglages_et")}
-      </p>
+      <div class="profileGroup">
+        <label for="language" class="noteTitle">{$tr('language')}</label>
+        <select id="language" value={$language} disabled={loading} onchange={selectLanguage}>
+          <option value="fr" lang="fr">Français</option>
+          <option value="en" lang="en">English</option>
+        </select>
+        {#if failed}<p role="alert">{$tr('loadError')}</p>{/if}
+      </div>
     </div>
     <div id="custom"></div>
     <div id="rewardPage" class="pPage" hidden>
@@ -239,7 +261,7 @@
         >
           <path d="M4 3h12l5 5v13H3V3zM8 3v6h8V3M7 21v-8h10v8z" />
         </svg>{$tr("ProfileDialog.enregistrer")}
-      </button><button id="pDone">{$tr("ProfileDialog.retour_a_l_enquete")}</button>
+      </button>
     </div>
   </div>
 </dialog>

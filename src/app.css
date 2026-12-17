@@ -164,19 +164,6 @@ section,
   border-radius: 12px;
   padding: 20px;
 }
-.contract {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
-  gap: 14px;
-  align-items: end;
-  border-radius: 0 0 12px 12px;
-  margin-bottom: 16px;
-  background: #132128;
-}
-.settings,
-.contract .fields {
-  display: contents;
-}
 label {
   font-size: 0.9375rem;
   font-weight: 500;
@@ -396,10 +383,6 @@ a {
   display: none;
 }
 @media (max-width: 980px) {
-  .contract {
-    grid-template-columns: 1fr 1fr 1fr 1fr;
-    gap: 10px;
-  }
   .moon {
     grid-column: span 4;
     min-height: 24px;
@@ -428,10 +411,6 @@ a {
   }
   .frame {
     margin-bottom: 12px;
-  }
-  .contract {
-    grid-template-columns: 1fr 1fr;
-    margin-bottom: 10px;
   }
   .moon {
     grid-column: span 2;
@@ -627,10 +606,6 @@ a {
   .answers button {
     font-size: 0.9375rem;
   }
-}
-#active {
-  color: var(--gold);
-  margin-left: 8px;
 }
 .locker {
   padding-top: 14px;
@@ -1029,12 +1004,6 @@ input:disabled {
 [hidden] {
   display: none !important;
 }
-.contract {
-  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
-}
-.contract:has(#factor:disabled) .moon {
-  grid-column: auto;
-}
 #ev button:disabled {
   opacity: 0.32;
   pointer-events: none;
@@ -1048,15 +1017,6 @@ input:disabled {
 }
 #obsHint {
   line-height: 1.55;
-}
-@media (max-width: 700px) {
-  .contract {
-    grid-template-columns: 1fr 1fr;
-  }
-  .contract .moon,
-  .contract:has(#factor:disabled) .moon {
-    grid-column: 1/-1;
-  }
 }
 body {
   font-size: 1rem;
@@ -1115,55 +1075,6 @@ h1 {
 }
 .copy #reset span {
   font-size: 1rem;
-}
-.contract {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
-  gap: 10px 16px;
-  padding: 15px 20px 18px;
-}
-.contract:has(#factor:disabled) {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-}
-.contract .moon {
-  grid-column: auto;
-  min-height: 44px;
-  white-space: nowrap;
-  gap: 10px;
-  margin: 0;
-}
-.contractBar {
-  grid-column: 1/-1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.contractBar small {
-  color: #bbd1d1;
-}
-.contractBar #active {
-  margin: 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.9375rem;
-}
-.contractBar button {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  justify-content: center;
-  min-height: 43px;
-  flex-shrink: 0;
-  background: #203d40;
-  color: var(--mint);
-  border-color: #49706c;
-  padding: 8px 14px;
-}
-.contractBar button:hover {
-  background: #295254;
 }
 label {
   font-size: 0.9375rem;
@@ -1500,16 +1411,6 @@ body:has(#profiles[open]) {
   color: #cfdddf;
 }
 @media (max-width: 980px) {
-  .contract,
-  .contract:has(#factor:disabled) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 14px;
-  }
-  .contract .moon,
-  .contract:has(#factor:disabled) .moon {
-    grid-column: 1/-1;
-    min-height: 32px;
-  }
   .scene {
     right: -55px;
   }
@@ -1544,10 +1445,6 @@ body:has(#profiles[open]) {
   }
   .grid {
     gap: 12px;
-  }
-  .contract {
-    padding: 12px;
-    margin-bottom: 12px;
   }
   .frame {
     scroll-margin: 56px;
@@ -1634,20 +1531,6 @@ body:has(#profiles[open]) {
   #profiles .fields {
     gap: 12px;
   }
-  .contractBar {
-    gap: 7px;
-    flex-wrap: wrap;
-  }
-  .contractBar small {
-    display: none;
-  }
-  .contractBar #active {
-    flex: 1;
-  }
-  .contractBar button {
-    font-size: 0.9375rem;
-    padding: 8px;
-  }
   .row svg {
     width: 18px;
   }
@@ -1697,15 +1580,6 @@ body:has(#profiles[open]) {
   }
   #guide .link {
     font-size: 0.9375rem;
-  }
-  .contract .moon {
-    min-height: 36px;
-  }
-  .contract label {
-    font-size: 0.9375rem;
-  }
-  .contract select {
-    padding: 7px;
   }
   .pTop small {
     display: none;
@@ -1800,13 +1674,6 @@ body:has(#profiles[open]) {
   .copy h1 {
     font-size: 2.625rem;
   }
-  .contract {
-    padding-top: 10px;
-    gap: 8px 16px;
-  }
-  .contractBar button {
-    min-height: 40px;
-  }
 }
 @media (max-width: 540px) {
   .copy .wtools {
@@ -1816,15 +1683,6 @@ body:has(#profiles[open]) {
   .copy .wtools button {
     width: 100%;
     min-width: 0;
-  }
-  .contractBar {
-    justify-content: space-between;
-  }
-  .contractBar button {
-    font-size: 0.9375rem;
-  }
-  .contractBar #active {
-    font-size: 0.9375rem;
   }
   .pTabs button {
     font-size: 0.9375rem;
@@ -1852,20 +1710,6 @@ body:has(#profiles[open]) {
   .row svg {
     display: none;
   }
-  .contractBar {
-    flex-direction: column-reverse;
-    align-items: stretch;
-  }
-  .contractBar button {
-    width: 100%;
-  }
-  .contractBar #active:empty {
-    display: none;
-  }
-  .contractBar #active {
-    flex: auto;
-    text-align: center;
-  }
   .copy h1 {
     font-size: 1.6875rem;
   }
@@ -1877,13 +1721,6 @@ body:has(#profiles[open]) {
     font-size: 0.9375rem;
   }
   .pSave button {
-    font-size: 0.9375rem;
-  }
-  .contract {
-    padding: 10px;
-    gap: 8px;
-  }
-  .contract select {
     font-size: 0.9375rem;
   }
   .pTop #profileTitle {
@@ -1939,8 +1776,7 @@ strong,
 .row span,
 .savedRow,
 .wtools,
-.whead,
-#active {
+.whead {
   overflow-wrap: anywhere;
   word-break: normal;
 }
@@ -1989,7 +1825,6 @@ input[type='checkbox'] {
 }
 body label,
 body .fields label,
-body .contract label,
 body .obs label,
 body article,
 body .meta,
@@ -2042,8 +1877,7 @@ body small,
 body footer,
 #savedNumber,
 #progress,
-#total,
-.contractBar #active {
+#total {
   font-size: 0.9375rem;
   line-height: 1.55;
   letter-spacing: 0.045em;
@@ -2074,7 +1908,6 @@ body footer,
 .copy #learnHeader,
 body button:not(.link, .lessonLink, .readWiki),
 #learnTab,
-.contractBar button,
 #learnHeader,
 #learnToggle,
 .row button,
@@ -2096,7 +1929,6 @@ body button:not(:disabled):hover,
 #directory button:hover,
 .learnGrid button:hover,
 #profiles .pSave button:hover,
-.contractBar button:hover,
 #learnTab:hover {
   border-color: var(--chosen);
   color: var(--paper);
@@ -2250,14 +2082,7 @@ body textarea:focus-visible {
 #guide:focus-visible {
   outline-offset: -3px !important;
 }
-.contractBar #active {
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  flex: 1;
-}
-body .moon,
-.contract .moon {
+body .moon {
   white-space: normal;
   min-height: 2.75rem;
   line-height: 1.4;
@@ -2334,24 +2159,11 @@ body .moon,
   top: 1rem;
 }
 @media (min-width: 981px) {
-  .contract {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(9rem, auto);
-  }
   .copy .wtools {
     background: none;
   }
   .copy > div:first-child {
     padding-left: 0;
-  }
-}
-@media (max-width: 76rem) {
-  .contract,
-  .contract:has(#factor:disabled) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .contract .moon,
-  .contract:has(#factor:disabled) .moon {
-    grid-column: 1/-1;
   }
 }
 @media (max-width: 62rem) {
@@ -2401,8 +2213,7 @@ body .moon,
   }
   .frame,
   .grid,
-  #right,
-  .contract {
+  #right {
     max-width: 100%;
   }
   html {
@@ -2472,18 +2283,12 @@ body .moon,
   .copy > div:first-child {
     padding: 0.3rem;
   }
-  .contractBar button {
-    white-space: normal;
-    flex-shrink: 1;
-  }
   .obs {
     max-height: none;
     overflow: visible;
   }
 }
 @media (max-width: 36rem) {
-  .contract,
-  .contract:has(#factor:disabled),
   .fields,
   #profiles .fields,
   .savedRow,
@@ -2491,21 +2296,6 @@ body .moon,
   #learnTools .twocol,
   #profiles .pSave {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .contractBar {
-    flex-direction: column-reverse;
-    align-items: stretch;
-  }
-  .contractBar button {
-    width: 100%;
-    margin: 0;
-  }
-  .contractBar #active {
-    flex: auto;
-    text-align: left;
-  }
-  .contractBar #active:empty {
-    display: none;
   }
   .twocol > div + div {
     padding-left: 0;
@@ -2791,15 +2581,13 @@ body input[type='checkbox'],
   outline: none;
 }
 body label,
-body .contract label,
 body .fields label {
   font-weight: 550;
   line-height: 1.35;
 }
 body small,
 #progress,
-#total,
-.contractBar #active {
+#total {
   font-size: 0.875rem;
   letter-spacing: 0.04em;
 }
@@ -2846,8 +2634,7 @@ header .copy h1 {
   gap: 8px;
   margin: 12px 0;
 }
-.actionStrip svg,
-.contractBar svg {
+.actionStrip svg {
   width: 19px;
   height: 19px;
   flex: none;
@@ -2866,88 +2653,6 @@ section,
 }
 body .frame {
   padding: 0;
-}
-main .contract,
-main .contract:has(#factor:disabled) {
-  display: block;
-  padding: 0;
-  border-radius: var(--radius);
-  margin: 0 0 var(--gap);
-  background: var(--surface);
-}
-.contract > summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px var(--pad);
-  margin: 0;
-  list-style: none;
-  text-decoration: none;
-  color: var(--paper);
-  min-height: 52px;
-  font-weight: 650;
-}
-.contract > summary::-webkit-details-marker {
-  display: none;
-}
-.contract > summary:after {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border: solid var(--aux);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-  margin: 0 3px 4px auto;
-  flex: none;
-}
-.contract[open] > summary:after {
-  transform: rotate(225deg);
-  margin-block: 4px 0;
-}
-#contractSummary {
-  font-size: 0.9375rem;
-  color: var(--aux);
-  font-weight: 500;
-}
-.contractGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
-  gap: 14px;
-  align-items: end;
-  padding: 0 var(--pad) var(--pad);
-}
-.contractGrid:has(#factor:disabled) {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-}
-.contractGrid .contractBar {
-  grid-column: 1/-1;
-  display: flex;
-  align-items: center;
-  flex-direction: row;
-  gap: 10px;
-  justify-content: space-between;
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
-  order: 2;
-}
-.contractBar #active:empty {
-  display: none;
-}
-.contractBar #openProfiles {
-  width: auto;
-  margin: 0 0 0 auto;
-  color: var(--aux);
-}
-.contractGrid .moon {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: var(--control);
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--ink);
-  color: var(--gold);
 }
 .grid {
   gap: var(--gap);
@@ -3285,20 +2990,8 @@ body dialog::backdrop {
   background: #030b10d9;
   backdrop-filter: blur(5px);
 }
-.contract .contractGrid .moon {
-  grid-column: auto;
-}
 body #profiles .pTabs button:last-child {
   grid-column: auto;
-}
-@media (max-width: 68rem) {
-  .contractGrid,
-  .contractGrid:has(#factor:disabled) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .contract .contractGrid .moon {
-    grid-column: 1/-1;
-  }
 }
 @media (max-width: 62rem) {
   :root {
@@ -3401,37 +3094,6 @@ body #profiles .pTabs button:last-child {
     width: 17px;
     height: 17px;
   }
-  .contract > summary {
-    flex-wrap: wrap;
-    gap: 4px 10px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 14px;
-    padding-block: 10px;
-  }
-  .contract > summary:after {
-    grid-column: 2;
-    grid-row: 1/3;
-  }
-  #contractSummary {
-    grid-column: 1;
-    font-size: 0.875rem;
-  }
-  .contractGrid,
-  .contractGrid:has(#factor:disabled) {
-    gap: 12px 10px;
-  }
-  .contractGrid .contractBar {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-  .contractBar #openProfiles {
-    width: 100%;
-    margin: 0;
-  }
-  .contractGrid label {
-    font-size: 0.9375rem;
-  }
   #entryPanel nav {
     grid-template-columns: 1fr 1fr 1.7fr;
     padding: 5px;
@@ -3495,10 +3157,6 @@ body #profiles .pTabs button:last-child {
   }
 }
 @media (max-width: 26rem) {
-  .contractGrid,
-  .contractGrid:has(#factor:disabled) {
-    grid-template-columns: 1fr;
-  }
   #ev .row {
     grid-template-columns: minmax(0, 1fr) repeat(2, 4rem);
   }
@@ -3546,21 +3204,18 @@ body #profiles .pTabs button:last-child {
   border-radius: 0 0 var(--radius) var(--radius);
 }
 #entryPanel .fields label,
-#profiles .fields label,
-.contractGrid label {
+#profiles .fields label {
   min-width: 0;
 }
 #entryPanel .fields label:not([hidden]),
-#profiles .fields label:not([hidden]),
-.contractGrid label:not(.moon, [hidden]) {
+#profiles .fields label:not([hidden]) {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-self: stretch;
 }
 #entryPanel .fields label :is(select, input),
-#profiles .fields label :is(select, input:not([type='checkbox'])),
-.contractGrid label select {
+#profiles .fields label :is(select, input:not([type='checkbox'])) {
   min-height: var(--control);
   height: var(--control);
 }
@@ -3585,9 +3240,6 @@ html:not(.highContrast) .actionStrip #reset:hover {
   #entryPanel nav button {
     min-height: 44px;
   }
-  .contractGrid label {
-    line-height: 1.35;
-  }
 }
 @media (max-width: 24rem) {
   #mobileNav button,
@@ -3595,9 +3247,6 @@ html:not(.highContrast) .actionStrip #reset:hover {
     font-size: 0.875rem;
   }
 } /* Tableau de bord (PC) et raccourcis (mobile) */
-.rail {
-  min-width: 0;
-}
 #jumpCount:empty {
   display: none;
 }
@@ -3606,9 +3255,6 @@ html:not(.highContrast) .actionStrip #reset:hover {
 }
 .actionStrip #openWiki svg {
   color: currentColor;
-}
-.contract > summary {
-  overflow-wrap: normal;
 }
 ::selection {
   background: #9ceacd55;
@@ -3782,59 +3428,6 @@ html:not(.highContrast) .actionStrip #reset:hover {
   }
   main header .copy h1 {
     font-size: 2.6rem;
-  }
-  .rail {
-    grid-column: 1;
-    grid-row: 2 / span 3;
-    position: sticky;
-    top: var(--gap);
-    max-height: var(--colH);
-    overflow: auto;
-    overscroll-behavior: contain;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    scrollbar-width: thin;
-  }
-  main .rail .actionStrip {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin: 0;
-  }
-  main .rail .actionStrip :is(button, #reset) {
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    min-height: 62px;
-    padding: 8px 6px;
-    text-align: center;
-    overflow-wrap: normal;
-  }
-  main .rail {
-    margin: 0;
-  }
-  main .rail .contract,
-  main .rail .contract:has(#factor:disabled) {
-    margin: 0;
-    flex: none;
-  }
-  main .rail .contractGrid,
-  main .rail .contractGrid:has(#factor:disabled) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  main .rail .contractGrid .moon {
-    grid-column: auto;
-  }
-  main .rail .contractGrid .contractBar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
-  main .rail .contractBar #openProfiles {
-    width: 100%;
-    margin: 0;
   }
   main .grid {
     display: contents;
@@ -4029,11 +3622,10 @@ body footer {
   letter-spacing: 0;
   line-height: 1.6;
 }
-html body :is(label, .contract label, .fields label, label.levelFilter) {
+html body :is(label, .fields label, label.levelFilter) {
   font-weight: 500;
 }
 html body button,
-.contract > summary,
 #ev .row span {
   font-weight: 600;
 }
@@ -4044,7 +3636,7 @@ body #profiles #save {
 html body #guide .answers button span {
   font-weight: 500;
 }
-main :is(section, .frame, .contract, #result, #cards),
+main :is(section, .frame, #result, #cards),
 body :is(#wiki, #learn, #profiles) {
   border-radius: var(--r-lg);
 }
@@ -4156,18 +3748,6 @@ html:not(.highContrast) #guide .answers button:first-child:not(:hover) span {
   font: inherit;
   line-height: 1.15;
 }
-@media (min-width: 75rem) {
-  main .rail .actionStrip #reset {
-    grid-column: 1/-1;
-  }
-  main .rail .actionStrip :is(button, #reset) {
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 12px;
-  }
-}
 @media (max-width: 36rem) {
   main .actionStrip :is(button, #reset) {
     flex-direction: column;
@@ -4177,54 +3757,6 @@ html:not(.highContrast) #guide .answers button:first-child:not(:hover) span {
   }
 }
 /* Contrat : même carte que les autres panneaux */
-main .contract {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  overflow: hidden;
-}
-main .contract > summary {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 16px;
-  align-items: center;
-  gap: 2px 12px;
-  padding: 16px var(--pad);
-  font-family: var(--serif);
-  font-size: 1.5rem;
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-  color: var(--paper);
-  text-decoration: none;
-}
-main .contract[open] > summary {
-  border-bottom: 1px solid var(--line);
-}
-main .contract > summary:after {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
-  margin: 0;
-}
-#contractSummary {
-  grid-column: 1;
-  display: block;
-  margin: 0;
-  font-family: var(--sans);
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0;
-  line-height: 1.4;
-  color: var(--aux);
-}
-main .contractGrid {
-  padding: 16px var(--pad) var(--pad);
-}
-@media (max-width: 36rem) {
-  main .contract > summary {
-    font-size: 1.3125rem;
-    padding-block: 12px;
-  }
-}
 /* Outils du diagnostic : une couleur et une icône par action */
 #guide .guideTools {
   gap: 8px;
@@ -4407,7 +3939,6 @@ body main header .copy h1 {
   color: #b1f5d6;
   filter: drop-shadow(0 1px 3px #000);
 }
-main .contract,
 body main #result,
 body main #cards,
 #entryPanel {
@@ -4417,7 +3948,6 @@ body main #cards,
   border-color: var(--line);
 }
 body main :is(section h2, #count),
-body main .contract > summary,
 body :is(#wikiTitle, #learnTitle, #profileTitle, .whero h2),
 body #list article strong {
   font-family: var(--sans);
@@ -4426,8 +3956,7 @@ body #list article strong {
   letter-spacing: -0.035em;
   color: var(--paper);
 }
-body main section h2,
-body main .contract > summary {
+body main section h2 {
   font-size: 1.35rem;
 }
 body main #count {
@@ -4465,54 +3994,25 @@ main #cards > h2 {
   width: 21px;
   height: 21px;
 }
-main .contract > summary {
-  background: #17242c;
-  gap: 5px 12px;
-}
-#contractSummary {
-  font-size: 0.865rem;
-  color: var(--aux);
-}
-body main .rail .actionStrip :is(button, #reset) {
-  min-height: 48px;
-  line-height: 1.25;
-  font-size: 0.94rem;
-  border-radius: var(--r-sm);
-}
-html:not(.highContrast) body main .rail .actionStrip :is(#openWiki, #learnHeader, #reset):not(:hover) {
-  background: #15232b;
-  border: 1px solid #3e535f;
-  color: var(--paper);
-}
 html:not(.highContrast) .sessionBar #reset:not(:hover) {
   background: #24221e;
   border-color: #665639;
   color: var(--amber);
 }
-body main .rail .actionStrip button svg {
-  color: var(--aux);
-}
 
-body .contractGrid label,
 body .fields label {
   font-size: 0.92rem;
   font-weight: 550;
   color: #c3d1d6;
 }
-body :is(.contractGrid, .fields, dialog) :is(input:not([type='checkbox']), select, textarea) {
+body :is(.fields, dialog) :is(input:not([type='checkbox']), select, textarea) {
   border: 1px solid #475f6b;
   background: #0c151b;
   border-radius: 8px;
 }
-body :is(.contractGrid, .fields, dialog) :is(input, select, textarea):not(:disabled):hover {
+body :is(.fields, dialog) :is(input, select, textarea):not(:disabled):hover {
   border-color: var(--aux);
 }
-main .contractGrid label.moon {
-  border-color: #504434;
-  background: #221f1b;
-  color: var(--amber);
-}
-body main .contractBar #openProfiles,
 body main #learnTab,
 body main #behaviorMode[aria-pressed='false'] {
   background: #162e2c;
@@ -4793,7 +4293,7 @@ body :is(#wiki, #learn, #profiles) h3 {
 body main > footer {
   color: #9baeb7;
 }
-body main > details:not(.contract) > summary {
+body main > details > summary {
   color: #b9d1d4;
 }
 body button {
@@ -4803,21 +4303,6 @@ body button {
     border-color 0.15s;
 }
 @media (min-width: 75rem) {
-  body main .rail .actionStrip {
-    grid-template-columns: 1fr 1.5fr;
-  }
-  body main .rail .actionStrip :is(button, #reset) {
-    min-height: 48px;
-    padding: 8px 4px;
-    gap: 6px;
-    font-size: 0.9rem;
-  }
-  body main .rail .actionStrip #reset {
-    grid-column: 1/-1;
-  }
-  body main .rail .contractGrid {
-    gap: 11px;
-  }
   body main #right > #result {
     max-height: min(65%, 40rem);
   }
@@ -4825,11 +4310,6 @@ body button {
 @media (min-width: 100rem) {
   body main #right > #result {
     max-height: var(--colH);
-  }
-}
-@media (max-width: 75rem) and (min-width: 62.01rem) {
-  main .rail .actionStrip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 62rem) {
@@ -4870,29 +4350,7 @@ body button {
   main header svg.scene {
     right: -68px;
   }
-  body main .rail .actionStrip {
-    display: grid;
-    grid-template-columns: 1fr 1.5fr;
-  }
-  body main .rail .actionStrip :is(button, #reset) {
-    min-width: 0;
-    font-size: 0.81rem;
-    padding: 6px 1px;
-    line-height: 1.3;
-    min-height: 55px;
-    gap: 4px;
-    flex-direction: column;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  body main .rail .actionStrip svg {
-    display: block;
-  }
-  body main .rail .actionStrip .wide {
-    display: none;
-  }
-  body main section h2,
-  body main .contract > summary {
+  body main section h2 {
     font-size: 1.24rem;
   }
   html body main #entryPanel > nav button {
@@ -4932,7 +4390,6 @@ body button {
   #entryPanel #ev .row span {
     grid-column: 1/-1;
   }
-  body main .rail .actionStrip :is(button, #reset),
   html body main #entryPanel > nav button {
     font-size: 0.76rem;
   }
@@ -5443,6 +4900,7 @@ body #profiles #pBody .fields {
   grid-column: 1/-1;
 }
 #profiles #pBody .fields select,
+#profiles #language,
 #profiles #pBody textarea,
 #profiles #nickname,
 #profiles #lobbyValue {
@@ -5456,14 +4914,18 @@ body #profiles #pBody .fields {
   margin: 6px 0 0;
 }
 #profiles #pBody .fields select:hover,
+#profiles #language:hover,
 #profiles #pBody textarea:hover,
 #profiles #nickname:hover {
   border-color: var(--aux);
 }
+#profiles #language,
 #profiles #pBody textarea {
   display: block;
   width: 100%;
   margin: 0;
+}
+#profiles #pBody textarea {
   min-height: 90px;
   resize: vertical;
 }
@@ -5595,7 +5057,7 @@ body #profiles .pBottom {
 }
 body #profiles .pSave {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 12px;
 }
@@ -5735,11 +5197,8 @@ body #profiles .pSave #save:hover {
     padding-block: 10px max(10px, env(safe-area-inset-bottom));
   }
   body #profiles .pSave {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
-  }
-  body #profiles .pSave label {
-    grid-column: 1/-1;
   }
   body #profiles .pSave button {
     font-size: 0.92rem;
@@ -6862,7 +6321,7 @@ body .signTag {
 }
 @media (max-width: 62rem) {
   :root body #mobileNav {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 @media (max-width: 46rem) {
@@ -7099,6 +6558,7 @@ body main header .copy small.sub {
   height: 22px;
   pointer-events: none;
 }
+.sessionBar #openProfiles,
 .sessionBar #peerOpen {
   color: var(--aux);
   background: var(--btn);
@@ -7173,7 +6633,7 @@ body :is(button, input, select, textarea, summary) {
 body :is(button, summary) {
   touch-action: manipulation;
 }
-body :is(dialog, #guide, #list article, .contract) {
+body :is(dialog, #guide, #list article) {
   overflow-wrap: anywhere;
 }
 body dialog::backdrop {
@@ -7192,7 +6652,7 @@ body dialog :is(#directory, .learnGrid) button {
 body dialog :is(.readPara, .whero p, .roomMethod p) {
   line-height: 1.6;
 }
-body main :is(#entryPanel, #result, #cards, .contract) {
+body main :is(#entryPanel, #result, #cards) {
   box-shadow: none;
 }
 body main #entryPanel > nav {
@@ -7208,7 +6668,7 @@ body main #entryPanel > nav button[aria-pressed='false']:hover {
   color: var(--paper);
   background: var(--btn);
 }
-body main :is(section h2, .contract > summary) {
+body main section h2 {
   font-size: 1.22rem;
   letter-spacing: -0.02em;
 }
@@ -7357,15 +6817,7 @@ body main #chase #mindJump {
   body main {
     grid-template-columns: minmax(16rem, 19rem) minmax(0, 1fr) minmax(0, 1.12fr);
   }
-  body main .rail .actionStrip :is(button, #reset) {
-    min-height: 44px;
-  }
-  body main .rail .contractGrid {
-    gap: 9px;
-    padding: 15px;
-  }
   main #entryPanel > section,
-  main .rail,
   main #cards #list {
     overscroll-behavior: auto;
   }
@@ -7418,12 +6870,6 @@ body main #chase #mindJump {
   body main #entryPanel {
     margin: 0;
   }
-  body main .rail .actionStrip {
-    margin: 12px 0;
-  }
-  body main .rail .contract {
-    margin: 0 0 12px;
-  }
   html body #mobileNav :is(button, #jump) {
     font-size: 0.75rem;
   }
@@ -7449,7 +6895,7 @@ body main #chase #mindJump {
   }
   .sessionBar .peerToolbar {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 0 var(--pad) 12px;
     gap: 8px;
   }
@@ -7479,9 +6925,6 @@ body main #chase #mindJump {
   }
   .sessionTitle {
     gap: 6px;
-  }
-  body main .rail .actionStrip :is(button, #reset) {
-    font-size: 0.84rem;
   }
   html body main #entryPanel > nav button {
     font-size: 0.85rem;
@@ -7525,7 +6968,6 @@ body main #chase #mindJump {
   .sessionTitle svg {
     display: none;
   }
-  body main .rail .actionStrip :is(button, #reset),
   html body main #entryPanel > nav button {
     font-size: 0.78rem;
   }
@@ -7545,7 +6987,7 @@ body main #chase #mindJump {
   :root body #mobileNav {
     gap: 1px;
     padding-inline: 2px;
-    grid-template-columns: 1fr 1fr 0.85fr 1.25fr 1fr;
+    grid-template-columns: 1fr 0.85fr 1.25fr 1fr;
   }
   #jumpCount {
     left: auto;

@@ -64,6 +64,13 @@
           <path d="M3 11a9 9 0 1 1 2 7M3 4v7h7" />
         </svg>
       </button>
+      <button id="openProfiles" type="button" aria-haspopup="dialog" aria-controls="profiles"
+        aria-label="{$tr("App.reglages_contrat")}" title="{$tr("App.reglages_contrat")}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M2 6h4m4 0h12M2 12h12m4 0h4M2 18h6m4 0h10" />
+          <circle cx="8" cy="6" r="2" /><circle cx="16" cy="12" r="2" /><circle cx="10" cy="18" r="2" />
+        </svg>
+      </button>
     </div>
     <div class="matchBody" id="matchBody" hidden>
       <div class="matchLayout">

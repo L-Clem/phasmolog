@@ -30,83 +30,8 @@
     <Header />
     <Tracker rows={view.rows} />
   </div>
-  <div class="rail">
-    <details class="contract" id="contractDetails">
-      <summary>{$tr("App.contrat")}<span id="contractSummary"></span></summary>
-      <div class="contractGrid">
-        <div class="contractBar">
-          <span id="active" aria-live="polite"></span><button
-            id="openProfiles"
-            aria-haspopup="dialog"
-            aria-controls="profiles"
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              aria-hidden="true"
-            >
-              <path d="M2 6h4m4 0h12M2 12h12m4 0h4M2 18h6m4 0h10" /><circle cx="8" cy="6" r="2" /><circle
-                cx="16"
-                cy="12"
-                r="2"
-              /><circle cx="10" cy="18" r="2" />
-            </svg>{$tr("App.profils_personnalises")}
-          </button>
-        </div>
-        <div class="settings">
-          <label>
-            {$tr("App.difficulte")}<select id="mode">
-              <option value="Amateur">{$tr("App.amateur")}</option><option value="Intermédiaire">{$tr("App.intermediaire")}</option><option value="Professionnel" selected>
-                {$tr("App.professionnel")}
-              </option><option value="Cauchemar">{$tr("App.cauchemar")}</option><option value="Démence">{$tr("App.demence")}</option><option value="Personnalisée">{$tr("App.personnalisee")}</option>
-            </select>
-          </label><label>
-            {$tr("App.preuves_apportees")}<select id="limit">
-              <option>3</option><option>2</option><option>1</option><option>0</option>
-            </select>
-          </label>
-        </div>
-        <div class="fields">
-          <label>
-            {$tr("App.sexe_de_l_entite")}<select id="sex">
-              <option value="">{$tr("App.inconnu")}</option><option value="f">{$tr("App.feminin")}</option><option value="m">
-                {$tr("App.masculin")}
-              </option>
-            </select>
-          </label>
-          <label>
-            {$tr("App.vitesse_de_l_entite")}<select id="factor">
-              <option value="50">50 %</option><option value="75">75 %</option><option value="100" selected>
-                100 %
-              </option><option value="125">125 %</option><option value="150">150 %</option>
-            </select>
-          </label>
-        </div>
-        <label class="moon"><input type="checkbox" id="moon" /> {$tr("App.lune_de_sang_15")}</label>
-      </div>
-    </details>
-  </div>
   <div id="mobileNav" role="navigation" aria-label="{$tr("App.raccourcis")}">
-    <button id="toContract" data-target="contractDetails">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <path d="M2 6h4m4 0h12M2 12h12m4 0h4M2 18h6m4 0h10" /><circle cx="8" cy="6" r="2" /><circle
-          cx="16"
-          cy="12"
-          r="2"
-        /><circle cx="10" cy="18" r="2" />
-      </svg><span>{$tr("App.contrat")}</span>
-    </button><button id="toEntry" data-target="entryPanel">
+    <button id="toEntry" data-target="entryPanel">
       <svg
         viewBox="0 0 24 24"
         fill="none"

@@ -364,9 +364,7 @@ export function start(view) {
   $('mode').onchange = () => {
     resetGuide();
     let i = $('mode').selectedIndex;
-    if (i === 5) {
-      openProfiles('base');
-    } else {
+    if (i < 5) {
       $('factor').value = 100;
       $('moon').checked = false;
       current = '';
@@ -376,8 +374,8 @@ export function start(view) {
       for (let id of ['memo', ...settings.map((x) => x[0])]) $(id).value = '';
       refresh('');
       info('');
+      preset(i);
     }
-    if (i < 5) preset(i);
     updateBar();
     draw();
   };
@@ -387,12 +385,6 @@ export function start(view) {
     draw();
   };
   $('proofResult').onclick = () => moveFocus('result');
-  $('toContract').onclick = () => {
-    let d = $('contractDetails');
-    d.open = true;
-    d.querySelector('summary').focus({ preventScroll: true });
-    d.scrollIntoView({ block: 'start' });
-  };
   $('toEntry').onclick = () => moveFocus('entryPanel');
   $('toGuide').onclick = () => moveFocus('result');
   $('jump').onclick = () => moveFocus($('cards').hidden ? 'result' : 'cards');
@@ -709,15 +701,6 @@ export function start(view) {
     showEvidence(n, dismissedGhosts.size ? r : proofPool);
     renderSigns();
     paintExclusions();
-    $('contractSummary').textContent = [
-      $('mode').selectedOptions[0]?.textContent.trim(),
-      tr('evidenceCount', { count: n }),
-      isFriendly() ? tr('controller.amicale') : val('factor') + ' %',
-      $('moon').checked ? tr('ProfileDialog.lune_de_sang') : '',
-      val('sex') === 'm' ? tr('App.masculin') : val('sex') === 'f' ? tr('App.feminin') : '',
-    ]
-      .filter(Boolean)
-      .join(' · ');
     let count = keys.filter((k) => states[k] === 1).length;
     let orbBonus = states.o === 1 && proofPool.length && proofPool.every((g) => g.name === 'Le Mimic');
     if (orbBonus) count--;
@@ -1135,7 +1118,7 @@ export function start(view) {
           {
             startSan: tr('ProfileDialog.joueur'),
             chosen: tr('ProfileDialog.entite'),
-            setup: tr('App.contrat'),
+            setup: tr('ProfileDialog.lieu'),
           }[k] +
           '</h3>';
       const effect = pending
@@ -1183,7 +1166,7 @@ export function start(view) {
     if (!+val('limit') && ['uvChance', 'uvTime'].includes(k)) k = 'limit';
     if (k === 'fusemap' && val('breaker') === 'Cassé') k = 'breaker';
     if (isFriendly() && ['factor', 'duration', 'grace', 'extend'].includes(k)) k = 'friendly';
-    let el = $(k === 'limit' ? 'ghostLimit' : k === 'factor' ? 'ghostFactor' : k);
+    const el = $(k);
     chooseScreen(el.closest('.pPage').id);
     moveFocus(el.id);
   };
@@ -1194,10 +1177,9 @@ export function start(view) {
       ['controller.equipement', 'light keep'],
     ],
     [
-      ['controller.identification_et_vitesse', 'chosen ghostFactor'],
-      ['controller.comportement', 'roam room inter event'],
+      ['controller.comportement', 'chosen roam room inter event'],
       ['App.chasse', 'friendly grace duration extend'],
-      ['App.preuves', 'ghostLimit uvChance uvTime'],
+      ['App.preuves', 'uvChance uvTime'],
     ],
     [
       ['controller.debut_du_contrat', 'setup weather doors hiding'],
@@ -1207,7 +1189,7 @@ export function start(view) {
   ];
   // The option values are shared by saved profiles and WebRTC peers.
   // Change only the text when switching languages.
-  const profileTitles = ['ProfileDialog.joueur', 'ProfileDialog.entite', 'App.contrat'];
+  const profileTitles = ['ProfileDialog.joueur', 'ProfileDialog.entite', 'ProfileDialog.lieu'];
   const profileLabels = [];
   for (const [i, sections] of profileSections.entries()) {
     const page = document.createElement('div');
@@ -1235,14 +1217,11 @@ export function start(view) {
         const text = document.createTextNode('');
         const select = document.createElement('select');
         select.id = id;
-        const key = { ghostLimit: 'limit', ghostFactor: 'factor' }[id] || id;
         label.append(text, select);
         fields.append(label);
         profileLabels.push(() => {
-          text.data = fieldName(key);
+          text.data = fieldName(id);
         });
-        // The two mirrored controls are populated from the contract below.
-        if (key !== id) continue;
         const values = settings.find(([name]) => name === id)[2];
         for (const value of ['', ...values]) select.add(new Option('', value));
         profileLabels.push(() => {
@@ -1273,14 +1252,6 @@ export function start(view) {
     ]
       .filter(Boolean)
       .join(' · ');
-    $('active').textContent = [
-      current || ($('mode').selectedIndex === 5 ? tr('controller.personnalise') : ''),
-      dirty ? tr('controller.non_enregistre') : '',
-      temporary ? tr('controller.session_uniquement') : '',
-    ]
-      .filter(Boolean)
-      .join(' · ');
-    $('active').title = $('active').textContent;
     $('backup').disabled = !saved.length;
     renderSaved();
   }
@@ -1580,53 +1551,17 @@ export function start(view) {
   function syncProfile() {
     $('pCurrent').textContent =
       current || $('mode').selectedOptions[0]?.textContent.trim() || tr('controller.personnalise');
-    $('ghostLimit').value = val('limit');
-    $('ghostFactor').value = val('factor');
-    toggleField('ghostFactor', isFriendly());
     refreshReward();
-    $('pLimit').value = val('limit');
-    $('pFactor').value = val('factor');
-    $('pMoon').checked = $('moon').checked;
-    toggleField('pFactor', isFriendly());
   }
-  for (let [to, from] of [
-    ['pLimit', 'limit'],
-    ['pFactor', 'factor'],
-    ['ghostLimit', 'limit'],
-    ['ghostFactor', 'factor'],
-  ])
-    $(to).innerHTML = $(from).innerHTML;
-  $('pLimit').onchange = () => {
-    $('limit').value = val('pLimit');
-    $('limit').onchange();
-  };
-  $('pFactor').onchange = () => {
-    $('factor').value = val('pFactor');
-    $('factor').oninput();
-  };
-  $('ghostLimit').onchange = () => {
-    $('pLimit').value = val('ghostLimit');
-    $('pLimit').onchange();
-  };
-  $('ghostFactor').onchange = () => {
-    $('pFactor').value = val('ghostFactor');
-    $('pFactor').onchange();
-  };
-  $('pMoon').onchange = () => {
-    $('moon').checked = $('pMoon').checked;
-    changed();
-    draw();
-  };
-  function openProfiles(key = 'base') {
+  $('openProfiles').onclick = () => {
     pending = '';
     $('lobbyValue').value = '';
     syncProfile();
     renderSaved();
-    chooseScreen(key);
-    if (!profiles.open) profiles.showModal();
-  }
-  $('openProfiles').onclick = () => openProfiles();
-  $('pClose').onclick = $('pDone').onclick = () => profiles.close();
+    chooseScreen('base');
+    profiles.showModal();
+  };
+  $('pClose').onclick = () => profiles.close();
   profiles.onclose = () => {
     pending = '';
     if (!temporary) info(dirty ? tr('controller.reglages_appliques_a_cette_enquete_profil') : '');
@@ -1691,7 +1626,7 @@ export function start(view) {
       loadChosen();
       if (!pending) {
         chooseScreen('base');
-        moveFocus('pLimit');
+        moveFocus('mode');
       }
     } else {
       removeChosen();
