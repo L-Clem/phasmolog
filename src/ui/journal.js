@@ -104,15 +104,12 @@ export function setupJournal(context) {
     $('matchTracker').toggleAttribute('data-running', running);
     $('matchTracker').toggleAttribute('data-hunting', !!hunt);
     const control = $('matchToggle');
-    control.textContent = running ? 'Pause' : seconds || match.events.length ? 'Reprendre' : 'Démarrer';
-    control.setAttribute(
-      'aria-label',
-      running
-        ? 'Mettre le chrono en pause'
-        : seconds || match.events.length
-          ? 'Reprendre le chrono'
-          : 'Démarrer le chrono',
-    );
+    control.title = running
+      ? 'Mettre le chrono en pause'
+      : seconds || match.events.length
+        ? 'Reprendre le chrono'
+        : 'Démarrer le chrono';
+    control.setAttribute('aria-label', control.title);
     $('matchHunt').textContent = hunt ? 'Fin de chasse' : 'Début de chasse';
     $('matchHunt').disabled = isFriendly() && !hunt;
     $('matchHuntLive').hidden = !hunt;

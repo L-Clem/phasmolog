@@ -24,7 +24,8 @@
       ></span>
     </button>
     <div class="peerToolbar">
-      <button id="peerOpen" type="button" aria-haspopup="dialog" aria-controls="peerDialog">
+      <button id="peerOpen" type="button" aria-haspopup="dialog" aria-controls="peerDialog"
+        aria-label="Partie en équipe" title="Partie en équipe">
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
@@ -37,11 +38,19 @@
           <path
             d="M15 20v-2a6 5 0 0 0-12 0v2M12.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 7m1 3q4 1 4 5"
           />
-        </svg><span>Partie en équipe</span>
+        </svg>
       </button>
       <span id="peerBadge" role="status"></span>
-      <button id="matchToggle" type="button">Démarrer le chrono</button>
-      <button id="reset" type="button">
+      <button id="matchToggle" type="button" aria-label="Démarrer le chrono" title="Démarrer le chrono">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+          <path class="playIcon" d="M6 4.8a1.5 1.5 0 0 1 2.26-1.3l12 7.2a1.5 1.5 0 0 1 0 2.6l-12 7.2A1.5 1.5 0 0 1 6 19.2Z" />
+          <g class="pauseIcon">
+            <rect x="5" y="4" width="5" height="16" rx="1.25" />
+            <rect x="14" y="4" width="5" height="16" rx="1.25" />
+          </g>
+        </svg>
+      </button>
+      <button id="reset" type="button" aria-label="Nouvelle enquête" title="Nouvelle enquête">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -52,7 +61,7 @@
           aria-hidden="true"
         >
           <path d="M3 11a9 9 0 1 1 2 7M3 4v7h7" />
-        </svg><span>Nouvelle enquête</span>
+        </svg>
       </button>
     </div>
     <div class="matchBody" id="matchBody" hidden>
