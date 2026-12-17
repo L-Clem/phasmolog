@@ -6775,62 +6775,75 @@ body .signTag {
   white-space: nowrap;
 }
 #matchTimeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  column-gap: 12px;
   list-style: none;
-  margin: 12px 0 0;
-  padding: 0 6px 0 0;
-  max-height: 16rem;
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 20rem;
   overflow: auto;
-  scrollbar-gutter: stable;
 }
 .matchItem {
+  grid-column: 1/-1;
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: start;
-  gap: 5px 12px;
-  padding: 10px 0;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  row-gap: 8px;
+  padding: 12px 0;
   border-top: 1px solid var(--line);
 }
 .matchStamp {
-  padding-top: 2px;
+  justify-self: end;
 }
 .matchItem[data-kind='hunt'] .matchStamp {
   color: var(--amber);
 }
 .matchItem p {
-  margin: 3px 0 0;
+  margin: 2px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
 .matchRowActions {
-  grid-column: 2;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: stretch;
+  align-self: center;
+  display: flex;
+  justify-content: flex-end;
   gap: 6px;
-}
-.matchRowActions [data-match-action='edit'] {
-  grid-column: 2;
-}
-.matchRowActions [data-match-action='delete'] {
-  grid-column: 3;
 }
 .matchJournal {
   container-type: inline-size;
 }
-@container (max-width: 25rem) {
-  .matchItem .matchRowActions {
-    grid-column: 1/-1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@container (max-width: 43rem) {
+  .matchRowActions {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: stretch;
   }
-  .matchItem .matchRowActions button {
-    grid-column: auto;
-  }
-  .matchItem .matchRowActions [data-match-action='filter'] {
+  .matchRowActions [data-match-action='filter'] {
     grid-column: 1/-1;
   }
 }
+@container (max-width: 31rem) {
+  #matchTimeline {
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  .matchRowActions {
+    grid-column: 1/-1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 19rem) {
+  .matchCategory, .matchCategory select {
+    width: 100%;
+  }
+}
 #matchTracker .matchRowActions button {
-  min-height: 36px;
+  min-height: 44px;
+  line-height: 1.25;
   padding: 4px 8px;
   font-size: 0.875rem;
 }
@@ -6861,15 +6874,6 @@ body .signTag {
     border-inline-start: 0;
     border-top: 1px solid var(--line);
   }
-  #matchTimeline {
-    max-height: 26rem;
-  }
-  .matchRowActions {
-    grid-column: 1/-1;
-  }
-  #matchTracker .matchRowActions button {
-    min-height: 44px;
-  }
 }
 @media (max-width: 30rem) {
   #matchJump {
@@ -6880,9 +6884,6 @@ body .signTag {
   }
   .matchFields {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .matchItem {
-    gap: 4px 8px;
   }
   html body #mobileNav :is(button, #jump) {
     font-size: 0.6875rem;
@@ -7141,22 +7142,6 @@ body main header .copy small.sub {
 }
 #matchTracker[data-hunting] #matchHunt {
   color: #20170d;
-}
-#matchTimeline {
-  position: relative;
-  scrollbar-gutter: auto;
-  margin-top: 8px;
-  max-height: 20rem;
-}
-.matchItem {
-  padding-block: 12px;
-}
-.matchItem p {
-  line-height: 1.45;
-}
-#matchTracker .matchRowActions button {
-  min-height: 44px;
-  line-height: 1.25;
 }
 #matchTracker [data-match-action='delete'] {
   color: var(--denied);
@@ -7441,9 +7426,6 @@ body main #chase #mindJump {
   }
   html body #mobileNav :is(button, #jump) {
     font-size: 0.75rem;
-  }
-  body main #matchTracker .matchRowActions button {
-    min-height: 44px;
   }
   body main :is(input:not([type='checkbox']), textarea, select),
   body dialog :is(input:not([type='checkbox']), textarea, select) {
