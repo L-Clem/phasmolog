@@ -450,7 +450,9 @@ export function start(view) {
       const [key, title, help, buttons] = q;
       html =
         '<h3>' +
-        (key.startsWith('check:') ? badge(lookup.get(key.slice(6))) : '') +
+        (key.startsWith('check:')
+          ? '<span class="questionBadges">' + badge(lookup.get(key.slice(6))) + '</span>'
+          : '') +
         title +
         '</h3><p>' +
         help +
