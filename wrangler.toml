@@ -3,6 +3,9 @@ name = "phasmolog"
 compatibility_date = "2026-12-16"
 # Preview only: npx wrangler versions upload --preview-alias migration
 preview_urls = true
+# Required by `npx wrangler preview` on non-production branches. Can stay empty:
+# assets, compatibility, and observability stay at the top level.
+previews = { }
 
 [build]
 command = "npm run build"
