@@ -376,19 +376,7 @@ export function start(view) {
   $('jump').onclick = () => moveFocus($('cards').hidden ? 'result' : 'cards');
   $('reset').onclick = () => {
     if (session.visiting) return;
-    const hasProgress =
-      journal.match.events.length ||
-      journal.match.since !== null ||
-      journal.match.elapsed ||
-      mindHistory.length ||
-      seen.size ||
-      dismissedGhosts.size ||
-      rooms.roomBook.length ||
-      rooms.favoriteKnown ||
-      Object.keys(states).length ||
-      Object.keys(held).length;
     if (
-      hasProgress &&
       !confirm(
         'Commencer une nouvelle enquête ? Les indices, les pièces et le journal de la partie seront effacés.',
       )
