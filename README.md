@@ -1,0 +1,98 @@
+# Phasmolog
+
+Phasmolog is a browser-based investigation journal for **Phasmophobia**. Track evidence, ghost behavior, and hunt history to narrow down the list of possible ghosts. Use the journal on your own or share a live investigation with up to three other players.
+
+## Run locally
+
+This guide covers the **Svelte 5** version on the `migration` branch. Use **Node.js 24** with npm. If you manage Node.js versions with NVM, check the active version with `node -v`.
+
+Open a terminal in the repository root and run the following commands.
+
+```sh
+git switch migration
+npm ci
+npm run dev
+```
+
+Open the URL Vite prints in the terminal, usually `http://localhost:5173`. Vite reloads your changes automatically. Press `Ctrl+C` to stop the server.
+
+- If Git cannot find `migration`, run `git branch -a` to check the available branches. A fresh clone only includes branches published to the remote.
+- `npm ci` installs the versions recorded in `package-lock.json`. Run it again when the lockfile changes.
+- For subsequent sessions, run `npm run dev`.
+
+## Use the journal
+
+The app currently displays its controls in French. This guide describes them in English.
+
+1. Choose a difficulty and review the contract settings.
+2. In **Evidence**, mark each clue as confirmed or ruled out. Select the same option again to clear it.
+3. Use **Hunt** and **Behaviors** to narrow the list further. Open a ghost's profile to find tests that can help distinguish it from other candidates.
+4. Start the session timer and log hunts, sightings, and sanity readings. When an entry offers **Use as filter**, select it to apply that observation to the candidate list.
+
+### Share an investigation over WebRTC
+
+The host opens the team panel in the journal they want to share. Exchange the complete codes through your preferred messaging app.
+
+| Step | Host | Guest |
+| --- | --- | --- |
+| 1 | Create an invitation and send the code to the guest. | Open the team panel and choose to join a session. |
+| 2 | Keep the journal open. | Paste the invitation, generate a response, and send the response code back to the host. |
+| 3 | Paste the response and connect the player. | Wait for confirmation that the journal is in sync. |
+
+Repeat the exchange for each guest. The host must keep the tab open throughout the session. When guests leave, the app restores their local investigations.
+
+Phasmolog uses WebRTC with a STUN server. No TURN relay is configured, so some networks may block direct connections even when both codes are valid.
+
+## Find your way around the code
+
+| Path | Responsibility |
+| --- | --- |
+| `src/main.js` and `src/App.svelte` | Application startup and page layout |
+| `src/components/` and `src/app.css` | Svelte components, dialogs, and shared styles |
+| `src/ui/` | UI controllers, event handling, and DOM updates |
+| `src/domain/catalog.js` | Ghosts, evidence, and behaviors |
+| `src/domain/investigation.js` | Filtering, ranking, and suggested investigation steps |
+| `src/domain/contracts.js` | Contract settings and reward calculations |
+| `src/domain/journal.js` | Journal event types and validation |
+| `src/rtc/` | WebRTC transport, session management, message validation, and change merging |
+
+Start in `src/domain/` when changing a deduction rule. To change how the result appears, look for the corresponding Svelte component and its controller in `src/ui/`. Keep DOM access out of the domain and networking modules.
+
+## Preview and verify a production build
+
+```sh
+npm run build
+npm run preview
+```
+
+Vite writes the production files to `dist/`. Open the preview URL printed in the terminal. Rebuild after changing the source to see those changes in the preview.
+
+The repository has no `npm test` script. For a quick manual check, start a fresh investigation with the default settings. You should see 30 candidates initially and 13 after confirming EMF Level 5. If you change synchronization, connect two separate browser sessions and verify that edits propagate in both directions.
+
+## Deploy to Cloudflare
+
+After installing dependencies, run a dry run from the repository root to verify the configuration without publishing.
+
+```sh
+npx wrangler deploy --dry-run
+```
+
+To publish, sign in with a Cloudflare account authorized to deploy **phasmolog**.
+
+```sh
+npx wrangler login
+npx wrangler deploy
+```
+
+The `wrangler.toml` configuration tells Wrangler to run `npm run build` and serve only the contents of `dist/`. Git ignores this generated directory.
+
+## Task list
+
+- [ ] Skip the ghost speed question in the investigation guide if no hunt has occurred.
+- [ ] Optimize the Session Description Protocol (SDP) payloads exchanged during WebRTC setup.
+- [ ] Add project skills to guide development and document coding conventions.
+- [ ] Write a technical architecture document.
+- [ ] Create a logic matrix mapping evidence and behaviors to ghost filtering rules.
+- [ ] Integrate Tailwind CSS.
+- [ ] Use only signaling and STUN for WebRTC connection setup.
+- [ ] Harden application security and test the app in Docker.
