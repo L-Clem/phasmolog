@@ -1,7 +1,8 @@
-import { tr } from '../i18n/index.js';
+import { tr, locale, ghostName } from '../i18n/index.js';
 import { flushSync } from 'svelte';
 import { lookup } from '../domain/catalog.js';
 import {
+  huntChoices,
   matchKinds,
   matchTriggers,
   matchSightings,
@@ -116,12 +117,65 @@ export function setupJournal(context) {
     $('matchHuntLive').hidden = !hunt;
     if (hunt) matchTimeElement($('matchHuntClock'), Math.max(0, seconds - hunt.at));
   }
+  const numberOrNull = (key) => val(key).trim() === '' ? null : Number(val(key).replace(',', '.'));
+  function updatePlayers() {
+    const n = Number(val('huntCount'));
+    $('huntTarget').disabled = $('huntTarget').parentElement.hidden = n === 1;
+    $('matchSanity').readOnly = n > 0;
+    const values = [];
+    for (let i = 1; i <= 4; i++) {
+      const field = $('huntPlayer' + i);
+      field.disabled = field.parentElement.hidden = i > n;
+      field.required = i <= n;
+      if (i <= n) values.push(numberOrNull(field.id));
+    }
+    if (n) $('matchSanity').value = values.includes(null) ? '' : values.reduce((a, b) => a + b, 0) / n;
+  }
+  $('huntCount').onchange = updatePlayers;
+  for (let i = 1; i <= 4; i++) $('huntPlayer' + i).oninput = updatePlayers;
+  $('speed').oninput = () => { $('pace').value = val('speed') ? 'exact' : ''; };
+  $('pace').onchange = () => { if (val('pace') !== 'exact') $('speed').value = ''; };
+  function editHunt(event) {
+    const o = event.observation;
+    for (const [key, choices] of Object.entries(huntChoices)) $(key).value = o?.[key] ?? choices[0];
+    $('speed').value = o?.speed ?? '';
+    $('huntTemp').value = o?.temp ?? '';
+    $('huntDuring').value = o?.during ?? '';
+    $('huntTarget').value = o?.target ?? '';
+    $('huntCount').value = o?.players.length ?? 0;
+    for (let i = 1; i <= 4; i++) $('huntPlayer' + i).value = o?.players[i - 1] ?? '';
+    $('huntContext').open = !!o && (o.temp !== null || o.during !== null || !!(o.gear || o.power || o.talk || o.lit || o.sprinting || o.flame));
+    $('huntPlayers').open = !!o && (o.players.length > 0 || o.target !== null);
+    $('huntEnabled').checked = event.enabled || (!o && event.trigger === 'unknown' && event.sanity === null);
+    updatePlayers();
+  }
+  function observation() {
+    return {
+      ...Object.fromEntries(Object.keys(huntChoices).map((key) => [key, val(key)])),
+      speed: val('pace') === 'exact' ? numberOrNull('speed') : null,
+      temp: numberOrNull('huntTemp'), during: numberOrNull('huntDuring'), target: $('huntTarget').disabled ? null : numberOrNull('huntTarget'),
+      players: Array.from({ length: +val('huntCount') }, (_, i) => numberOrNull('huntPlayer' + (i + 1))),
+    };
+  }
   function matchRow(event, test) {
     const active = event.id === match.active;
     let title = matchKinds[event.kind],
       facts = [];
     if (event.kind === 'hunt') {
       facts.push(matchTriggers[event.trigger]);
+      const o = event.observation;
+      if (o?.pace) {
+        const speed = o.speed === null
+          ? { slow: tr('HuntPanel.lente'), normal: tr('HuntPanel.normale'), fast: tr('HuntPanel.rapide') }[o.pace]
+          : o.speed.toLocaleString(locale()) + ' m/s';
+        const phase = o.phase === 'base' ? ' ' + tr('HuntPanel.avant_detection') : o.phase === 'chase' ? ' ' + tr('HuntPanel.en_poursuite') : '';
+        facts.push(speed + phase);
+      }
+      if (o?.los) facts.push(o.los === 'yes' ? tr('journal.acceleration_a_vue') : tr('journal.sans_acceleration_a_vue'));
+      if (o?.gear) facts.push(o.gear === 'on' ? tr('journal.appareils_actifs') : tr('journal.appareils_inactifs'));
+      if (o?.power) facts.push(o.power === 'on' ? tr('journal.courant_actif') : tr('journal.courant_coupe'));
+      if (o?.temp != null) facts.push(o.temp + ' °C');
+      if (o?.during != null) facts.push(mindPercent(o.during) + ' ' + tr('HuntPanel.en_poursuite'));
       if (event.end !== null) facts.push(tr('journal.duree') + ' ' + matchTime(event.end - event.at));
       else if (active) facts.push(tr('journal.en_cours'));
       else facts.push(tr('journal.fin_inconnue'));
@@ -179,6 +233,9 @@ export function setupJournal(context) {
       );
     $('matchFilterSummary').hidden = shortcut.hidden = !labels.length;
     status.toggleAttribute('data-conflict', result.conflict);
+    const trends = result.conflict ? [] : [...result.trends].filter(([name]) => result.pool.some((g) => g.name === name));
+    $('huntTrends').hidden = !trends.length;
+    $('huntTrends').textContent = trends.map(([name, text]) => ghostName(name) + ' · ' + text).join('\n');
     status.textContent = labels.join(' · ');
     $('matchSeeResult').textContent =
       tr('controller.diagnostic') +
@@ -231,6 +288,8 @@ export function setupJournal(context) {
     $('matchTrigger').value = matchEditor.trigger;
     $('matchSanity').value = matchEditor.sanity ?? '';
     $('matchSanity').required = kind === 'sanity';
+    $('matchSanity').readOnly = false;
+    if (kind === 'hunt') editHunt(matchEditor);
     $('matchSanityLabel').textContent =
       kind === 'hunt' ? tr('journal.sanite_moyenne_juste_avant') : tr('journal.sante_mentale');
     if (kind === 'sanity') {
@@ -313,7 +372,7 @@ export function setupJournal(context) {
     if (active) {
       match.active = null;
       matchPut({ ...active, end: Math.max(active.at, matchSeconds()) });
-      matchAnnounce(tr('journal.fin_de_chasse_enregistree_modifie_la'));
+      matchAnnounce(tr('journal.fin_enregistree_complete_les_observations'));
     } else {
       if (isFriendly()) return;
       const event = matchNewEvent('hunt');
@@ -323,7 +382,14 @@ export function setupJournal(context) {
       matchAnnounce(tr('journal.debut_de_chasse_enregistre'));
     }
     if (val('matchCategory') && val('matchCategory') !== 'hunt') $('matchCategory').value = '';
-    if (matchEditor?.id === active?.id && active) matchClose(false);
+    if (active) {
+      setTrackerOpen(true);
+      const ended = match.events.find((e) => e.id === active.id);
+      if (matchEditor?.id === active.id) {
+        $('matchEnd').disabled = false;
+        $('matchEnd').value = matchTime(ended.end);
+      } else if (!matchEditor) matchEdit('hunt', ended, $('matchHunt'));
+    }
     draw();
   };
   $('matchSighting').onchange = matchSightingHelp;
@@ -373,6 +439,16 @@ export function setupJournal(context) {
       const player = Number(val('matchPlayer'));
       if (player) record.player = player;
       else delete record.player;
+    }
+    if (kind === 'hunt') {
+      if (val('pace') === 'exact' && !/^\d*[.,]?\d+$/.test(val('speed').trim()))
+        return matchFormError(tr('journal.saisis_une_vitesse_en_m_s'), $('speed'));
+      record.observation = observation();
+      record.enabled = $('huntEnabled').checked && !!(
+        record.observation.pace || record.observation.los || record.trigger === 'natural'
+      );
+      if (!matchValidEvent(record))
+        return matchFormError(tr('controller.saisis_une_vitesse_positive_de_8'), $('speed'));
     }
     matchPut(record);
     if (val('matchCategory') && val('matchCategory') !== kind) $('matchCategory').value = '';

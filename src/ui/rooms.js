@@ -403,7 +403,7 @@ export function setupRooms(context) {
     $('thermoTip').textContent =
       (val('breaker') === 'Cassé'
         ? tr('rooms.disjoncteur_casse') + ' '
-        : val('power') === 'off' || (!val('power') && val('breaker') === 'Éteint')
+        : val('breaker') === 'Éteint'
           ? tr('rooms.si_possible_retablis_le_courant_et') + ' '
           : '') +
       tr('rooms.compare_les_memes_zones_dans_des') +

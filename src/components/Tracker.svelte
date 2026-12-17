@@ -1,6 +1,7 @@
 <script>
   import { translate as tr } from '../i18n/index.js';
   import { matchTime } from '../domain/journal.js';
+  import HuntPanel from './HuntPanel.svelte';
   let { rows } = $props();
 </script>
 
@@ -147,6 +148,7 @@
                 </select>
               </label>
             </div>
+            <HuntPanel />
             <p id="matchSightingHelp" data-match-for="sighting"></p>
             <p id="matchSanityHelp" data-match-for="sanity">
               {$tr("Tracker.pour_filtrer_d_apres_la_sante")}
@@ -192,6 +194,7 @@
           <p id="matchEmpty">
             {$tr("Tracker.demarre_le_chrono_puis_note_ta")}
           </p>
+          <p id="huntTrends" hidden></p>
           <ol id="matchTimeline" aria-label="{$tr("Tracker.historique_du_plus_recent_au_plus")}">
             {#each rows as { event, title, facts, labels } (event.id)}
               <li class="matchItem" data-id={event.id} data-kind={event.kind}>

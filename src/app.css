@@ -3095,7 +3095,7 @@ body #profiles .pTabs button:last-child {
     height: 17px;
   }
   #entryPanel nav {
-    grid-template-columns: 1fr 1fr 1.7fr;
+    grid-template-columns: 1fr 1.4fr;
     padding: 5px;
     gap: 2px;
   }
@@ -3167,7 +3167,7 @@ body #profiles .pTabs button:last-child {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   #entryPanel nav:not(:has([hidden])) button:last-child {
-    grid-column: 1/-1;
+    grid-column: auto;
   }
   .actionStrip svg {
     display: none;
@@ -3386,7 +3386,7 @@ html:not(.highContrast) .actionStrip #reset:hover {
 }
 @media (max-width: 26rem) {
   #entryPanel > nav:not(:has([hidden])) {
-    grid-template-columns: 1fr 1fr 1.6fr;
+    grid-template-columns: 1fr 1.4fr;
     gap: 2px;
   }
   #entryPanel > nav:not(:has([hidden])) button:last-child {
@@ -4391,7 +4391,7 @@ body button {
     grid-column: auto;
   }
   body main #entryPanel > nav:not(:has([hidden])) {
-    grid-template-columns: 1fr 1fr 1.7fr;
+    grid-template-columns: 1fr 1.4fr;
   }
   body main #entryPanel > nav:not(:has([hidden])) button:last-child {
     grid-column: auto;
@@ -4408,7 +4408,7 @@ body button {
     font-size: 0.76rem;
   }
   body main #entryPanel > nav:not(:has([hidden])) {
-    grid-template-columns: 1fr 1fr 1.9fr;
+    grid-template-columns: 1fr 1.4fr;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4564,115 +4564,6 @@ body button {
   }
   #liveReward {
     font-size: 1.03rem;
-  }
-}
-
-#mind {
-  margin: 14px 0 18px;
-  padding: 14px;
-  border: 1px solid #41655f;
-  border-radius: 12px;
-  background: #102725;
-  scroll-margin-block: 5rem;
-}
-#mind h3 {
-  margin: 0;
-  color: var(--paper);
-}
-#mindAvg {
-  font: 700 1.15rem var(--mono);
-  color: var(--chosen);
-}
-.mindPick {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
-  gap: 10px;
-  margin: 12px 0;
-}
-#mind .mindRow {
-  display: grid;
-  grid-template-columns: minmax(5rem, auto) minmax(4rem, 1fr) 5rem;
-  align-items: center;
-  gap: 10px;
-  margin: 6px 0;
-}
-#mind .mindRow span {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--aux);
-}
-#mind .mindRow input[type='text'] {
-  min-width: 0;
-  width: 100%;
-  margin: 0;
-  padding: 5px;
-  text-align: center;
-}
-#mind .mindRow input[type='range'] {
-  appearance: auto;
-  display: block;
-  width: 100%;
-  margin: 0;
-  height: 44px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  accent-color: var(--chosen);
-  cursor: pointer;
-  touch-action: pan-y;
-}
-#mind input[type='range'][data-empty='true'] {
-  opacity: 0.62;
-  accent-color: #98aab1;
-}
-#mind :is(label, p, summary),
-#mindJump {
-  font-size: 0.92rem;
-  line-height: 1.45;
-}
-#mind p {
-  margin: 8px 0;
-}
-#mind details {
-  margin: 8px 0;
-}
-#mind summary {
-  margin: 0;
-}
-#mindCopy {
-  width: 100%;
-  margin-bottom: 8px;
-  color: var(--aux);
-}
-#mindJump,
-#mindClear {
-  width: 100%;
-  padding: 8px 10px;
-  min-height: 44px;
-}
-#mindJump {
-  color: var(--aux);
-  background: var(--ink);
-  border-color: #40665e;
-  margin: 7px 0 2px;
-}
-#mind input[aria-invalid='true'] {
-  border-color: var(--denied);
-}
-#mind .levelFilter {
-  margin-top: 8px;
-}
-@media (max-width: 30rem),
-  (min-width: 75rem) and (max-width: 84rem),
-  (min-width: 100rem) and (max-width: 109rem) {
-  #mind .mindRow {
-    grid-template-columns: minmax(0, 1fr) 5rem;
-    gap: 0 12px;
-  }
-  #mind .mindRow label {
-    grid-column: 1/-1;
   }
 }
 
@@ -5283,226 +5174,6 @@ body main .mast header {
   background: #0b141a;
   box-shadow: 0 12px 32px #0003;
 }
-#mindPanel {
-  margin: 12px 0 0;
-  background: #101e24;
-  border: 1px solid #3c5960;
-  border-radius: 13px;
-  scroll-margin-block: 14px;
-}
-#mindPanel > summary#mindJump {
-  display: flex;
-  list-style: none;
-  align-items: center;
-  gap: 12px;
-  min-height: 54px;
-  padding: 12px 18px;
-  color: var(--paper);
-  font: 600 1rem/1.35 var(--sans);
-  margin: 0;
-  text-decoration: none;
-  background: transparent;
-  cursor: pointer;
-  border-radius: 13px;
-}
-#mindJump::-webkit-details-marker {
-  display: none;
-}
-#mindJump svg {
-  width: 24px;
-  height: 24px;
-  color: var(--chosen);
-  flex: none;
-}
-#mindJump .foldIcon {
-  margin: 0 4px 4px 0;
-  border: solid var(--aux);
-  border-width: 0 2px 2px 0;
-  width: 10px;
-  height: 10px;
-  transform: rotate(45deg);
-  flex: none;
-}
-#mindPanel[open] #mindJump .foldIcon {
-  transform: rotate(225deg);
-  margin: 4px 4px 0 0;
-}
-#mindPanel > summary#mindJump:hover {
-  background: #193238;
-}
-#mindPreview {
-  margin-left: auto;
-  color: var(--aux);
-  font-size: 0.92rem;
-  font-weight: 550;
-}
-#mindPanel #mind {
-  border: 0;
-  border-top: 1px solid var(--line);
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-radius: 0 0 13px 13px;
-  background: transparent;
-}
-#mind .recordBox,
-#mind .historyBox {
-  min-width: 0;
-  padding: var(--pad);
-}
-#mind .historyBox {
-  border-left: 1px solid var(--line);
-  background: #0d191e;
-  border-radius: 0 0 13px 0;
-}
-#mind .mindPick {
-  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
-}
-#mind #mindEffect,
-#mind #mindSelected {
-  border: 1px solid #34574e;
-  color: #b9e5d8;
-  border-radius: 9px;
-  padding: 10px 12px;
-  background: #132b29;
-  margin: 12px 0;
-}
-#mind .mindRow {
-  grid-template-columns: 7rem minmax(0, 1fr) 5rem;
-}
-#mind #mindAdd {
-  width: 100%;
-  margin-top: 5px;
-  background: var(--chosen);
-  color: var(--on);
-  border: 1px solid var(--chosen);
-  font-weight: 700;
-}
-#mind #mindAdd:disabled {
-  background: #19272e !important;
-  border: 1px solid #41555f !important;
-}
-#mindSize,
-#mindFeedback,
-#mindActive {
-  color: var(--aux);
-  font-size: 0.94rem;
-}
-#mind #mindFeedback:empty {
-  display: none;
-}
-#mindChart {
-  margin: 14px 0;
-  overflow: auto;
-  background: #081419;
-  border-radius: 9px;
-  padding: 8px;
-  scrollbar-width: thin;
-}
-#mindChart svg {
-  display: block;
-  width: 100%;
-  min-width: var(--plotSize, 300px);
-  height: auto;
-  max-height: 180px;
-}
-#mindChart text {
-  font: 11px var(--mono);
-  fill: #bdd2d5;
-}
-#mindPoints {
-  display: grid;
-  gap: 6px;
-  max-height: 205px;
-  overflow: auto;
-  padding: 3px;
-  scrollbar-width: thin;
-}
-.mindItem {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-#mindPoints .mindPoint {
-  flex: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  text-align: left;
-  min-height: 52px;
-  font-weight: 600;
-  background: #16262e;
-  color: var(--paper);
-  border: 1px solid #405662;
-  padding: 9px 12px;
-}
-#mindPoints .mindPoint[aria-pressed='true'] {
-  border-color: #e3b973;
-  color: #ffdd9e;
-  background: #29241c;
-}
-#mindPoints .mindPoint:hover {
-  border-color: var(--chosen);
-}
-#mindPoints .mindPoint strong {
-  text-align: right;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-#mindPoints small {
-  display: block;
-  font: 400 0.84rem/1.4 var(--sans);
-  margin-top: 3px;
-  color: inherit;
-  letter-spacing: 0;
-}
-#mindPoints .dropPoint {
-  padding: 0;
-  width: 44px;
-  height: 44px;
-  color: #ffb6ae;
-  font-size: 1.35rem;
-}
-#mind #mindClear {
-  font-size: 0.92rem;
-}
-@media (max-width: 57rem) {
-  #mindPanel #mind {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #mind .historyBox {
-    border: 0;
-    border-top: 1px solid var(--line);
-    border-radius: 0 0 13px 13px;
-  }
-  #mindPanel > summary#mindJump {
-    display: grid;
-    grid-template-columns: 24px minmax(0, 1fr) 14px;
-    gap: 4px 10px;
-    padding: 12px 14px;
-  }
-  #mindPreview {
-    grid-row: 2;
-    grid-column: 2;
-    font-size: 0.86rem;
-    margin: 0;
-  }
-  #mindJump .foldIcon {
-    grid-row: 1/3;
-    grid-column: 3;
-  }
-}
-@media (max-width: 30rem) {
-  #mind .mindRow {
-    grid-template-columns: minmax(0, 1fr) 5rem;
-  }
-  #mind .mindRow label {
-    grid-column: 1/-1;
-  }
-}
-
 /* Recherche de la pièce favorite */
 body #result #findRoom {
   display: flex;
@@ -6324,9 +5995,6 @@ body .signTag {
   background: var(--soft);
   border-color: var(--chosen);
 }
-#chase #mindPanel #mind {
-  grid-template-columns: minmax(0, 1fr);
-}
 #result #matchDiagnostic {
   width: 100%;
   margin: 9px 0 0;
@@ -6665,7 +6333,7 @@ body main :is(#entryPanel, #result, #cards) {
 }
 body main #entryPanel > nav {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.52fr;
+  grid-template-columns: 1fr 1.4fr;
 }
 html body main #entryPanel > nav button {
   border-radius: 8px;
@@ -6799,27 +6467,27 @@ body main #proofHelp {
 #proofResult {
   display: none;
 }
-body main #chase #mindJump {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) 12px;
-  gap: 4px 10px;
-  padding: 12px;
+#huntDetails details {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
 }
-#chase #mindPreview {
-  grid-column: 2;
-  text-align: left;
-  margin: 0;
+#huntDetails summary {
+  font-weight: 600;
+  color: var(--chosen);
+  cursor: pointer;
 }
-#chase #mindJump .foldIcon {
-  grid-column: 3;
-  grid-row: 1/3;
+#huntDetails p, #huntTrends {
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
-#chase #mind .mindPick {
-  grid-template-columns: 1fr;
-}
-#chase #mind .historyBox {
-  border-left: 0;
-  border-top: 1px solid var(--line);
+#huntTrends {
+  white-space: pre-line;
+  border-left: 3px solid var(--chosen);
+  padding: 8px 12px;
+  background: #132b29;
+  color: #b9e5d8;
 }
 @media (min-width: 75rem) {
   body main {
@@ -6980,7 +6648,7 @@ body main #chase #mindJump {
     font-size: 0.78rem;
   }
   html body main #entryPanel > nav:not(:has([hidden])) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.9fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
     padding: 4px;
     gap: 1px;
   }

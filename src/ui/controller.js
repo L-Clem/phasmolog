@@ -1,5 +1,4 @@
 import { tr, ghostName, locale, decimal, language } from '../i18n/index.js';
-import { setupSanity } from './sanity.js';
 import { setupWiki } from './wiki.js';
 import { setupRooms } from './rooms.js';
 import { setupJournal } from './journal.js';
@@ -56,18 +55,11 @@ export function start(view) {
     get match() {
       return journal.match;
     },
-    get mindHistory() {
-      return mindHistory;
-    },
-    get mindIndex() {
-      return mindIndex;
-    },
     get hideExpert() {
       return hideExpert;
     },
   });
   const {
-    num,
     allowed,
     decisive,
     needProof,
@@ -81,9 +73,6 @@ export function start(view) {
 
     rank,
     candidates,
-    mindRead,
-    mindAllowed,
-    mindSubset,
     remaining,
     activePicks,
     proofActions,
@@ -170,24 +159,6 @@ export function start(view) {
     draw();
     moveFocus('guide');
   };
-  const mindTimes = {
-    get now() {
-      return tr('HuntPanel.hors_chasse');
-    },
-    get before() {
-      return tr('controller.avant_la_chasse');
-    },
-    get during() {
-      return tr('HuntPanel.en_poursuite');
-    },
-    get start() {
-      return tr('controller.debut_de_partie');
-    },
-  };
-  let mindHistory = [],
-    mindIndex = 0,
-    mindNext = 1,
-    clearArmed = false;
   function paintExclusions() {
     let el = $('manualExclusions'),
       n = dismissedGhosts.size;
@@ -226,62 +197,10 @@ export function start(view) {
   function mindPercent(x) {
     return x === null ? '—' : Number(x.toFixed(2)).toLocaleString(locale()) + ' %';
   }
-  const sanity = setupSanity({
-    rules,
-    $,
-    val,
-    mindTimes,
-    mindPercent,
-    draw,
-    moveFocus,
-    get states() {
-      return states;
-    },
-    get mindHistory() {
-      return mindHistory;
-    },
-    set mindHistory(value) {
-      mindHistory = value;
-    },
-    get mindIndex() {
-      return mindIndex;
-    },
-    set mindIndex(value) {
-      mindIndex = value;
-    },
-    get mindNext() {
-      return mindNext;
-    },
-    set mindNext(value) {
-      mindNext = value;
-    },
-    get clearArmed() {
-      return clearArmed;
-    },
-    set clearArmed(value) {
-      clearArmed = value;
-    },
-  });
-  const inputs = [
-    'lit',
-    'talk',
-    'sprinting',
-    'flame',
-    'sex',
-    'pace',
-    'speed',
-    'phase',
-    'los',
-    'hunt',
-    'power',
-    'gear',
-  ];
-  for (let id of [...inputs, 'factor', 'moon'])
+  for (let id of ['sex', 'factor', 'moon'])
     $(id).oninput = () => {
-      if (['sex', 'phase', 'speed', 'los', 'pace'].includes(id)) trail.length = 0;
+      if (id === 'sex') trail.length = 0;
       if (id === 'factor' || (id === 'moon' && $('mode').selectedIndex === 5)) changed();
-      if (id === 'speed') $('pace').value = 'exact';
-      if (id === 'hunt') $('mindTrigger').value = val('hunt');
 
       draw();
     };
@@ -394,7 +313,6 @@ export function start(view) {
     peerResetRound();
     dismissedGhosts.clear();
     rooms.resetRooms();
-    sanity.mindReset();
     journal.matchReset();
     behavioral = false;
     resetGuide();
@@ -403,11 +321,7 @@ export function start(view) {
     held = {};
     contractSignature = '';
     seen.clear();
-    for (let id of inputs) {
-      if ($(id).tagName === 'SELECT') $(id).selectedIndex = 0;
-      else $(id).value = '';
-    }
-    $('san').disabled = false;
+    $('sex').selectedIndex = 0;
     if ($('mode').selectedIndex !== 5) $('moon').checked = false;
 
     $('search').value = '';
@@ -544,15 +458,10 @@ export function start(view) {
       if (scopeFor(lookup.get(id), activePicks()).reason) return;
       seen.add(id);
       trail.push(() => seen.delete(id));
-    } else if (['sex', 'pace', 'los'].includes(q)) {
-      let old = val(q),
-        phase = val('phase');
+    } else if (q === 'sex') {
+      const old = val(q);
       $(q).value = a;
-      if (q === 'pace') $('phase').value = 'base';
-      trail.push(() => {
-        $(q).value = old;
-        if (q === 'pace') $('phase').value = phase;
-      });
+      trail.push(() => { $(q).value = old; });
     }
     draw();
     moveFocus($('guide').hidden ? 'result' : 'guide');
@@ -628,46 +537,6 @@ export function start(view) {
     el.disabled = !!off;
     if (el.parentElement) el.parentElement.hidden = !!off;
   }
-  function conditions(r) {
-    let friendly = isFriendly(),
-      broken = val('breaker') === 'Cassé',
-      natural = val('hunt') === 'natural',
-      meter = val('monitor') === 'Oui',
-      has = (t) => r.some((g) => g.name === t);
-    let only = {
-      lit: 'Cauchemar',
-      talk: 'Yokaï',
-      sprinting: 'Kormos',
-      flame: 'Onryo',
-      power: 'Djinn',
-      gear: 'Raiju',
-    };
-    for (let id of inputs.filter((id) => id !== 'sex')) {
-      let off =
-        friendly ||
-        (['lit', 'talk', 'sprinting', 'flame'].includes(id) && (!natural || !meter)) ||
-        (id === 'power' && broken) ||
-        (id === 'sprinting' && val('run') === 'Désactivé') ||
-        (only[id] && !has(only[id])) ||
-        (id === 'speed' && val('pace') !== 'exact');
-      toggleField(id, off);
-    }
-    toggleField('factor', friendly);
-    for (let tab of document.querySelectorAll('nav button'))
-      if (tab.dataset.panel === 'chase') {
-        tab.hidden = friendly;
-        tab.disabled = friendly;
-      }
-    if (friendly && !$('chase').hidden) panel('proof');
-    $('huntHelp').textContent =
-      (!meter
-        ? tr('controller.moniteur_indisponible') + ' '
-        : !natural
-          ? tr('controller.chasse_maudite_ou_incertaine_seuils_ignores') + ' '
-          : tr('controller.pour_les_seuils_indique_les_conditions') + ' ') +
-      (broken ? tr('controller.disjoncteur_casse_precise_la_position_de') + ' ' : '') +
-      tr('controller.les_champs_proposes_dependent_des_entites');
-  }
   function liveHint(g) {
     let options = checks.filter(
       (x) => allowed(x) && x.types.includes(g.name) && x.w > 0 && !scopeFor(x, [g]).reason,
@@ -685,16 +554,13 @@ export function start(view) {
       rules = signRules(),
       rawPicks = signPool(roomsPool, rules);
     constraints();
-    conditions(remaining(rawPicks));
+    toggleField('factor', isFriendly());
     syncProfile();
-    let m = mindRead(),
-      visible = mindSubset(rawPicks, m);
-    sanity.mindPaint(rawPicks, visible);
     const orderedEvents = matchOrdered(),
       timelineCriteria = matchCriteria(orderedEvents);
-    const timelineResult = matchFilterPool(visible, timelineCriteria);
+    const timelineResult = matchFilterPool(rawPicks, timelineCriteria);
     let r = remaining(timelineResult.pool)
-        .map(rank)
+        .map((ghost) => rank(ghost, timelineResult))
         .sort((a, b) => b.score - a.score),
       c = r.length;
     journal.matchPaint(timelineResult, orderedEvents, timelineCriteria, c);
@@ -719,7 +585,7 @@ export function start(view) {
         ? ghostName(r[0].name)
         : c
           ? c + (' ' + tr('controller.entites_compatibles'))
-          : visible.length
+          : rawPicks.length
             ? tr('controller.toutes_les_pistes_sont_exclues')
             : tr('controller.indices_incompatibles');
     $('proofResult').textContent = tr('controller.diagnostic') + ' ' + title;
@@ -735,33 +601,14 @@ export function start(view) {
       String(+mult().toFixed(4)).replace('.', decimal()) +
       '.';
     let msg = [];
+    if (!timelineResult.conflict) {
+      for (const [name, reason] of timelineResult.trends)
+        if (r.some((g) => g.name === name)) msg.push(ghostName(name) + ' · ' + reason);
+    }
     if (favoriteFilter() && proofPool.some((g) => g.name === 'Goryo'))
       msg.push(tr('controller.goryo_ecarte_par_le_changement_spontane'));
     if (seen.has('move') && !favoriteFilter())
       msg.push(tr('controller.filtre_de_changement_de_piece_suspendu'));
-    if (m.on && rawPicks.length) {
-      msg.push(
-        tr('controller.releve') +
-          m.id +
-          ' · ' +
-          mindPercent(m.avg) +
-          (' ' + tr('controller.avant_la_chasse_2')),
-      );
-      if (visible.length < rawPicks.length)
-        msg.push(
-          tr('controller.filtre_de_sante_mentale') +
-            ' ' +
-            (rawPicks.length - visible.length) +
-            (rawPicks.length - visible.length === 1
-              ? ' ' + tr('controller.piste_masquee_sur') + ' '
-              : ' ' + tr('controller.pistes_masquees_sur') + ' ') +
-            rawPicks.length +
-            '. ' +
-            tr('editableEvidence'),
-        );
-      else if (!rawPicks.some((g) => mindAllowed(g.name, m)))
-        msg.push(tr('controller.releve_incompatible_avec_les_seuils_filtre'));
-    }
     if (seen.size > picked.length) msg.push(tr('controller.certaines_observations_sont_desactivees_par_les'));
     if (picked.some((x) => x.id === 'near')) msg.push(tr('controller.une_chasse_debute_souvent_la_ou'));
     if (picked.some((x) => x.id === 'Aswang'))
@@ -787,13 +634,11 @@ export function start(view) {
           (' ' + tr('controller.un_seul_controle_negatif_ne_suffit')),
       );
     if (val('sex') === 'm') msg.push(tr('controller.sexe_masculin_banshee_et_dayan_exclues'));
-    if (!isFriendly() && val('pace') === 'exact' && !(num('speed', 8) > 0))
-      msg.push(tr('controller.saisis_une_vitesse_positive_de_8'));
 
     if (c > 1 && r[0].score > r[1].score && r[0].score > 0)
       msg.push(tr('controller.premiere_piste') + ' ' + ghostName(r[0].name) + '.');
 
-    if (!c && visible.length) msg.push(tr('controller.les_exclusions_manuelles_ecartent_toutes_les'));
+    if (!c && rawPicks.length) msg.push(tr('controller.les_exclusions_manuelles_ecartent_toutes_les'));
     else if (!c && roomsPool.length && !rawPicks.length) {
       msg.push(tr('controller.aucune_piste_ne_correspond_a_la'));
     } else if (!c && proofPool.length && !roomsPool.length) {
@@ -1698,7 +1543,7 @@ export function start(view) {
   });
 
   // L’hôte applique les modifications sur la dernière version de la partie.
-  const peerOptions = [...new Set(['mode', 'limit', 'factor', ...inputs, ...settings.map(([id]) => id)])];
+  const peerOptions = [...new Set(['mode', 'limit', 'factor', 'sex', ...settings.map(([id]) => id)])];
   let peerApplying = false;
   function peerChanged() {
     if (!peerApplying) session.peerChanged();
@@ -1770,7 +1615,6 @@ export function start(view) {
       ),
       observations: keysOf(seen),
       exclusions: keysOf(dismissedGhosts),
-      mental: { history: mindHistory, selected: mindIndex, filter: $('mindFilter').checked },
       rooms: {
         book: rooms.roomBook,
         past: rooms.roomPast,
@@ -1804,10 +1648,6 @@ export function start(view) {
       for (const id of Object.keys(snapshot.observations)) seen.add(id);
       dismissedGhosts.clear();
       for (const name of Object.keys(snapshot.exclusions)) dismissedGhosts.add(name);
-      mindHistory = structuredClone(snapshot.mental.history);
-      mindIndex = snapshot.mental.selected;
-      mindNext = mindHistory.reduce((max, point) => Math.max(max, point.id + 1), 1);
-      $('mindFilter').checked = snapshot.mental.filter;
       const incoming = snapshot.rooms;
       rooms.roomBook = structuredClone(incoming.book);
       rooms.roomPast = structuredClone(incoming.past);
@@ -1872,7 +1712,6 @@ export function start(view) {
     }
   };
 
-  sanity.mindReset();
   preset(2);
   startup();
   let activeLanguage = document.documentElement.lang;

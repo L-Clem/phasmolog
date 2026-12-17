@@ -11,7 +11,6 @@
   import TeamDialog from './components/TeamDialog.svelte';
   import Header from './components/Header.svelte';
   import Tracker from './components/Tracker.svelte';
-  import HuntPanel from './components/HuntPanel.svelte';
   import TraitsPanel from './components/TraitsPanel.svelte';
 
   let view = $state({ evidence: [], cards: [], traits: [], rows: [], team: { members: [], total: 0 } });
@@ -88,13 +87,8 @@
   <div class="grid">
     <div class="frame" id="entryPanel" tabindex="-1" role="region" aria-label="{$tr("App.saisie_des_indices")}">
       <nav aria-label="{$tr("App.observations")}">
-        <button aria-pressed="true" data-panel="proof" aria-controls="proof">{$tr("App.preuves")}</button><button
-          aria-pressed="false"
-          data-panel="chase"
-          aria-controls="chase"
-        >
-          {$tr("App.chasse")}
-        </button><button aria-pressed="false" data-panel="traits" aria-controls="traits">
+        <button aria-pressed="true" data-panel="proof" aria-controls="proof">{$tr("App.preuves")}</button>
+        <button aria-pressed="false" data-panel="traits" aria-controls="traits">
           {$tr("App.comportements")}
         </button>
       </nav>
@@ -109,7 +103,7 @@
           onproof={(k, v) => controller.proof(k, v)}
         /><button id="proofResult" type="button" aria-controls="result">{$tr("App.diagnostic")}</button>
       </section>
-      <HuntPanel /><TraitsPanel rows={view.traits} />
+      <TraitsPanel rows={view.traits} />
     </div>
     <div id="right">
       <section id="result" tabindex="-1" aria-label="{$tr("App.diagnostic")}">

@@ -4,11 +4,10 @@ export function createProtocol(peerOptions, validOption) {
   const peerGhosts = new Set(data.map(([name]) => name));
   const peerRoomChecks = new Set(roomKinds.map(([id]) => id));
   const peerMaps = ['proof', 'observations', 'exclusions', 'journal'];
-  const peerGroups = ['options', 'mental', 'rooms', 'clock', ...peerMaps];
+  const peerGroups = ['options', 'rooms', 'clock', ...peerMaps];
   const peerEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const peerObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
   const peerId = (n) => Number.isSafeInteger(n) && n > 0;
-  const peerSanity = (n) => typeof n === 'number' && n >= 0 && n <= 100;
   function peerValidBook(book) {
     return (
       Array.isArray(book) &&
@@ -29,13 +28,11 @@ export function createProtocol(peerOptions, validOption) {
   }
   function peerValidSnapshot(s) {
     if (!peerObject(s) || !peerGroups.every((k) => peerObject(s[k]))) return false;
-    const { options, proof, observations, exclusions, mental, rooms, clock, journal } = s;
+    const { options, proof, observations, exclusions, rooms, clock, journal } = s;
     if (
       typeof options.moon !== 'boolean' ||
       !peerOptions.every(
-        (id) =>
-          typeof options[id] === 'string' &&
-          (id === 'speed' ? options[id].length <= 6 : validOption(id, options[id])),
+        (id) => typeof options[id] === 'string' && validOption(id, options[id]),
       )
     )
       return false;
@@ -43,33 +40,6 @@ export function createProtocol(peerOptions, validOption) {
       !Object.entries(proof).every(([k, v]) => keys.includes(k) && [-2, -1, 1, 2].includes(v)) ||
       !Object.entries(observations).every(([k, v]) => lookup.has(k) && v === true) ||
       !Object.entries(exclusions).every(([k, v]) => peerGhosts.has(k) && v === true)
-    )
-      return false;
-    if (
-      !Array.isArray(mental.history) ||
-      typeof mental.filter !== 'boolean' ||
-      !mental.history.every(
-        (p) =>
-          peerObject(p) &&
-          peerId(p.id) &&
-          ['now', 'before', 'during'].includes(p.when) &&
-          ['natural', 'cursed'].includes(p.hunt) &&
-          peerSanity(p.avg) &&
-          (p.victim === null || peerSanity(p.victim)) &&
-          Number.isInteger(p.count) &&
-          p.count >= 0 &&
-          p.count <= 4 &&
-          Number.isInteger(p.who) &&
-          p.who >= 0 &&
-          p.who <= p.count &&
-          ['inconnue', 'minimum', 'cible'].includes(p.lower) &&
-          Array.isArray(p.values) &&
-          p.values.length === Math.max(1, p.count) &&
-          p.values.every(peerSanity) &&
-          typeof p.time === 'string' &&
-          /^\d{2}:\d{2}:\d{2}$/.test(p.time),
-      ) ||
-      (mental.selected !== 0 && !mental.history.some((p) => p.id === mental.selected))
     )
       return false;
     if (

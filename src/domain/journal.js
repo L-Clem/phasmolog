@@ -1,4 +1,20 @@
 import { tr } from '../i18n/index.js';
+const yesNo = ['', 'yes', 'no'];
+export const huntChoices = {
+  pace: ['', 'slow', 'normal', 'fast', 'exact'],
+  phase: ['any', 'base', 'chase'],
+  los: yesNo, power: ['', 'on', 'off'], gear: ['', 'on', 'off'],
+  lit: yesNo, talk: yesNo, sprinting: yesNo, flame: yesNo,
+};
+function validObservation(o) {
+  const within = (n, min, max) => Number.isFinite(n) && n >= min && n <= max;
+  const percent = (n) => within(n, 0, 100);
+  return !!o && Object.entries(huntChoices).every(([key, choices]) => choices.includes(o[key])) &&
+    (o.pace === 'exact' ? o.speed > 0 && within(o.speed, 0, 8) : o.speed === null) &&
+    (o.temp === null || within(o.temp, -99, 99)) &&
+    (o.during === null || percent(o.during)) && (o.target === null || percent(o.target)) &&
+    Array.isArray(o.players) && o.players.length <= 4 && o.players.every(percent);
+}
 const matchKinds = {
   get hunt() {
     return tr('App.chasse');
@@ -65,6 +81,7 @@ function matchValidEvent(e) {
   const time = (n) => Number.isInteger(n) && n >= 0 && n <= matchMaxTime;
   return (
     !!e &&
+    (e.observation === undefined || (e.kind === 'hunt' && validObservation(e.observation))) &&
     Number.isSafeInteger(e.id) &&
     e.id > 0 &&
     Object.hasOwn(matchKinds, e.kind) &&

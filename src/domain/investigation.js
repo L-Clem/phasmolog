@@ -12,7 +12,8 @@ import {
   distinctive,
   keys,
 } from './catalog.js';
-export const mindKeys = ['san', 'mindP1', 'mindP2', 'mindP3', 'mindP4', 'targetSan'];
+import { matchTime } from './journal.js';
+import { compareHunts, moroiSpeed as speedAt } from './hunts.js';
 export function createInvestigation(state) {
   const { val, checked, seen, dismissedGhosts } = state;
   const fmt = (x) => (Math.round((x + 1e-10) * 100) / 100).toFixed(2).replace('.', decimal()),
@@ -95,13 +96,6 @@ export function createInvestigation(state) {
   }
   function blockReason(id) {
     let f = lookup.get(id).flags;
-    if (id === 'voice' || id === 'fastHunt') {
-      let m = mindRead();
-      if (m.on && (m.avg < 48 || m.avg > (id === 'voice' ? 82 : 67)))
-        return tr('investigation.en_dehors_de_la_plage_de');
-      if (m.on && (id === 'voice' ? val('talk') === 'no' : val('gear') === 'off'))
-        return tr('investigation.contexte_incompatible_avec_cette_chasse');
-    }
     if (id === 'copy' && state.states.o === -1) return tr('investigation.orbes_exclus');
     if (val('monitor') !== 'Oui' && ['drain', 'fastHunt', 'curse', 'voice', 'loss', 'Yurei'].includes(id))
       return tr('investigation.ecran_de_sante_mentale_desactive');
@@ -113,9 +107,7 @@ export function createInvestigation(state) {
     if (f.includes('h') && isFriendly()) return tr('contracts.entite_amicale');
     if (f.includes('c') && val('hiding') === 'Aucune')
       return tr('investigation.aucune_cachette_officielle_disponible');
-    if (f.includes('g') && val('grace') === '0 s' && val('hunt') === 'natural')
-      return tr('investigation.delai_de_grace_nul');
-    if (f.includes('n') && val('hunt') === 'cursed') return tr('investigation.chasse_maudite_ou_inconnue');
+    if (f.includes('g') && val('grace') === '0 s') return tr('investigation.delai_de_grace_nul');
     if (id === 'move' && !val('room')) return tr('investigation.parametre_de_changement_de_piece_non');
     if (f.includes('r') && val('room') === 'Aucune') return tr('investigation.changement_de_piece_desactive');
     if ((f.includes('b') || ['blackout', 'powerOn', 'drain'].includes(id)) && val('breaker') === 'Cassé')
@@ -169,10 +161,9 @@ export function createInvestigation(state) {
   function guideEligible(x) {
     return !needProof(x) && !manualTests.has(x.id);
   }
-  function rank(g) {
+  function rank(g, timeline) {
     let t = g.name,
       m = mult(),
-      p = val('phase'),
       a = speeds[t] || [1.7],
       range = ranges.includes(t),
       los = !fixed.includes(t),
@@ -184,8 +175,13 @@ export function createInvestigation(state) {
             (x.w < 0 ? tr('investigation.contradiction') + ' ' : tr('investigation.indice') + ' ') + x.label,
         ),
       score = weight(t);
-    if (t === 'Le Mimic')
+    if (t === 'Le Mimic') {
+      if (!timeline.conflict && timeline.trends.has(t)) {
+        score += 3;
+        notes.unshift(timeline.trends.get(t));
+      }
       return { ...g, score, info: tr('investigation.vitesse_et_seuil_selon_ce_qu'), notes };
+    }
     let info =
       (female.includes(t) ? tr('investigation.feminin') + ' ' : '') +
       (tr('investigation.vitesse') + ' ') +
@@ -197,14 +193,34 @@ export function createInvestigation(state) {
       (' ' + tr('investigation.chasse_naturelle_vers') + ' ') +
       (label ? tr(label) : cap + ' %') +
       '.';
-    if (isFriendly()) return { ...g, info, score, notes };
-    if (t === 'Djinn' && (val('breaker') === 'Cassé' || p === 'base' || val('power') === 'off')) a = [1.7];
+    if (isFriendly() || timeline.conflict) return { ...g, info, score, notes };
+    let total = 0, measured = 0;
+    for (const { hunt, health } of timeline.hunts) {
+      const result = scoreHunt(t, hunt, health);
+      if (hunt.observation.pace || hunt.observation.los) {
+        total += result.score;
+        measured++;
+      }
+      if (result.notes.length) notes.push(matchTime(hunt.at) + ' · ' + result.notes.join(' · '));
+    }
+    if (measured) score += total / measured;
+    if (timeline.trends.has(t)) {
+      score += 3;
+      notes.unshift(timeline.trends.get(t));
+    }
+    return { ...g, info, score, notes };
+  }
+  function scoreHunt(t, hunt, health) {
+    const o = hunt.observation, p = o.phase, m = mult(), los = !fixed.includes(t);
+    let a = speeds[t] || [1.7], range = ranges.includes(t), score = 0;
+    const notes = [];
+    if (t === 'Djinn' && (val('breaker') === 'Cassé' || p === 'base' || o.power === 'off')) a = [1.7];
 
     if (t === 'Raiju') {
-      if (val('gear') === 'off') {
+      if (o.gear === 'off') {
         a = [1.7];
       }
-      if (val('gear') === 'on') a = [2.5];
+      if (o.gear === 'on') a = [2.5];
     }
     if (t === 'Revenant' && p !== 'any') a = [p === 'base' ? 1 : 3];
     if (t === 'Kormos' && p === 'base') a = [1.7];
@@ -216,23 +232,22 @@ export function createInvestigation(state) {
       a = Array.from({ length: 11 }, (_, i) => 2.75 - i * 0.175);
       range = false;
     }
-    let reading = mindRead();
-    if (t === 'Moroï' && reading.when === 'during' && reading.avg !== null) {
-      const speedAt = (x) => 1.5 + Math.max(0, 9 - Math.floor(Math.max(0, x) / 5)) / 12;
-      a = [...new Set([-2, 0, 2].map((d) => speedAt(reading.avg + d)))];
+    const sanity = mindEnabled() ? o.during ?? hunt.sanity : null;
+    if (t === 'Moroï' && sanity !== null) {
+      a = [...new Set([-2, 0, 2].map((d) => speedAt(sanity + d)))];
       range = false;
       notes.push(
         tr('investigation.vitesse_de_base_estimee_a') +
           ' ' +
-          fmt(speedAt(reading.avg) * m) +
+          fmt(speedAt(sanity) * m) +
           (' ' + tr('investigation.m_s_pour_ce_releve')),
       );
     }
 
-    let pace = val('pace'),
-      v = num('speed', 8);
+    let pace = o.pace,
+      v = o.speed;
     if (pace && (pace !== 'exact' || v > 0)) {
-      let accel = los && p !== 'base' && val('los') !== 'no';
+      let accel = los && p !== 'base' && o.los !== 'no';
       let bases = t === 'Dayan' || t === 'Djinn' || t === 'Raiju' ? a.filter((x) => x === 1.7) : a;
       let fits = (lo, hi) =>
         pace === 'slow'
@@ -255,40 +270,21 @@ export function createInvestigation(state) {
       }
     }
     if (
-      val('los') &&
-      !(t === 'Raiju' && val('gear') === 'on') &&
-      !(t === 'Dayan' || (t === 'Djinn' && val('power') !== 'off' && val('breaker') !== 'Cassé'))
+      o.los &&
+      !(t === 'Raiju' && o.gear === 'on') &&
+      !(t === 'Dayan' || (t === 'Djinn' && o.power !== 'off' && val('breaker') !== 'Cassé'))
     ) {
-      let ok = (val('los') === 'yes') === los;
+      let ok = (o.los === 'yes') === los;
       score += ok ? 2 : -1;
       notes.push(
         ok ? tr('investigation.acceleration_coherente') : tr('investigation.acceleration_a_verifier'),
       );
     }
-    let san = reading.on
-      ? t === 'Banshee' && reading.lower === 'inconnue'
-        ? null
-        : t === 'Banshee'
-          ? reading.victim
-          : reading.avg
-      : null;
-    cap = mindCap(t);
-    if (
-      t === 'Onryo' &&
-      val('hunt') === 'natural' &&
-      san !== null &&
-      san > (val('flame') === 'yes' ? 40 : 60)
-    )
+    if (health && t === 'Onryo' && health.avg > (o.flame === 'yes' ? 40 : 60))
       notes.push(tr('investigation.verifier_le_cycle_des_flammes'));
-    if (t === 'Démon' && val('hunt') === 'natural' && san > 70)
+    if (health && t === 'Démon' && health.avg > 70)
       notes.push(tr('investigation.pouvoir_du_demon_possible'));
-    if (san !== null && san > cap)
-      notes.push(
-        san <= cap + 2
-          ? tr('investigation.proche_du_seuil_marge_de_lecture')
-          : tr('investigation.seuil_a_reverifier'),
-      );
-    return { ...g, info, score, notes };
+    return { score, notes };
   }
   function candidates(n, s) {
     return solve(n, s).filter(
@@ -296,77 +292,30 @@ export function createInvestigation(state) {
     );
   }
   const mindEnabled = () => val('monitor') === 'Oui' && !isFriendly();
-  function mindStart() {
-    let v = parseFloat(val('startSan'));
-    return {
-      id: 0,
-      when: 'start',
-      avg: Number.isFinite(v) ? v : null,
-      count: 0,
-      values: [],
-      time: tr('App.contrat'),
-    };
-  }
-  function mindRead() {
-    let meter = mindEnabled(),
-      point = state.mindHistory.find((x) => x.id === state.mindIndex) || mindStart();
-    if (!meter) return { meter: false, avg: null, on: false, pre: false, when: 'start' };
-    let pre = point.when === 'before' && point.hunt === 'natural' && val('hunt') === 'natural';
-    return { ...point, meter, pre, on: pre && point.avg !== null && checked('mindFilter') };
-  }
-  function mindDraft() {
-    let count = +val('mindCount'),
-      fields = count ? mindKeys.slice(1, count + 1) : ['san'],
-      values = fields.map((k) => num(k, 100)),
-      who = +val('mindWho'),
-      when = val('mindWhen'),
-      hunt = val('mindTrigger');
-    let avg = values.includes(null) ? null : values.reduce((a, b) => a + b, 0) / values.length;
-    let victim =
-      count === 1
-        ? values[0]
-        : count
-          ? who && who <= count
-            ? values[who - 1]
-            : avg === null
-              ? null
-              : Math.min(...values)
-          : num('targetSan', 100);
-    let lower = !count && victim === null ? 'inconnue' : count > 1 && !who ? 'minimum' : 'cible';
-    return { count, fields, values, avg, who, when, hunt, victim, lower };
-  }
-  function mindCap(t, context = true) {
+  function mindCap(t, context = {}) {
     if (t === 'Le Mimic' || t === 'Démon' || t === 'Onryo') return 100;
-    if (t === 'Kormos' && (val('run') === 'Désactivé' || (context && val('sprinting') === 'no'))) return 50;
-    if (context) {
-      if (t === 'Cauchemar' && val('lit') === 'yes') return 40;
-      if ((t === 'Yokaï' && val('talk') === 'no') || (t === 'Raiju' && val('gear') === 'off')) return 50;
-    }
+    if (t === 'Kormos' && (val('run') === 'Désactivé' || context.sprinting === 'no')) return 50;
+    if (t === 'Cauchemar' && context.lit === 'yes') return 40;
+    if ((t === 'Yokaï' && context.talk === 'no') || (t === 'Raiju' && context.gear === 'off')) return 50;
     return (limits[t] || [50])[0];
   }
-  function mindAllowed(t, m, context = true) {
-    if (!m.on) return true;
+  function mindAllowed(t, m, context = {}) {
     if (t === 'Banshee' && m.victim === null) return m.avg <= 89.5; // (100 + 100 + 100 + 50) / 4, puis marge du moniteur
     let x = t === 'Banshee' ? m.victim : m.avg;
     return x === null || x <= mindCap(t, context) + 2;
-  }
-  function mindSubset(pool, m = mindRead()) {
-    if (!m.on) return pool;
-    const keep = pool.filter((g) => mindAllowed(g.name, m));
-    return keep.length ? keep : pool;
   }
   function remaining(pool) {
     return pool.filter((g) => !dismissedGhosts.has(g.name));
   }
   function activePicks() {
-    const pool = mindSubset(signPool(favoriteSubset(candidates(+val('limit'), state.states))));
+    const pool = signPool(favoriteSubset(candidates(+val('limit'), state.states)));
     return remaining(matchFilterPool(pool).pool);
   }
   function proofActions(n, k) {
     let rest = { ...state.states };
     delete rest[k];
     let pool = candidates(n, rest);
-    if (dismissedGhosts.size) pool = remaining(mindSubset(signPool(favoriteSubset(pool))));
+    if (dismissedGhosts.size) pool = remaining(matchFilterPool(signPool(favoriteSubset(pool))).pool);
     let yes = pool.some((g) => g.options.some((o) => o.includes(k))),
       no = pool.some((g) => g.options.some((o) => !o.includes(k)));
     return {
@@ -445,9 +394,13 @@ export function createInvestigation(state) {
         spacing = null;
       if (event.kind === 'hunt') {
         if (priorHunt?.end != null && priorHunt.end <= event.at) spacing = event.at - priorHunt.end;
+        if (!isFriendly() && (event.observation?.pace || event.observation?.los))
+          labels.push(tr('investigation.vitesse_et_comportement'));
         if (event.trigger === 'natural' && !isFriendly()) {
           if (event.sanity !== null && mindEnabled()) {
-            health = { on: true, avg: event.sanity, victim: null };
+            const o = event.observation;
+            const victim = o?.target ?? (o?.players.length ? Math.min(...o.players) : null);
+            health = { avg: event.sanity, victim };
             labels.push(tr('investigation.seuils_de_sante_mentale'));
           }
           if (priorHunt?.trigger === 'natural' && spacing !== null && spacing >= 20 && spacing < 25) {
@@ -468,30 +421,28 @@ export function createInvestigation(state) {
         signs.push(sign);
         labels.push(signCaption(sign));
       }
-      criteria.set(event.id, { signs, health, labels, spacing });
+      criteria.set(event.id, { signs, health, labels, spacing, hunt: event.kind === 'hunt' ? event : null });
     }
     return criteria;
   }
   function matchFilterPool(pool, criteria = matchCriteria()) {
     const enabled = state.match.events.filter((e) => e.enabled);
     const active = enabled.map((e) => criteria.get(e.id)).filter((test) => test.labels.length);
-    if (!active.length || !pool.length)
-      return {
-        pool,
-        active: active.length,
-        paused: enabled.length - active.length,
-        conflict: false,
-        removed: 0,
-      };
+    const hunts = isFriendly() ? [] : [...criteria.values()].filter(
+      (test) => test.hunt?.enabled && test.hunt.observation,
+    );
+    const comparison = compareHunts(hunts, mult(), mindEnabled());
     const signs = active.flatMap((test) => test.signs);
     const filtered = signPool(pool, signs).filter((ghost) =>
-      active.every((test) => !test.health || mindAllowed(ghost.name, test.health, false)),
+      comparison.allows(ghost.name) &&
+      active.every((test) => !test.health || mindAllowed(ghost.name, test.health, test.hunt.observation)),
     );
     return {
       pool: filtered.length ? filtered : pool,
       active: active.length,
       paused: enabled.length - active.length,
-      conflict: !filtered.length,
+      conflict: pool.length > 0 && !filtered.length,
+      hunts, trends: comparison.trends,
       removed: filtered.length ? pool.length - filtered.length : 0,
     };
   }
@@ -601,34 +552,6 @@ export function createInvestigation(state) {
         if (q && ['twins', 'return', 'grace', 'Spectre', 'salt', 'focus'].includes(q[0].slice(6))) return q;
       }
       if (isFriendly()) return followUp(r);
-      if (
-        available('pace') &&
-        r.some((g) => speeds[g.name]) &&
-        new Set(r.map((g) => String(speeds[g.name] || [1.7]))).size > 1
-      )
-        return [
-          'pace',
-          tr('investigation.quelle_etait_sa_vitesse_avant_de'),
-          tr('investigation.repere_normal_du_contrat') +
-            ' ' +
-            fmt(mult() * 1.7) +
-            (' ' + tr('investigation.m_s_cette_reponse_ajuste_le')),
-          [
-            ['slow', tr('HuntPanel.lente')],
-            ['normal', tr('HuntPanel.normale')],
-            ['fast', tr('HuntPanel.rapide')],
-          ],
-        ];
-      if (available('los') && r.some((g) => fixed.includes(g.name)) && r.some((g) => !fixed.includes(g.name)))
-        return [
-          'los',
-          tr('investigation.accelere_t_elle_progressivement_en_gardant'),
-          tr('investigation.une_acceleration_soudaine_est_differente_cet'),
-          [
-            ['yes', 'Oui'],
-            ['no', 'Non'],
-          ],
-        ];
       return followUp(r);
     }
 
@@ -673,12 +596,6 @@ export function createInvestigation(state) {
     guideEligible,
     rank,
     candidates,
-    mindStart,
-    mindRead,
-    mindDraft,
-    mindCap,
-    mindAllowed,
-    mindSubset,
     remaining,
     activePicks,
     proofActions,
