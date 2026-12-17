@@ -3279,7 +3279,9 @@ html:not(.highContrast) .actionStrip #reset:hover {
     bottom: max(8px, env(safe-area-inset-bottom));
     z-index: 20;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 4px;
     max-width: 32rem;
     margin: 0 auto;
@@ -6329,11 +6331,6 @@ body .signTag {
   width: 100%;
   margin: 9px 0 0;
   text-align: left;
-}
-@media (max-width: 62rem) {
-  :root body #mobileNav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 @media (max-width: 46rem) {
   .matchLayout {
