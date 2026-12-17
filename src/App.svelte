@@ -162,24 +162,6 @@
       </section>
     </div>
   </div>
-  <details>
-    <summary>{$tr("App.comment_lire_les_resultats")}</summary>
-    <p>
-      {$tr("App.le_diagnostic_commence_par_le_sexe")}
-    </p>
-    <p>
-      {$tr("App.un_sexe_masculin_confirme_exclut_la")}
-    </p>
-    <p>
-      {$tr("App.les_vitesses_affichees_integrent_le_reglage")}
-    </p>
-    <p>
-      {$tr("App.chaque_fiche_indique_les_trois_preuves")}
-    </p>
-    <p>
-      {$tr("App.les_orbes_du_mimic_s_ajoutent")}
-    </p>
-  </details>
   <footer>
     {$tr("App.30_entites_controle_du_12_decembre")} <a
       href="https://www.kineticgames.co.uk/news/phasmophobia-v02100-december-update-patch-notes"
