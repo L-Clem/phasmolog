@@ -15,15 +15,19 @@
   <p>
     <strong>{$tr("Difficulty.normal")}</strong> {$tr("TraitsPanel.tu_le_vois_ou_l_entends")}<br /><strong>{$tr("Difficulty.expert")}</strong> {$tr("TraitsPanel.il_faut_mesurer_chronometrer_ou_comparer")}
   </p>
-  <select id="scope" aria-label="{$tr("TraitsPanel.perimetre_des_tests")}">
-    <option value="">{$tr("BehaviorDialog.pistes_restantes")}</option><option value="all">{$tr("TraitsPanel.tous_les_tests")}</option><option
-      value="picked"
-    >
-      {$tr("BehaviorDialog.observations_cochees")}
-    </option>
-  </select><select id="groupCheck" aria-label="{$tr("TraitsPanel.categorie_de_comportement")}">
-    <option value="">{$tr("TraitsPanel.tous_les_themes")}</option>{#each groups as group}<option value={group}>{$tr('category.' + group)}</option>{/each}
-  </select><input
+  <div class="traitFilters">
+    <select id="scope" aria-label="{$tr("TraitsPanel.perimetre_des_tests")}">
+      <option value="">{$tr("BehaviorDialog.pistes_restantes")}</option><option value="all">{$tr("TraitsPanel.tous_les_tests")}</option><option
+        value="picked"
+      >
+        {$tr("BehaviorDialog.observations_cochees")}
+      </option>
+    </select>
+    <select id="groupCheck" aria-label="{$tr("TraitsPanel.categorie_de_comportement")}">
+      <option value="">{$tr("TraitsPanel.tous_les_themes")}</option>{#each groups as group}<option value={group}>{$tr('category.' + group)}</option>{/each}
+    </select>
+  </div>
+  <input
     type="search"
     id="search"
     placeholder="{$tr("TraitsPanel.ex_aswang_cachette_teleportation")}"
@@ -46,3 +50,16 @@
     {/each}
   </div>
 </section>
+
+<style>
+  .traitFilters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .traitFilters select {
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+</style>
