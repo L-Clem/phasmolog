@@ -88,35 +88,6 @@
         <label class="moon"><input type="checkbox" id="moon" /> Lune de sang (+15 %)</label>
       </div>
     </details>
-    <div class="actionStrip" role="group" aria-labelledby="wikiLinksTitle">
-      <h2 id="wikiLinksTitle">Wiki</h2>
-      <button id="openWiki" aria-label="Entités · Wiki">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linejoin="round"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15" />
-        </svg>Entités
-      </button>
-      <button id="learnHeader" aria-label="Comportements · Wiki">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linejoin="round"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <path d="M2 12h5l3-9 4 18 3-9h5" />
-        </svg>Comportements
-      </button>
-    </div>
   </div>
   <div id="mobileNav" role="navigation" aria-label="Raccourcis">
     <button id="toContract" data-target="contractDetails">
@@ -341,12 +312,3 @@
 <GhostDialog />
 <BehaviorDialog /><RoomDialog /><ProfileDialog />
 <TeamDialog team={view.team} />
-
-<style>
-  #wikiLinksTitle {
-    grid-column: 1 / -1;
-    margin: 0;
-    font-size: 1rem;
-    color: var(--aux);
-  }
-</style>

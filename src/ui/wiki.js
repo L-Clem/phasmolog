@@ -249,7 +249,7 @@ export function setupWiki(context) {
     wikiPage(t);
     dialog.showModal();
     $('wikiScroll').scrollTop = 0;
-    if (!t) $('wikiQuery').focus();
+    if (!t) moveFocus('wikiQuery');
     else moveFocus('wikiTitle');
   }
   $('openWiki').onclick = () => openWiki();
@@ -461,10 +461,11 @@ export function setupWiki(context) {
         : '');
     $('learnScroll').scrollTop = 0;
   }
-  function openLearn(id) {
+  function openLearn(id, mode = 'live') {
     $('learnSearch').value = '';
     $('learnCat').value = '';
-    $('learnMode').value = 'live';
+    $('learnMode').value = mode;
+    learn.scrollTop = 0;
     lessonIndex();
     learn.showModal();
     if (id) {
@@ -472,7 +473,8 @@ export function setupWiki(context) {
       moveFocus('learnTitle');
     } else moveFocus('learnSearch');
   }
-  $('learnHeader').onclick = $('learnTab').onclick = () => openLearn();
+  $('learnHeader').onclick = () => openLearn('', '');
+  $('learnTab').onclick = () => openLearn();
   $('learnClose').onclick = () => learn.close();
   $('learnBack').onclick = () => {
     lessonIndex();

@@ -1,3 +1,10 @@
+<script>
+  const wikiLinks = [
+    { id: 'openWiki', dialog: 'wiki', label: 'Entités', icon: 'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15' },
+    { id: 'learnHeader', dialog: 'learn', label: 'Comportements', icon: 'M2 12h5l3-9 4 18 3-9h5' },
+  ];
+</script>
+
 <header>
   <svg class="scene" viewBox="0 0 1100 220" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -249,10 +256,95 @@
       <h1>Carnet d’enquête</h1>
       <small class="sub"><i></i> Phasmophobia · version 0.21</small>
     </div>
-  </div>
-  <div class="lens" aria-hidden="true">
-    <span>CAM 01</span><svg viewBox="0 0 100 24" fill="none" stroke="currentColor" stroke-width="1.6">
-      <path d="M1 13h16l3-4 3 8 4-5h7l3 2 4-11 5 19 5-15 3 6h12l3-6 4 10 4-4h22" />
-    </svg>
+    <div class="wikiLinks" role="group" aria-labelledby="wikiLinksTitle">
+      <span id="wikiLinksTitle">Wiki</span>
+      {#each wikiLinks as link}
+        <button id={link.id} type="button" aria-label={link.label + ' · Wiki'}
+          aria-haspopup="dialog" aria-controls={link.dialog}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d={link.icon} />
+          </svg>
+          {link.label}
+        </button>
+      {/each}
+    </div>
   </div>
 </header>
+
+<style>
+  .copy {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  header .copy .wikiLinks {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding: 5px;
+    border: 1px solid var(--stroke);
+    border-radius: 12px;
+    background: #0b151af2;
+  }
+  #wikiLinksTitle {
+    padding: 0 8px;
+    font: 700 0.8rem var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--chosen);
+  }
+  .wikiLinks :is(#openWiki, #learnHeader) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 8px 12px;
+    font: 650 0.93rem var(--sans);
+    color: var(--paper);
+    background: var(--btn);
+    border: 1px solid var(--stroke);
+    border-radius: 8px;
+  }
+  .wikiLinks svg {
+    color: var(--aux);
+  }
+  .wikiLinks :is(#openWiki, #learnHeader):is(:hover, :focus-visible) {
+    background: var(--soft);
+    border-color: var(--chosen);
+    color: var(--chosen);
+  }
+  @media (width > 52rem) {
+    header svg.scene {
+      right: clamp(18rem, 50% - 7rem, 22rem);
+      mask-image: linear-gradient(to right, black 80%, transparent);
+    }
+    header .copy {
+      background: linear-gradient(to right, #0b141a 14rem, transparent 26rem);
+    }
+  }
+  @media (max-width: 52rem) {
+    header .copy .wikiLinks {
+      width: 100%;
+    }
+    .wikiLinks :is(#openWiki, #learnHeader) {
+      flex: 1 0 auto;
+      font-size: 0.87rem;
+      padding: 6px;
+    }
+  }
+  @media (max-width: 24rem) {
+    .wikiLinks :is(#openWiki, #learnHeader) {
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.8rem;
+    }
+    #wikiLinksTitle {
+      padding: 0 3px;
+    }
+  }
+</style>
