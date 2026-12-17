@@ -766,7 +766,6 @@
   "Tracker.modifier": "Modify",
   "Tracker.supprimer": "Delete",
   "Tracker.a": "to",
-  "TraitsPanel.les_signes_filtrant_ecartent_les_entites": "The \"Filter\" signs exclude incompatible ghosts. Check them only if the test is confirmed. The other indices adjust the ranking.",
   "TraitsPanel.tu_le_vois_ou_l_entends": "You can see it or hear it directly.",
   "TraitsPanel.il_faut_mesurer_chronometrer_ou_comparer": ": it is necessary to measure, time or compare several hunts.",
   "TraitsPanel.perimetre_des_tests": "Scope of tests",

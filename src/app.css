@@ -908,13 +908,9 @@ input:disabled {
 .obs {
   max-height: 510px;
 }
-#learnHeader,
-#learnTab {
+#learnHeader {
   color: var(--mint);
   border-color: #45796b;
-}
-#learnTab {
-  margin-bottom: 8px;
 }
 .learnGrid {
   display: grid;
@@ -1236,9 +1232,6 @@ article .readWiki {
 }
 #list article + article {
   margin-top: 12px;
-}
-#learnTab {
-  width: 100%;
 }
 .obs small {
   line-height: 1.4;
@@ -1907,7 +1900,6 @@ body footer,
 .copy #openWiki,
 .copy #learnHeader,
 body button:not(.link, .lessonLink, .readWiki),
-#learnTab,
 #learnHeader,
 #learnToggle,
 .row button,
@@ -1928,8 +1920,7 @@ body button:not(:disabled):hover,
 .copy .wtools button:not(:disabled):hover,
 #directory button:hover,
 .learnGrid button:hover,
-#profiles .pSave button:hover,
-#learnTab:hover {
+#profiles .pSave button:hover {
   border-color: var(--chosen);
   color: var(--paper);
   background: #29464c;
@@ -2772,8 +2763,7 @@ body .obs .traitRow label {
   font-weight: 500;
   line-height: 1.45;
 }
-#behaviorMode,
-#learnTab {
+#behaviorMode {
   display: block;
   width: 100%;
   margin: 6px 0 14px;
@@ -4022,7 +4012,6 @@ body :is(.fields, dialog) :is(input:not([type='checkbox']), select, textarea) {
 body :is(.fields, dialog) :is(input, select, textarea):not(:disabled):hover {
   border-color: var(--aux);
 }
-body main #learnTab,
 body main #behaviorMode[aria-pressed='false'] {
   background: #162e2c;
   color: #aff2dc;

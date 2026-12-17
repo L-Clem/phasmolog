@@ -490,7 +490,6 @@ export function setupWiki(context) {
     } else moveFocus('learnSearch');
   }
   $('learnHeader').onclick = () => openLearn('', '');
-  $('learnTab').onclick = () => openLearn();
   $('learnClose').onclick = () => learn.close();
   $('learnBack').onclick = () => {
     lessonIndex();

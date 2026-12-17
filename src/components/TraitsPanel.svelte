@@ -11,14 +11,11 @@
     <h2>{$tr("App.comportements")}</h2>
     <b id="total"></b>
   </div>
-  <p>
-    {$tr("TraitsPanel.les_signes_filtrant_ecartent_les_entites")}
-  </p>
   <label class="levelFilter"><input type="checkbox" id="hideList" />{$tr("App.masquer_les_comportements_experts")}</label>
   <p>
     <strong>{$tr("Difficulty.normal")}</strong> {$tr("TraitsPanel.tu_le_vois_ou_l_entends")}<br /><strong>{$tr("Difficulty.expert")}</strong> {$tr("TraitsPanel.il_faut_mesurer_chronometrer_ou_comparer")}
   </p>
-  <button id="learnTab">{$tr("BehaviorDialog.wiki_des_comportements")}</button><select id="scope" aria-label="{$tr("TraitsPanel.perimetre_des_tests")}">
+  <select id="scope" aria-label="{$tr("TraitsPanel.perimetre_des_tests")}">
     <option value="">{$tr("BehaviorDialog.pistes_restantes")}</option><option value="all">{$tr("TraitsPanel.tous_les_tests")}</option><option
       value="picked"
     >

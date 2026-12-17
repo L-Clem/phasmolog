@@ -766,7 +766,6 @@
   "Tracker.modifier": "Modifier",
   "Tracker.supprimer": "Supprimer",
   "Tracker.a": "à",
-  "TraitsPanel.les_signes_filtrant_ecartent_les_entites": "Les signes « Filtrant » écartent les entités incompatibles. Coche-les seulement si le test est confirmé. Les autres indices ajustent le classement.",
   "TraitsPanel.tu_le_vois_ou_l_entends": ": tu le vois ou l’entends directement.",
   "TraitsPanel.il_faut_mesurer_chronometrer_ou_comparer": ": il faut mesurer, chronométrer ou comparer plusieurs chasses.",
   "TraitsPanel.perimetre_des_tests": "Périmètre des tests",
