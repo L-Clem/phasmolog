@@ -57,19 +57,6 @@
           <path d="M2 12h5l3-9 4 18 3-9h5" />
         </svg>Comportements
       </button>
-      <button id="reset" aria-label="Nouvelle enquête">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linejoin="round"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <path d="M3 11a9 9 0 1 1 2 7M3 4v7h7" />
-        </svg><span>Nouvelle<span class="wide"> enquête</span></span>
-      </button>
     </div>
     <details class="contract" id="contractDetails" open>
       <summary>Contrat<span id="contractSummary"></span></summary>

@@ -2842,7 +2842,7 @@ header .copy h1 {
 }
 .actionStrip {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 12px 0;
 }
@@ -3618,7 +3618,7 @@ html:not(.highContrast) .actionStrip #reset:hover {
     padding-bottom: calc(88px + env(safe-area-inset-bottom));
   }
   main .actionStrip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   :root body #mobileNav {
     position: fixed;
@@ -4479,7 +4479,7 @@ html:not(.highContrast) body main .rail .actionStrip :is(#openWiki, #learnHeader
   border: 1px solid #3e535f;
   color: var(--paper);
 }
-html:not(.highContrast) body main .rail .actionStrip #reset:not(:hover) {
+html:not(.highContrast) .sessionBar #reset:not(:hover) {
   background: #24221e;
   border-color: #665639;
   color: var(--amber);
@@ -4487,9 +4487,7 @@ html:not(.highContrast) body main .rail .actionStrip #reset:not(:hover) {
 body main .rail .actionStrip button svg {
   color: var(--aux);
 }
-body main .rail .actionStrip #reset svg {
-  color: var(--amber);
-}
+
 body .contractGrid label,
 body .fields label {
   font-size: 0.92rem;
@@ -4826,7 +4824,7 @@ body button {
 }
 @media (max-width: 75rem) and (min-width: 62.01rem) {
   main .rail .actionStrip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 62rem) {
@@ -4869,7 +4867,7 @@ body button {
   }
   body main .rail .actionStrip {
     display: grid;
-    grid-template-columns: 1fr 1.6fr 1fr;
+    grid-template-columns: 1fr 1.5fr;
   }
   body main .rail .actionStrip :is(button, #reset) {
     min-width: 0;
@@ -7093,6 +7091,15 @@ body main header .copy small.sub {
   background: var(--btn);
   border-color: var(--chosen);
 }
+.sessionBar #reset {
+  justify-content: center;
+  padding: 8px 15px;
+}
+.sessionBar #reset svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
 .sessionBar #matchToggle {
   min-width: 8rem;
   font-weight: 650;
@@ -7437,6 +7444,17 @@ body main #chase #mindJump {
     font-size: 1rem;
   }
 }
+@media (min-width: 60.01rem) and (max-width: 76rem) {
+  .sessionBar .peerToolbar:has(#peerBadge:not(:empty)) {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+  }
+  .sessionBar #peerBadge {
+    grid-column: 1/-1;
+    max-width: none;
+    text-align: right;
+  }
+}
 @media (max-width: 60rem) {
   .sessionBar #matchJump {
     width: 100%;
@@ -7454,7 +7472,7 @@ body main #chase #mindJump {
   }
   .sessionBar .peerToolbar {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: stretch;
     padding: 0 var(--pad) 12px;
     gap: 8px;
@@ -7464,6 +7482,7 @@ body main #chase #mindJump {
     order: 1;
     max-width: none;
   }
+  .sessionBar #reset,
   .sessionBar .peerToolbar button {
     justify-content: center;
     padding: 7px 3px;
@@ -7518,10 +7537,12 @@ body main #chase #mindJump {
     padding-inline: 7px;
   }
 }
-@media (max-width: 27rem) {
-  .sessionBar #peerOpen svg {
+@media (max-width: 34rem) {
+  .sessionBar :is(#peerOpen, #reset) svg {
     display: none;
   }
+}
+@media (max-width: 27rem) {
   .sessionBar #matchJump {
     flex-wrap: wrap;
     gap: 6px;

@@ -41,6 +41,19 @@
       </button>
       <span id="peerBadge" role="status"></span>
       <button id="matchToggle" type="button">Démarrer le chrono</button>
+      <button id="reset" type="button">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M3 11a9 9 0 1 1 2 7M3 4v7h7" />
+        </svg><span>Nouvelle enquête</span>
+      </button>
     </div>
     <div class="matchBody" id="matchBody" hidden>
       <div class="matchLayout">
