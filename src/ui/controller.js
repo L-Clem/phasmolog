@@ -588,7 +588,6 @@ export function start(view) {
       );
     else if (!keys.some((k) => !states[k] && available[k].show) && r.length)
       info.push('Aucune preuve supplémentaire possible. Compare les comportements.');
-    else info.push('Appuie à nouveau pour annuler.');
     let implied = [
       ...new Set(
         signRules()
