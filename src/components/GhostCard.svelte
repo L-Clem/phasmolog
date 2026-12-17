@@ -41,14 +41,17 @@
 <style>
   .ghostHint {
     margin: 0.5rem 0 0;
-    font-size: 0.9375rem;
-    line-height: 1.4;
+    padding-inline-start: 0.5rem;
+    border-inline-start: 2px solid #52767a;
+    font-size: 0.875rem;
+    line-height: 1.35;
   }
   dt {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.375rem;
+    gap: 0.3rem;
+    color: var(--mint);
     font-weight: 600;
   }
   dt :global(.difficulty), dt :global(.signTag) {
@@ -58,7 +61,7 @@
     line-height: 1.35;
   }
   dd {
-    margin: 2px 0 0;
+    margin: 1px 0 0;
     color: var(--muted);
   }
 </style>
