@@ -2841,7 +2841,7 @@ html:not(.highContrast) #guide .answers button:first-child:not(:hover) span {
 #guide .guideTools button.link {
   margin: 0;
   min-width: 0;
-  text-align: center;
+  text-align: start;
   line-height: 1.35;
   font-size: 0.9375rem;
   padding: 6px;
@@ -3095,7 +3095,6 @@ body #profiles .pTabs button:last-child {
     height: 17px;
   }
   #entryPanel nav {
-    grid-template-columns: 1fr 1.4fr;
     padding: 5px;
     gap: 2px;
   }
@@ -3386,7 +3385,6 @@ html:not(.highContrast) .actionStrip #reset:hover {
 }
 @media (max-width: 26rem) {
   #entryPanel > nav:not(:has([hidden])) {
-    grid-template-columns: 1fr 1.4fr;
     gap: 2px;
   }
   #entryPanel > nav:not(:has([hidden])) button:last-child {
@@ -3417,7 +3415,7 @@ html:not(.highContrast) .actionStrip #reset:hover {
   body main {
     max-width: 1840px;
     display: grid;
-    grid-template-columns: minmax(18rem, 20rem) minmax(0, 1fr) minmax(0, 1.12fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
     gap: var(--gap);
     align-items: start;
     padding: var(--gap) clamp(16px, 1.6vw, 28px) 8px;
@@ -3433,7 +3431,7 @@ html:not(.highContrast) .actionStrip #reset:hover {
   }
   main .grid {
     display: grid;
-    grid-column: 2 / -1;
+    grid-column: 1 / -1;
     grid-row: 2;
     grid-template-columns: subgrid;
     align-items: start;
@@ -3511,7 +3509,7 @@ html:not(.highContrast) .actionStrip #reset:hover {
 }
 @media (min-width: 100rem) {
   body main {
-    grid-template-columns: minmax(18rem, 20rem) repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   main #right {
     display: contents;
@@ -3774,7 +3772,7 @@ html:not(.highContrast) #guide .answers button:first-child:not(:hover) span {
 #guide .guideTools button.link {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 8px;
   min-height: 2.75rem;
   padding: 8px 10px;
@@ -3808,7 +3806,10 @@ html:not(.highContrast) #guide .answers button:first-child:not(:hover) span {
   border-color: #6e5634;
   background: #241c12;
 }
-#guide .guideTools button[data-action='undo'] {
+#guide .guideTools button.link[data-action='undo'] {
+  grid-column: 1 / -1;
+  justify-content: center;
+  text-align: center;
   color: #ffc7bb;
   border-color: #80504a;
   background: #2a1818;
@@ -3991,13 +3992,13 @@ body main #count {
   width: 18px;
   height: 18px;
 }
-main #cards > h2 {
+main :is(#result, #cards) > h2 {
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: 1.18rem;
 }
-#cards > h2 svg {
+:is(#result, #cards) > h2 svg {
   color: var(--aux);
   width: 21px;
   height: 21px;
@@ -4396,9 +4397,6 @@ body button {
   #entryPanel #ev .row span {
     grid-column: auto;
   }
-  body main #entryPanel > nav:not(:has([hidden])) {
-    grid-template-columns: 1fr 1.4fr;
-  }
   body main #entryPanel > nav:not(:has([hidden])) button:last-child {
     grid-column: auto;
   }
@@ -4412,9 +4410,6 @@ body button {
   }
   html body main #entryPanel > nav button {
     font-size: 0.76rem;
-  }
-  body main #entryPanel > nav:not(:has([hidden])) {
-    grid-template-columns: 1fr 1.4fr;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -6339,7 +6334,7 @@ body main :is(#entryPanel, #result, #cards) {
 }
 body main #entryPanel > nav {
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 html body main #entryPanel > nav button {
   border-radius: 8px;
@@ -6350,13 +6345,31 @@ body main #entryPanel > nav button[aria-pressed='false']:hover {
   color: var(--paper);
   background: var(--btn);
 }
-body main section h2 {
+body main :is(#entryPanel .top > h2, #result > h2, #cards > h2) {
   font-size: 1.22rem;
   letter-spacing: -0.02em;
+  margin: 0;
+}
+body main :is(#entryPanel section > .top, #result > h2, #cards > h2) {
+  display: flex;
+  align-items: center;
+  min-height: 1.75rem;
+  margin: 0 0 12px;
+}
+body main #traits > .top + p {
+  margin-top: 0;
 }
 body main #count {
-  font-size: 1.5rem;
-  letter-spacing: -0.025em;
+  margin: 0 0 12px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--soft);
+  color: var(--chosen);
+  font-size: 1.075rem;
+  line-height: 1.35;
+  letter-spacing: normal;
+  text-align: center;
 }
 body main :is(#guide, #list article) {
   background: #16272f;
@@ -6450,9 +6463,6 @@ body main #result #notice:not(:empty) {
   margin: 12px 0 0;
   border-left-width: 1px;
 }
-body main #cards > h2 {
-  margin: 0 0 13px;
-}
 body main #cards #list {
   padding-right: 4px;
 }
@@ -6467,7 +6477,7 @@ body main #entryPanel #ev .row button {
   min-height: 44px;
 }
 body main #proofHelp {
-  margin: 6px 0 12px;
+  margin: 0 0 12px;
   color: var(--muted);
 }
 #proofResult {
@@ -6496,9 +6506,6 @@ body main #proofHelp {
   color: #b9e5d8;
 }
 @media (min-width: 75rem) {
-  body main {
-    grid-template-columns: minmax(16rem, 19rem) minmax(0, 1fr) minmax(0, 1.12fr);
-  }
   main #entryPanel > section,
   main #cards #list {
     overscroll-behavior: auto;
@@ -6518,11 +6525,6 @@ body main #proofHelp {
   }
   body main #right > #cards #list {
     max-height: 76dvh;
-  }
-}
-@media (min-width: 100rem) {
-  body main {
-    grid-template-columns: minmax(16rem, 18rem) repeat(3, minmax(0, 1fr));
   }
 }
 @media (max-width: 62rem) {
@@ -6654,7 +6656,6 @@ body main #proofHelp {
     font-size: 0.78rem;
   }
   html body main #entryPanel > nav:not(:has([hidden])) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
     padding: 4px;
     gap: 1px;
   }

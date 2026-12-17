@@ -107,7 +107,20 @@
     </div>
     <div id="right">
       <section id="result" tabindex="-1" aria-label="{$tr("App.diagnostic")}">
-        <h2 id="count" aria-live="polite">{$tr("App.diagnostic")}</h2>
+        <h2>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0M15.2 15.2 21 21M8 10.5h5M10.5 8v5" />
+          </svg>{$tr("App.diagnostic")}
+        </h2>
+        <div id="count" role="status"></div>
         <div id="manualExclusions" role="group" aria-label="{$tr("App.entites_exclues_manuellement")}" hidden></div>
         <div id="signFilters" hidden></div>
         <button id="matchDiagnostic" type="button" aria-controls="matchTracker" hidden>
