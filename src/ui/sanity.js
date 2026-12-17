@@ -1,3 +1,4 @@
+import { tr, locale, ghostName } from '../i18n/index.js';
 import { mindKeys } from '../domain/investigation.js';
 export function setupSanity(context) {
   const { $, val, mindTimes, mindPercent, draw, moveFocus } = context;
@@ -24,23 +25,23 @@ export function setupSanity(context) {
       bad = bad || invalid;
       range.dataset.empty = String(v === null);
       range.value = v === null ? 50 : Math.round(v);
-      range.setAttribute('aria-valuetext', v === null ? 'Non renseignée' : mindPercent(v));
+      range.setAttribute('aria-valuetext', v === null ? tr('sanity.non_renseignee') : mindPercent(v));
       $(k).setAttribute('aria-invalid', String(invalid));
     }
     $('mindEffect').textContent = before
       ? natural
-        ? 'La moyenne juste avant le déclenchement permet de filtrer les pistes.'
-        : 'Une chasse maudite ou incertaine ne filtre aucune piste.'
+        ? tr('sanity.la_moyenne_juste_avant_le_declenchement')
+        : tr('sanity.une_chasse_maudite_ou_incertaine_ne')
       : m.when === 'now'
-        ? 'Ce point suit l’évolution de l’équipe, sans écarter de piste.'
-        : 'Ce point affine la vitesse du Moroï, sans filtrer les seuils de chasse.';
+        ? tr('sanity.ce_point_suit_l_evolution_de')
+        : tr('sanity.ce_point_affine_la_vitesse_du');
     $('mindError').textContent = bad
-      ? 'Saisis une valeur entre 0 et 100 %.'
+      ? tr('sanity.saisis_une_valeur_entre_0_et')
       : m.avg === null
         ? m.count > 1
-          ? 'Renseigne tous les joueurs en vie, y compris ceux dans le camion.'
-          : 'Déplace le curseur ou saisis une valeur de 0 à 100 %.'
-        : 'Le point ajouté deviendra le relevé actif du diagnostic.';
+          ? tr('sanity.renseigne_tous_les_joueurs_en_vie')
+          : tr('sanity.deplace_le_curseur_ou_saisis_une')
+        : tr('sanity.le_point_ajoute_deviendra_le_releve');
     $('mindAdd').disabled = !mindEnabled() || bad || m.avg === null;
     return m;
   }
@@ -62,7 +63,7 @@ export function setupSanity(context) {
         v +
         '%</text><path d="M42 ' +
         y(v) +
-        ' H' +
+        (' ' + 'H') +
         (w - 10) +
         '" stroke="#38545a" stroke-dasharray="4 4"/>';
     let line = '',
@@ -83,7 +84,7 @@ export function setupSanity(context) {
         mindPercent(p.avg) +
         '</title></rect>';
       if (p.avg !== null) {
-        line += (line ? ' L' : 'M') + a + ' ' + b;
+        line += (line ? ' ' + 'L' : 'M') + a + ' ' + b;
         dots +=
           '<circle cx="' +
           a +
@@ -101,7 +102,7 @@ export function setupSanity(context) {
         '" y="132" text-anchor="middle" fill="' +
         color +
         '">' +
-        (p.id ? '#' + p.id : 'Départ') +
+        (p.id ? '#' + p.id : tr('sanity.depart')) +
         '</text>';
     });
     $('mindChart').style?.setProperty('--plotSize', w + 'px');
@@ -118,25 +119,36 @@ export function setupSanity(context) {
     let points = [mindStart(), ...context.mindHistory],
       n = context.mindHistory.length,
       clash = m.on && pool.length && !pool.some((g) => mindAllowed(g.name, m));
-    $('mindSize').textContent = n + ' relevé' + (n === 1 ? '' : 's');
+    $('mindSize').textContent = n + (' ' + tr('sanity.releve')) + (n === 1 ? '' : 's');
     $('mindPreview').textContent =
-      (n ? '' : 'Ajouter un relevé · ') +
+      (n ? '' : tr('sanity.ajouter_un_releve') + ' ') +
       (m.id ? '#' + m.id + ' · ' : '') +
       mindTimes[m.when] +
       ' · ' +
       mindPercent(m.avg) +
-      (m.on ? (clash ? ' · Filtre suspendu' : ' · Filtre actif') : '');
+      (m.on ? (clash ? ' ' + tr('rooms.filtre_suspendu') : ' ' + tr('sanity.filtre_actif')) : '');
     $('mindActive').textContent =
-      'Diagnostic · ' + (m.id ? '#' + m.id + ' · ' : '') + mindTimes[m.when] + ' · ' + mindPercent(m.avg);
+      tr('controller.diagnostic') +
+      ' ' +
+      (m.id ? '#' + m.id + ' · ' : '') +
+      mindTimes[m.when] +
+      ' · ' +
+      mindPercent(m.avg);
     let html = points
       .map((p) => {
         let name = (p.id ? '#' + p.id + ' · ' : '') + mindTimes[p.when];
         let info =
           p.time +
-          (p.when === 'before' ? (p.hunt === 'natural' ? ' · Naturelle' : ' · Maudite ou incertaine') : '');
-        if (p.count) info += ' · ' + p.values.map((v, i) => 'J' + (i + 1) + ' ' + mindPercent(v)).join(' / ');
+          (p.when === 'before'
+            ? p.hunt === 'natural'
+              ? ' ' + tr('sanity.naturelle')
+              : ' ' + tr('sanity.maudite_ou_incertaine')
+            : '');
+        if (p.count)
+          info +=
+            ' · ' + p.values.map((v, i) => tr('playerInitial') + (i + 1) + ' ' + mindPercent(v)).join(' / ');
         if (p.when === 'before' && p.lower === 'cible' && p.count !== 1 && p.victim !== null)
-          info += ' · Cible ' + (p.count ? 'J' + p.who : mindPercent(p.victim));
+          info += ' ' + tr('sanity.cible') + ' ' + (p.count ? 'J' + p.who : mindPercent(p.victim));
         let active = p.id === context.mindIndex;
         return (
           '<div class="mindItem"><button type="button" class="mindPoint" data-point="' +
@@ -149,14 +161,16 @@ export function setupSanity(context) {
           info +
           '</small></span><strong>' +
           mindPercent(p.avg) +
-          (active ? '<small>Actif</small>' : '') +
+          (active ? '<small>' + tr('controller.actif') + '</small>' : '') +
           '</strong></button>' +
           (p.id
             ? '<button class="dropPoint" type="button" data-drop="' +
               p.id +
-              '" aria-label="Supprimer le relevé ' +
+              '" aria-label="' +
+              tr('removeReading') +
+              ' ' +
               p.id +
-              '">×</button>'
+              ('">' + '×' + '</button>')
             : '') +
           '</div>'
         );
@@ -184,21 +198,19 @@ export function setupSanity(context) {
     let hint = '',
       list = [],
       title = '';
-    if (start)
-      hint =
-        'Le départ sert de repère. Seul un relevé juste avant une chasse naturelle peut filtrer les pistes.';
+    if (start) hint = tr('sanity.le_depart_sert_de_repere_seul');
     else if (m.avg === null)
       hint =
         (m.count > 1
-          ? 'Renseigne tous les joueurs en vie, y compris ceux dans le camion. '
-          : 'Déplace le curseur ou saisis une valeur de 0 à 100 %. ') +
-        'Seul un relevé juste avant une chasse naturelle peut filtrer les pistes.';
+          ? tr('sanity.renseigne_tous_les_joueurs_en_vie') + ' '
+          : tr('sanity.deplace_le_curseur_ou_saisis_une') + ' ') +
+        tr('sanity.seul_un_releve_juste_avant_une');
     else if (m.when === 'during')
       hint = pool.some((g) => g.name === 'Moroï')
-        ? 'La vitesse du Moroï est affinée pour cette poursuite. Aucun seuil de déclenchement ne s’applique.'
-        : 'Cette mesure ne permet pas de déduire le seuil au départ de la chasse.';
+        ? tr('sanity.la_vitesse_du_moroi_est_affinee')
+        : tr('sanity.cette_mesure_ne_permet_pas_de');
     else if (m.when === 'now') {
-      hint = 'Relevé hors chasse. Aucune piste écartée.';
+      hint = tr('sanity.releve_hors_chasse_aucune_piste_ecartee');
       list = pool
         .filter((g) =>
           g.name === 'Banshee'
@@ -208,38 +220,47 @@ export function setupSanity(context) {
             : m.avg <= mindCap(g.name, false) + 2,
         )
         .map((g) => g.name);
-      title = 'Chasse envisageable selon la santé (' + list.length + ')';
-      hint +=
-        ' Les capacités spéciales sont incluses. Le délai de préparation et les autres conditions restent à vérifier.';
-    } else if (!m.pre)
-      hint = 'Chasse maudite, incertaine ou contexte différent dans Chasse. Aucun filtre de santé.';
-    else if (!m.on) hint = 'Filtre désactivé. Le relevé est conservé.';
+      title = tr('sanity.chasse_envisageable_selon_la_sante') + list.length + ')';
+      hint += ' ' + tr('sanity.les_capacites_speciales_sont_incluses_le');
+    } else if (!m.pre) hint = tr('sanity.chasse_maudite_incertaine_ou_contexte_different');
+    else if (!m.on) hint = tr('sanity.filtre_desactive_le_releve_est_conserve');
     else {
       let excluded = pool.filter((g) => !mindAllowed(g.name, m));
       let clash = pool.length && excluded.length === pool.length;
       hint =
         (clash
-          ? 'Aucune piste ne correspond à ce relevé. Toutes les pistes issues des preuves restent affichées. Vérifie le moment et le type de chasse.'
+          ? tr('sanity.aucune_piste_ne_correspond_a_ce')
           : shown.length +
-            ' sur ' +
+            (' ' + tr('controller.sur') + ' ') +
             pool.length +
-            ' pistes affichées. Marge de 2 points. Les preuves sont conservées.') +
+            (' ' + tr('sanity.pistes_affichees_marge_de_2_points'))) +
         (banshee
-          ? ' Banshee · ' +
+          ? ' ' +
+            tr('sanity.banshee') +
+            ' ' +
             (m.lower === 'inconnue'
-              ? 'cible inconnue, hypothèse prudente jusqu’à 4 joueurs'
-              : (m.lower === 'cible' ? 'santé de la cible' : 'minimum si cible inconnue') +
+              ? tr('sanity.cible_inconnue_hypothese_prudente_jusqu_a')
+              : (m.lower === 'cible'
+                  ? tr('sanity.sante_de_la_cible')
+                  : tr('sanity.minimum_si_cible_inconnue')) +
                 ' ' +
                 mindPercent(m.victim)) +
             '.'
           : '');
       list = excluded.map(
-        (g) => g.name + ' (' + mindCap(g.name) + ' %' + (g.name === 'Banshee' ? ' de la cible' : '') + ')',
+        (g) =>
+          ghostName(g.name) +
+          ' (' +
+          mindCap(g.name) +
+          ' %' +
+          (g.name === 'Banshee' ? ' ' + tr('sanity.de_la_cible') : '') +
+          ')',
       );
-      title = (clash ? 'Seuils à vérifier' : 'Pistes masquées') + ' (' + list.length + ')';
+      title =
+        (clash ? tr('sanity.seuils_a_verifier') : tr('sanity.pistes_masquees')) + ' (' + list.length + ')';
     }
     $('mindSummary').textContent = title;
-    $('mindNames').textContent = list.join(' · ') || 'Aucune de ces pistes pour ce relevé.';
+    $('mindNames').textContent = list.join(' · ') || tr('sanity.aucune_de_ces_pistes_pour_ce');
     $('mindList').hidden = !title || (!list.length && m.when !== 'now');
     $('mindHint').textContent = hint;
   }
@@ -249,7 +270,7 @@ export function setupSanity(context) {
   }
   function cancelClear() {
     context.clearArmed = false;
-    $('mindClear').textContent = 'Effacer les relevés';
+    $('mindClear').textContent = tr('HuntPanel.effacer_les_releves');
   }
   function mindReset() {
     context.mindHistory = [];
@@ -282,7 +303,7 @@ export function setupSanity(context) {
     let p = mindDraft();
     if (p.avg === null) return;
     p.id = context.mindNext++;
-    p.time = new Date().toLocaleTimeString('fr-FR', {
+    p.time = new Date().toLocaleTimeString(locale(), {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
@@ -291,7 +312,7 @@ export function setupSanity(context) {
     clearDraft();
     selectReading(
       p.id,
-      'Relevé #' + p.id + ' ajouté. Sélectionne un point de la liste pour l’utiliser dans le diagnostic.',
+      tr('controller.releve') + p.id + (' ' + tr('sanity.ajoute_selectionne_un_point_de_la')),
     );
     $('mindPoints').scrollTop = 0;
     $('mindChart').scrollLeft = $('mindChart').scrollWidth;
@@ -306,26 +327,26 @@ export function setupSanity(context) {
     if (b.dataset.drop !== undefined) {
       let id = +b.dataset.drop;
       context.mindHistory = context.mindHistory.filter((p) => p.id !== id);
-      if (context.mindIndex === id) selectReading(0, 'Relevé supprimé. Retour au début de partie.');
+      if (context.mindIndex === id) selectReading(0, tr('sanity.releve_supprime_retour_au_debut_de'));
       else {
         cancelClear();
-        $('mindFeedback').textContent = 'Relevé #' + id + ' supprimé.';
+        $('mindFeedback').textContent = tr('controller.releve') + id + (' ' + tr('sanity.supprime'));
         draw();
       }
     } else if (b.dataset.point !== undefined && +b.dataset.point !== context.mindIndex) {
-      selectReading(+b.dataset.point, 'Le diagnostic utilise le point sélectionné.');
+      selectReading(+b.dataset.point, tr('sanity.le_diagnostic_utilise_le_point_selectionne'));
     }
     $('mindPoints').querySelector?.('[aria-pressed="true"]')?.focus({ preventScroll: true });
   };
   $('mindClear').onclick = () => {
     if (!context.clearArmed) {
       context.clearArmed = true;
-      $('mindClear').textContent = 'Confirmer la suppression de tous les relevés';
+      $('mindClear').textContent = tr('sanity.confirmer_la_suppression_de_tous_les');
       return;
     }
     mindReset();
     draw();
-    $('mindFeedback').textContent = 'Historique effacé.';
+    $('mindFeedback').textContent = tr('sanity.historique_efface');
     moveFocus('mindWhen');
   };
   function draftChanged() {

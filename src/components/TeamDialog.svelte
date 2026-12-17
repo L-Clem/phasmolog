@@ -1,4 +1,5 @@
 <script>
+  import { translate as tr } from '../i18n/index.js';
   let { team } = $props();
   const flow = $derived(team.flow);
   const pending = $derived(!!flow);
@@ -7,8 +8,8 @@
 
 <dialog id="peerDialog" aria-labelledby="peerTitle">
   <div class="peerHeader">
-    <h2 id="peerTitle">Partie en équipe</h2>
-    <button id="peerClose" type="button" aria-label="Fermer la fenêtre">
+    <h2 id="peerTitle">{$tr("TeamDialog.partie_en_equipe")}</h2>
+    <button id="peerClose" type="button" aria-label="{$tr("TeamDialog.fermer_la_fenetre")}">
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -22,7 +23,7 @@
       </svg>
     </button>
   </div>
-  <p>Partage le carnet en direct. Chaque joueur peut saisir des indices et des événements.</p>
+  <p>{$tr("TeamDialog.partage_le_carnet_en_direct_chaque")}</p>
   <div class="peerActions">
     <button
       id="peerInvite"
@@ -30,37 +31,37 @@
       hidden={team.guest || pending}
       disabled={pending || team.total >= 3}
     >
-      {team.total ? 'Inviter un autre joueur' : 'Créer une invitation'}
+      {team.total ? $tr("TeamDialog.inviter_un_autre_joueur") : $tr("TeamDialog.creer_une_invitation")}
     </button>
     <button id="peerJoin" type="button" hidden={team.guest || pending || team.total > 0} disabled={pending}>
-      Rejoindre une partie
+      {$tr("TeamDialog.rejoindre_une_partie")}
     </button>
     <button id="peerLeave" type="button" hidden={!team.ready && !team.members.length}>
-      {team.guest ? 'Quitter la partie partagée' : 'Arrêter le partage'}
+      {team.guest ? $tr("TeamDialog.quitter_la_partie_partagee") : $tr("TeamDialog.arreter_le_partage")}
     </button>
   </div>
   <p id="peerStatus" role="status"></p>
   <div id="peerExchange" hidden={!pending}>
     <div id="peerOutput" hidden={!flow?.code}>
       <label for="peerCode" id="peerCodeLabel">
-        {host ? 'Code d’invitation à transmettre' : 'Code de réponse à renvoyer à l’hôte'}
+        {host ? $tr("TeamDialog.code_d_invitation_a_transmettre") : $tr("TeamDialog.code_de_reponse_a_renvoyer_a")}
       </label>
       <textarea id="peerCode" rows="3" readonly value={flow?.code || ''} spellcheck="false"></textarea>
-      <button id="peerCopy" type="button">Copier le code</button>
+      <button id="peerCopy" type="button">{$tr("TeamDialog.copier_le_code")}</button>
     </div>
     <form id="peerForm" hidden={flow?.phase !== 'input'}>
       <label for="peerInput" id="peerInputLabel">
-        {host ? 'Code de réponse reçu du joueur' : 'Code d’invitation reçu de l’hôte'}
+        {host ? $tr("TeamDialog.code_de_reponse_recu_du_joueur") : $tr("TeamDialog.code_d_invitation_recu_de_l")}
       </label>
       <textarea id="peerInput" rows="3" required disabled={!!flow?.busy} maxlength="64000" spellcheck="false"
       ></textarea>
       <button id="peerSubmit" type="submit" disabled={!!flow?.busy}>
-        {host ? 'Connecter le joueur' : 'Générer la réponse'}
+        {host ? $tr("TeamDialog.connecter_le_joueur") : $tr("TeamDialog.generer_la_reponse")}
       </button>
     </form>
-    <button id="peerCancel" type="button">Annuler l’échange</button>
+    <button id="peerCancel" type="button">{$tr("TeamDialog.annuler_l_echange")}</button>
   </div>
-  <ul id="peerMembers" aria-label="Joueurs connectés" hidden={!team.members.length}>
-    {#each team.members as number}<li>Joueur {number} connecté</li>{/each}
+  <ul id="peerMembers" aria-label="{$tr("TeamDialog.joueurs_connectes")}" hidden={!team.members.length}>
+    {#each team.members as number}<li>{$tr("ProfileDialog.joueur")} {number} {$tr("TeamDialog.connecte")}</li>{/each}
   </ul>
 </dialog>

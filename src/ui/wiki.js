@@ -1,3 +1,4 @@
+import { tr, ghostName } from '../i18n/index.js';
 import {
   E,
   data,
@@ -37,16 +38,22 @@ export function setupWiki(context) {
   const tagList = (a) => a.map((v) => '<span>' + v + '</span>').join('');
   const speedsFor = (t) =>
     t === 'Le Mimic'
-      ? 'Selon imitation'
-      : (speeds[t] || [1.7]).map((x) => fmt(x * mult())).join(ranges.includes(t) ? ' à ' : ' / ') + ' m/s';
+      ? tr('wiki.selon_imitation')
+      : (speeds[t] || [1.7])
+          .map((x) => fmt(x * mult()))
+          .join(ranges.includes(t) ? ' ' + tr('Tracker.a') + ' ' : ' / ') + ' m/s';
   const threshold = (t) =>
-    t === 'Le Mimic' ? 'Selon imitation' : limits[t]?.[1] || (limits[t]?.[0] ?? 50) + ' %';
+    t === 'Le Mimic'
+      ? tr('wiki.selon_imitation')
+      : limits[t]?.[1]
+        ? tr(limits[t][1])
+        : (limits[t]?.[0] ?? 50) + ' %';
   function clueList(t) {
-    let [, code, , must] = data.find((d) => d[0] === t),
+    let [, code, must] = data.find((d) => d[0] === t),
       n = +val('limit');
     return [...code]
-      .map((k) => E[k] + (must === k && n > 0 && n < 3 ? ' (imposée)' : ''))
-      .concat(t === 'Le Mimic' ? ['Orbes bonus'] : []);
+      .map((k) => E[k] + (must === k && n > 0 && n < 3 ? ' ' + tr('controller.imposee') : ''))
+      .concat(t === 'Le Mimic' ? [tr('wiki.orbes_bonus')] : []);
   }
   function comp(t, u) {
     let n = +val('limit'),
@@ -65,17 +72,17 @@ export function setupWiki(context) {
         x
           .filter((k) => !y.includes(k))
           .map((k) => E[k])
-          .join(', ') || 'Aucune';
-    let one = (name) => '<div><strong>' + name + '</strong><p>' + book[name].title + '</p></div>';
+          .join(', ') || tr('option.Aucune');
+    let one = (name) => '<div><strong>' + ghostName(name) + '</strong><p>' + book[name].title + '</p></div>';
     let line = (label, x, y) =>
       '<div class="wlabel">' +
       label +
       '</div><div class="twocol"><div><span class="compareName">' +
-      t +
+      ghostName(t) +
       '</span>' +
       x +
       '</div><div><span class="compareName">' +
-      u +
+      ghostName(u) +
       '</span>' +
       y +
       '</div></div>';
@@ -86,25 +93,25 @@ export function setupWiki(context) {
       '</div>' +
       line(
         (both
-          ? 'Preuves restantes qui départagent · quota '
-          : 'Comparaison théorique hors observations · quota ') + n,
+          ? tr('wiki.preuves_restantes_qui_departagent_quota') + ' '
+          : tr('wiki.comparaison_theorique_hors_observations_quota') + ' ') + n,
         exclusive(a, b),
         exclusive(b, a),
       ) +
-      line('Vitesse du contrat', speedsFor(t), speedsFor(u)) +
-      line('Seuil de chasse', threshold(t), threshold(u)) +
-      line('Test de terrain', book[t].test, book[u].test) +
-      '<p>Les preuves exclusives distinguent ces deux types si elles apparaissent. Une preuve absente peut être masquée.</p><button data-entity="' +
+      line(tr('wiki.vitesse_du_contrat'), speedsFor(t), speedsFor(u)) +
+      line(tr('wiki.seuil_de_chasse'), threshold(t), threshold(u)) +
+      line(tr('wiki.test_de_terrain'), book[t].test, book[u].test) +
+      ('<p>' + tr('wiki.les_preuves_exclusives_distinguent_ces_deux') + '</p><button data-entity="') +
       u +
-      '">Ouvrir la fiche · ' +
-      u +
+      ('">' + tr('wiki.ouvrir_la_fiche') + ' ') +
+      ghostName(u) +
       '</button>'
     );
   }
   function indexWiki() {
     let query = norm(val('wikiQuery').trim()),
       found = names.filter((t) =>
-        norm([t, ...clueList(t), ...Object.values(book[t])].join(' ')).includes(query),
+        norm([ghostName(t), ...clueList(t), ...Object.values(book[t])].join(' ')).includes(query),
       );
     $('directory').innerHTML =
       found
@@ -113,20 +120,23 @@ export function setupWiki(context) {
             '<button data-entity="' +
             t +
             '"><strong>' +
-            t +
+            ghostName(t) +
             '</strong><span>' +
             book[t].title +
             '</span></button>',
         )
-        .join('') || '<p>Aucune fiche trouvée.</p>';
+        .join('') || '<p>' + tr('wiki.aucune_fiche_trouvee') + '</p>';
   }
   function proofText(g) {
     let rem = keys.filter((k) => !context.states[k] && g.options.some((v) => v.includes(k)));
     return rem.length
-      ? 'À chercher encore : ' +
-          rem.map((k) => E[k] + (g.name === 'Le Mimic' && k === 'o' ? ' (bonus)' : '')).join(', ') +
+      ? tr('wiki.a_chercher_encore') +
+          ' ' +
+          rem
+            .map((k) => E[k] + (g.name === 'Le Mimic' && k === 'o' ? ' ' + tr('controller.bonus') : ''))
+            .join(', ') +
           '.'
-      : 'Plus de preuve à chercher pour cette piste.';
+      : tr('wiki.plus_de_preuve_a_chercher_pour');
   }
   function wikiPage(t) {
     activeName = t;
@@ -134,7 +144,7 @@ export function setupWiki(context) {
     $('wikiHome').hidden = !t;
     $('wikiIndex').hidden = !!t;
     $('wikiBody').hidden = !t;
-    $('wikiTitle').textContent = t || 'Wiki des entités';
+    $('wikiTitle').textContent = t ? ghostName(t) : tr('GhostDialog.wiki_des_entites');
     $('wikiScroll').scrollTop = 0;
     dialog.scrollTop = 0;
     if (!t) {
@@ -157,51 +167,47 @@ export function setupWiki(context) {
     let selected = w.links.find((x) => viable.includes(x)) || viable.find((x) => x !== t) || links[0];
     let proofLine =
       (n === 0
-        ? 'Ce contrat n’affiche aucune preuve ordinaire.'
+        ? tr('wiki.ce_contrat_n_affiche_aucune_preuve')
         : n < 3
-          ? 'Sur ce contrat, ' +
-            n +
-            ' preuve' +
-            (n > 1 ? 's' : '') +
-            ' ordinaire' +
-            (n > 1 ? 's' : '') +
-            ' sur 3.'
-          : 'Les 3 preuves ordinaires peuvent apparaître.') +
-      (t === 'Le Mimic' ? ' Orbes bonus en plus.' : '') +
+          ? tr('contractEvidence', { count: n })
+          : tr('wiki.les_3_preuves_ordinaires_peuvent_apparaitre')) +
+      (t === 'Le Mimic' ? ' ' + tr('wiki.orbes_bonus_en_plus') : '') +
       (remaining ? ' ' + proofText(remaining) : '');
     $('wikiBody').innerHTML =
       '<div class="whero"><small>' +
-      (viable.includes(t) ? 'Encore possible' : 'Écartée ici') +
+      (viable.includes(t) ? tr('wiki.encore_possible') : tr('wiki.ecartee_ici')) +
       '</small><h2>' +
       w.title +
-      '</h2><small>PREUVES DU WIKI</small><div class="wchips">' +
+      ('</h2><small>' + tr('wiki.preuves_du_wiki') + '</small><div class="wchips">') +
       tagList(clueList(t)) +
       '</div>' +
       plainRead(proofLine) +
-      '<div class="twocol"><div><small>VITESSE (CONTRAT)</small>' +
+      ('<div class="twocol"><div><small>' + tr('wiki.vitesse_contrat') + '</small>') +
       speedsFor(t) +
-      '</div><div><small>CHASSE NATURELLE</small>' +
+      ('</div><div><small>' + tr('wiki.chasse_naturelle') + '</small>') +
       threshold(t) +
       '</div></div>' +
       plainRead(
-        (female.includes(t) ? 'Féminin seulement.' : 'Homme ou femme.') +
+        (female.includes(t) ? tr('wiki.feminin_seulement') : tr('wiki.homme_ou_femme')) +
           ' ' +
           (t === 'Le Mimic'
-            ? 'Vitesse selon imitation.'
+            ? tr('wiki.vitesse_selon_imitation')
             : fixed.includes(t)
-              ? 'Pas d’accélération progressive en te voyant.'
-              : 'Peut accélérer en te voyant.'),
+              ? tr('investigation.pas_d_acceleration_progressive_en_te')
+              : tr('investigation.peut_accelerer_en_te_voyant')),
       ) +
-      '</div><h3>En bref</h3>' +
+      ('</div><h3>' + tr('wiki.en_bref') + '</h3>') +
       plainRead(w.how) +
-      '<h3>Comment vérifier</h3>' +
+      ('<h3>' + tr('wiki.comment_verifier') + '</h3>') +
       plainRead(w.test) +
-      '<div class="pitfalls"><h3>À ne pas confondre</h3>' +
+      ('<div class="pitfalls"><h3>' + tr('wiki.a_ne_pas_confondre') + '</h3>') +
       plainRead(w.trap) +
       '<div class="relatedEntities">' +
-      w.links.map((u) => '<button data-entity="' + u + '">' + u + ' ↗</button>').join('') +
-      '</div></div><h3>Tests du carnet</h3><div class="wchecks">' +
-      (applicable.length ? '' : '<p class="readPara">Aucun test disponible avec ces filtres.</p>') +
+      w.links.map((u) => '<button data-entity="' + u + '">' + ghostName(u) + ' ↗</button>').join('') +
+      ('</div></div><h3>' + tr('wiki.tests_du_carnet') + '</h3><div class="wchecks">') +
+      (applicable.length
+        ? ''
+        : '<p class="readPara">' + tr('wiki.aucun_test_disponible_avec_ces_filtres') + '</p>') +
       applicable
         .map(
           (x) =>
@@ -219,10 +225,14 @@ export function setupWiki(context) {
             scopeText(x, scopeFor(x, live)) +
             '</small></button><button class="lessonLink" data-read="' +
             x.id +
-            '">Guide pas à pas</button>',
+            ('">' + tr('wiki.guide_pas_a_pas') + '</button>'),
         )
         .join('') +
-      '</div><h3>Comparer</h3><select aria-label="Autre entité" id="versus">' +
+      ('</div><h3>' +
+        tr('wiki.comparer') +
+        '</h3><select aria-label="' +
+        tr('compareGhost') +
+        '" id="versus">') +
       links
         .map(
           (u) =>
@@ -231,8 +241,8 @@ export function setupWiki(context) {
             '" ' +
             (u === selected ? 'selected' : '') +
             '>' +
-            u +
-            (viable.includes(u) ? ' · ok' : '') +
+            ghostName(u) +
+            (viable.includes(u) ? ' ' + tr('wiki.ok') : '') +
             '</option>',
         )
         .join('') +
@@ -317,16 +327,18 @@ export function setupWiki(context) {
       return;
     }
     let card = e.target.closest('article');
-    if (card) openWiki(card.querySelector('strong').textContent);
+    if (card) openWiki(card.querySelector('[data-dismiss]').dataset.dismiss);
   };
 
   function scopeText(x, a) {
     if (decisive(x))
       return a.mimic && !a.direct.length
-        ? 'Seul le Mimic peut encore reproduire ce signe.'
+        ? tr('wiki.seul_le_mimic_peut_encore_reproduire')
         : a.reason || signCaption(x);
-    let msg = a.reason || (x.w < 0 ? 'Va contre ' : 'Piste : ') + a.direct.join(', ');
-    if (a.mimic) msg += ' · Imitation possible par Le Mimic';
+    let msg =
+      a.reason ||
+      (x.w < 0 ? tr('wiki.va_contre') + ' ' : tr('wiki.piste') + ' ') + a.direct.map(ghostName).join(', ');
+    if (a.mimic) msg += ' ' + tr('wiki.imitation_possible_par_le_mimic');
     return msg;
   }
   function searchCheck(x, q) {
@@ -335,12 +347,12 @@ export function setupWiki(context) {
         [
           lesson.title,
           x.label,
-          x.cat,
-          ...x.types,
+          tr('category.' + x.cat),
+          ...x.types.map(ghostName),
           lesson.kit,
           lesson.test,
           lesson.trap,
-          x.id === 'near' || x.id.startsWith('tele') ? 'spawn téléportation apparition loin' : '',
+          x.id === 'near' || x.id.startsWith('tele') ? tr('wiki.spawn_teleportation_apparition_loin') : '',
         ].join(' '),
       );
     return norm(q.trim())
@@ -348,8 +360,14 @@ export function setupWiki(context) {
       .every((word) => hay.includes(word));
   }
   const cats = [...new Set(checks.map((x) => x.cat))];
-  $('learnCat').innerHTML =
-    '<option value="">Tous les thèmes</option>' + cats.map((c) => '<option>' + c + '</option>').join('');
+  function translateCategories() {
+    $('learnCat').innerHTML =
+      '<option value="">' +
+      tr('TraitsPanel.tous_les_themes') +
+      '</option>' +
+      cats.map((c) => '<option value="' + c + '">' + tr('category.' + c) + '</option>').join('');
+  }
+  translateCategories();
   const learn = $('learn');
   let lessonId = '',
     listPos = 0;
@@ -367,7 +385,7 @@ export function setupWiki(context) {
     updateGroups('learnCat', pool);
     cat = val('learnCat');
     let items = pool.filter((x) => (!cat || x.cat === cat) && searchCheck(x, q));
-    $('learnCount').textContent = items.length + ' / ' + checks.length + ' fiches';
+    $('learnCount').textContent = items.length + ' / ' + checks.length + (' ' + tr('wiki.fiches'));
     $('learnContent').innerHTML =
       cats
         .map((c) => {
@@ -375,7 +393,7 @@ export function setupWiki(context) {
           if (!rows.length) return '';
           return (
             '<h3>' +
-            c +
+            tr('category.' + c) +
             '</h3><div class="learnGrid">' +
             rows
               .map(
@@ -387,7 +405,7 @@ export function setupWiki(context) {
                   (seen.has(x.id) ? '✓ ' : '') +
                   lessons.get(x.id).title +
                   '</strong><span>' +
-                  (mode === 'live' ? scopeFor(x, r).direct : x.types).join(' · ') +
+                  (mode === 'live' ? scopeFor(x, r).direct : x.types).map(ghostName).join(' · ') +
                   '</span><em>' +
                   lessons.get(x.id).kit +
                   '</em></button>',
@@ -396,7 +414,7 @@ export function setupWiki(context) {
             '</div>'
           );
         })
-        .join('') || '<p>Aucune fiche pour ces filtres.</p>';
+        .join('') || '<p>' + tr('wiki.aucune_fiche_pour_ces_filtres') + '</p>';
     $('learnScroll').scrollTop = 0;
   }
   function lessonPage(id) {
@@ -422,38 +440,36 @@ export function setupWiki(context) {
       .slice(0, 4);
     $('learnContent').innerHTML =
       '<div class="whero"><small>' +
-      x.cat.toUpperCase() +
+      tr('category.' + x.cat).toUpperCase() +
       '</small><h2>' +
       badge(x) +
       l.title +
       '</h2>' +
       plainRead(x.label) +
       '<div class="wchips">' +
-      tagList(x.types) +
+      tagList(x.types.map(ghostName)) +
       '</div>' +
       plainRead(signCaption(x)) +
-      '</div><h3>Matériel</h3>' +
+      ('</div><h3>' + tr('wiki.materiel') + '</h3>') +
       plainRead(l.kit) +
-      '<h3>Étapes</h3>' +
+      ('<h3>' + tr('wiki.etapes') + '</h3>') +
       plainRead(l.test) +
-      '<div class="pitfalls"><h3>Attention</h3>' +
+      ('<div class="pitfalls"><h3>' + tr('wiki.attention') + '</h3>') +
       plainRead(l.trap) +
-      '</div><h3>Dans ton enquête</h3>' +
+      ('</div><h3>' + tr('wiki.dans_ton_enquete') + '</h3>') +
       plainRead(scopeText(x, a)) +
-      (a.mimic
-        ? plainRead(
-            'Le Mimic peut imiter ce signe sans prendre les preuves de l’autre entité. Vérifie ses orbes bonus.',
-          )
-        : '') +
+      (a.mimic ? plainRead(tr('wiki.le_mimic_peut_imiter_ce_signe')) : '') +
       '<button id="learnToggle" ' +
       (!on && (locked || (a.reason && !a.mimic)) ? 'disabled' : '') +
       '>' +
-      (on ? 'Retirer cette observation' : 'Ajouter aux observations') +
-      '</button><h3>Entités liées</h3><div class="wtools">' +
-      x.types.map((t) => '<button data-open="' + t + '">' + t + ' ↗</button>').join('') +
+      (on ? tr('wiki.retirer_cette_observation') : tr('wiki.ajouter_aux_observations')) +
+      ('</button><h3>' + tr('wiki.entites_liees') + '</h3><div class="wtools">') +
+      x.types.map((t) => '<button data-open="' + t + '">' + ghostName(t) + ' ↗</button>').join('') +
       '</div>' +
       (relatedItems.length
-        ? '<h3>Tests proches</h3><div class="wtools">' +
+        ? '<h3>' +
+          tr('wiki.tests_proches') +
+          '</h3><div class="wtools">' +
           relatedItems
             .map((z) => '<button data-lesson="' + z.id + '">' + lessons.get(z.id).title + '</button>')
             .join('') +
@@ -514,6 +530,7 @@ export function setupWiki(context) {
     if (b) openLearn(b.dataset.lesson);
   };
   return {
+    translateCategories,
     scopeText,
     searchCheck,
     learn,

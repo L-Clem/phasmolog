@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js';
 import { data } from './catalog.js';
 const onoff = ['Oui', 'Non'],
   levels = ['Faible', 'Moyenne', 'Élevée'],
@@ -113,7 +114,7 @@ function rewardFor(p) {
   }
   function off(k, why) {
     zero.push(why);
-    add(k, 0, 'Gain nul');
+    add(k, 0, tr('contracts.gain_nul'));
   }
   const index = (k) => settings.find((t) => t[0] === k)[2].indexOf(v(k));
   function pick(k, a) {
@@ -121,7 +122,13 @@ function rewardFor(p) {
   }
   const alt = (k, test, a, b, why) => add(k, test ? b : a, test ? why : '');
   const threshold = { 0: 25, 25: 20, 50: 10, 75: 5 };
-  alt('startSan', med >= threshold[san], 100 - san, { 0: 15, 25: 9, 50: 6, 75: 3 }[san], 'Santé récupérable');
+  alt(
+    'startSan',
+    med >= threshold[san],
+    100 - san,
+    { 0: 15, 25: 9, 50: 6, 75: 3 }[san],
+    tr('contracts.sante_recuperable'),
+  );
   alt(
     'meds',
     (med <= 5 && san === 100) || ([10, 20].includes(med) && san >= 75),
@@ -129,12 +136,12 @@ function rewardFor(p) {
       med
     ],
     { 0: 25, 5: 22, 10: 20, 20: 17 }[med],
-    'Santé initiale élevée',
+    tr('contracts.sante_initiale_elevee'),
   );
-  if (num('drain') === 0) off('drain', 'Perte de santé mentale à 0 %');
+  if (num('drain') === 0) off('drain', tr('contracts.perte_de_sante_mentale_a_0'));
   else add('drain', Math.max(0, num('drain') - 100) * 0.6, '', num('drain') === 50 ? 0.5 : 1);
-  if (v('run') === 'Illimité') off('run', 'Sprint illimité');
-  else if (v('run') === 'Désactivé') alt('run', fast || gr >= 3, 150, 50, 'Vitesse ou grâce');
+  if (v('run') === 'Illimité') off('run', tr('contracts.sprint_illimite'));
+  else if (v('run') === 'Désactivé') alt('run', fast || gr >= 3, 150, 50, tr('contracts.vitesse_ou_grace'));
   else add('run');
   if (sp < 100)
     alt(
@@ -142,14 +149,14 @@ function rewardFor(p) {
       sprint || gr >= (sp === 50 ? 3 : 2),
       sp === 50 ? 100 : 50,
       sp === 50 ? 50 : 20,
-      'Sprint ou grâce',
+      tr('contracts.sprint_ou_grace'),
     );
   else add('player', 0, '', sp === 125 ? 0.75 : sp === 150 ? 0.5 : 1);
-  if (v('light') === 'Non') alt('light', !broken, 45, 10, 'Disjoncteur fonctionnel');
+  if (v('light') === 'Non') alt('light', !broken, 45, 10, tr('contracts.disjoncteur_fonctionnel'));
   else add('light');
-  if (v('keep') === 'Oui') off('keep', 'Perte des objets désactivée');
+  if (v('keep') === 'Oui') off('keep', tr('contracts.perte_des_objets_desactivee'));
   else add('keep');
-  if (v('chosen') && v('chosen') !== 'Aléatoire') off('chosen', 'Entité imposée');
+  if (v('chosen') && v('chosen') !== 'Aléatoire') off('chosen', tr('contracts.entite_imposee'));
   else add('chosen');
   if (gs > 100)
     alt(
@@ -157,25 +164,31 @@ function rewardFor(p) {
       sprint || gr >= (gs === 150 ? 3 : 2),
       gs === 150 ? 100 : 50,
       gs === 150 ? 50 : 25,
-      'Sprint ou grâce',
+      tr('contracts.sprint_ou_grace'),
     );
   else add('factor', 0, '', gs === 50 ? 0.5 : gs === 75 ? 0.75 : 1);
   pick('roam', [-20, 0, 10]);
   let room = index('room') * 10;
-  alt('room', room >= 20 && v('roam') !== 'Élevée', room, room / 2, 'Déplacements limités');
+  alt('room', room >= 20 && v('roam') !== 'Élevée', room, room / 2, tr('contracts.deplacements_limites'));
   pick('inter', [20, 10, 0]);
   pick('event', [0, -10, -20]);
-  if (v('friendly') === 'Oui') off('friendly', 'Entité amicale');
+  if (v('friendly') === 'Oui') off('friendly', tr('contracts.entite_amicale'));
   else add('friendly');
   if (v('friendly') !== 'Oui') {
-    alt('grace', fast, [125, 75, 30, 20, 10, 0][gr], [95, 0, -10, -20, -25, -30][gr], 'Joueur plus rapide');
+    alt(
+      'grace',
+      fast,
+      [125, 75, 30, 20, 10, 0][gr],
+      [95, 0, -10, -20, -25, -30][gr],
+      tr('contracts.joueur_plus_rapide'),
+    );
     pick('duration', [0, 10, 20]);
-    forced('extend', v('extend') || 'Non renseigné', 'Sans effet sur le gain');
+    forced('extend', v('extend') || tr('contracts.non_renseigne'), tr('contracts.sans_effet_sur_le_gain'));
   }
   add('limit', [400, 200, 50, 0][n]);
   if (n === 0) {
-    forced('uvChance', '100 %', 'Imposé à zéro preuve');
-    forced('uvTime', '120 s', 'Imposé à zéro preuve');
+    forced('uvChance', '100 %', tr('contracts.impose_a_zero_preuve'));
+    forced('uvTime', '120 s', tr('contracts.impose_a_zero_preuve'));
   } else {
     pick('uvChance', [10, 6, 3, 0]);
     pick('uvTime', [10, 7, 5, 2, 0, -150, -300]);
@@ -185,12 +198,18 @@ function rewardFor(p) {
   pick('weather', [0, -10, 2, 5, 2, 2, 2, -10]);
   pick('doors', [0, 5, 10, 20]);
   if (index('hiding') === 0)
-    alt('hiding', fast || index('duration') === 0, 50, 20, 'Chasse courte ou joueur plus rapide');
+    alt(
+      'hiding',
+      fast || index('duration') === 0,
+      50,
+      20,
+      tr('contracts.chasse_courte_ou_joueur_plus_rapide'),
+    );
   else pick('hiding', [50, 20, 10, 5, 0]);
   for (let k of ['monitor', 'activity']) add(k, v(k) === 'Non' ? 5 : 0);
   if (broken) {
-    alt('breaker', v('light') !== 'Non', 50, 15, 'Lampes activées');
-    forced('fusemap', 'Off', 'Disjoncteur cassé', 5);
+    alt('breaker', v('light') !== 'Non', 50, 15, tr('contracts.lampes_activees'));
+    forced('fusemap', 'Off', tr('contracts.disjoncteur_casse'), 5);
   } else {
     add('breaker', v('breaker') === 'Éteint' ? 10 : 0);
     add('fusemap', v('fusemap') === 'Non' ? 5 : 0);
@@ -198,7 +217,7 @@ function rewardFor(p) {
   add('curse', qty === 0 ? 30 : 100 * (1 - qty));
   for (let i = 1; i <= qty; i++) {
     const k = 'item' + i;
-    if (qty === 7) forced(k, v(k) || 'Tous', 'Sept objets');
+    if (qty === 7) forced(k, v(k) || tr('contracts.tous'), tr('contracts.sept_objets'));
     else pick(k, [0, -100, -200, -200, -200, -200, -100, -500]);
   }
   const cut = n === 3 ? 400 : n === 2 ? 500 : Infinity,

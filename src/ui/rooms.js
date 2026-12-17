@@ -1,3 +1,4 @@
+import { tr, locale } from '../i18n/index.js';
 import { roomKinds } from '../domain/catalog.js';
 export function setupRooms(context) {
   const { $, val, seen, norm, skip, trail, resetGuide, setProof, draw, escapeLabel, moveFocus, peerChanged } =
@@ -37,7 +38,9 @@ export function setupRooms(context) {
     $('favOptions').hidden = !found;
     $('favWhere').hidden = !roomBook.length;
     let options =
-      '<option value="0">Nom non précisé</option>' +
+      '<option value="0">' +
+      tr('rooms.nom_non_precise') +
+      '</option>' +
       roomBook.map((x) => '<option value="' + x.id + '">' + escapeLabel(x.name) + '</option>').join('');
     if ($('favRoom').innerHTML !== options) $('favRoom').innerHTML = options;
     $('favRoom').value = String(current?.id || 0);
@@ -46,42 +49,37 @@ export function setupRooms(context) {
     $('favPaw').hidden = !paw && kind !== 'paw';
     $('favPaw').disabled = !paw;
     $('favChange').value = kind;
-    let note =
-      'Tu peux confirmer la pièce sans saisir son nom. Seul un changement spontané confirmé écarte le Goryo.';
+    let note = tr('rooms.tu_peux_confirmer_la_piece_sans');
     let effect = '';
     if (found) {
-      let status = current ? current.name : 'Pièce trouvée';
-      note = 'La localisation seule ne permet pas d’écarter une entité.';
+      let status = current ? current.name : tr('rooms.piece_trouvee');
+      note = tr('rooms.la_localisation_seule_ne_permet_pas');
       if (!mayMove)
         note += val('room')
-          ? ' Les changements spontanés sont désactivés dans ce contrat.'
-          : ' Renseigne le changement de pièce préférée dans les réglages de l’entité.';
+          ? ' ' + tr('rooms.les_changements_spontanes_sont_desactives_dans')
+          : ' ' + tr('rooms.renseigne_le_changement_de_piece_preferee');
       if (enabled) {
-        status += ' · Goryo écarté';
+        status += ' ' + tr('rooms.goryo_ecarte');
         const pool = candidates(+val('limit'), context.states);
         const conflict = pool.some((g) => g.name === 'Goryo') && pool.length === 1;
         effect = conflict ? 'warn' : 'active';
         note = conflict
-          ? 'Conflit avec le Goryo, seule piste avant ce filtre. Vérifie les preuves, le contrat et la cause du changement.'
-          : 'Goryo écarté. Ne confirme ce changement que si la nouvelle pièce est durablement établie, sans vœu de santé mentale de la Patte de singe.';
+          ? tr('rooms.conflit_avec_le_goryo_seule_piste')
+          : tr('rooms.goryo_ecarte_ne_confirme_ce_changement');
       } else if (moved) {
         effect = 'warn';
-        status += ' · Filtre suspendu';
-        note =
-          'Filtre suspendu. Le contrat ne permet pas de confirmer un changement spontané. Vérifie les réglages ou corrige la cause.';
+        status += ' ' + tr('rooms.filtre_suspendu');
+        note = tr('rooms.filtre_suspendu_le_contrat_ne_permet');
       } else if (kind === 'stable') {
-        status += ' · Stable';
-        note = 'Une pièce stable est compatible avec toutes les entités. Aucune piste écartée.';
+        status += ' ' + tr('rooms.stable');
+        note = tr('rooms.une_piece_stable_est_compatible_avec');
       } else if (kind === 'paw') {
-        status += ' · Changement forcé';
-        note = paw
-          ? 'Le vœu de santé mentale peut déplacer même le Goryo. Aucune piste écartée.'
-          : 'La Patte de singe est indisponible dans ce contrat. Vérifie tes réglages. Aucune piste écartée.';
+        status += ' ' + tr('rooms.changement_force');
+        note = paw ? tr('rooms.le_v_u_de_sante_mentale') : tr('rooms.la_patte_de_singe_est_indisponible');
         if (!paw) effect = 'warn';
       } else if (kind === 'unsure') {
-        status += ' · Cause incertaine';
-        note =
-          'Aucune piste écartée. Vérifie la nouvelle pièce et écarte un simple déplacement ou un vœu de la Patte de singe.';
+        status += ' ' + tr('rooms.cause_incertaine');
+        note = tr('rooms.aucune_piste_ecartee_verifie_la_nouvelle');
       }
       $('roomLine').textContent = status;
     }
@@ -89,10 +87,10 @@ export function setupRooms(context) {
     $('favExplanation').dataset.effect = effect;
     $('favConfirm').textContent =
       current && current.id === roomSelected
-        ? '✓ Pièce favorite actuelle'
+        ? tr('rooms.piece_favorite_actuelle')
         : current
-          ? 'Définir comme nouvelle pièce favorite'
-          : 'Confirmer comme pièce favorite';
+          ? tr('rooms.definir_comme_nouvelle_piece_favorite')
+          : tr('RoomDialog.confirmer_comme_piece_favorite');
     $('favConfirm').setAttribute('aria-pressed', String(!!current && current.id === roomSelected));
   }
   function updateFavorite(found, id, kind) {
@@ -160,83 +158,94 @@ export function setupRooms(context) {
     let { ranked, tops, winner: w, conflict } = result;
     let camera = r.orb
       ? context.states.o === 1
-        ? 'Localise les orbes déjà confirmés avec la caméra, lumière éteinte.'
+        ? tr('rooms.localise_les_orbes_deja_confirmes_avec')
         : r.onlyMimic
-          ? 'Les orbes restent possibles avec le Mimic. Observe la pièce en vision nocturne.'
-          : 'Filme dans le noir en vision nocturne depuis deux angles. Cherche des orbes qui restent dans la même pièce.'
+          ? tr('rooms.les_orbes_restent_possibles_avec_le')
+          : tr('rooms.filme_dans_le_noir_en_vision')
       : '';
     let test =
       camera ||
-      (r.mirror
-        ? 'Si le miroir hanté est présent, compare le décor aperçu avec la pièce.'
-        : 'Place un capteur sur chaque accès et surveille les retours hors chasse.');
-    let answer = ['RECHERCHE', 'Où commencer ?', 'Ajoute une zone active et sa voisine. ' + test];
+      (r.mirror ? tr('rooms.si_le_miroir_hante_est_present') : tr('rooms.place_un_capteur_sur_chaque_acces'));
+    let answer = [
+      tr('RoomDialog.recherche'),
+      tr('rooms.ou_commencer'),
+      tr('rooms.ajoute_une_zone_active_et_sa') + ' ' + test,
+    ];
     if (conflict)
       answer = [
-        'À REVÉRIFIER',
-        'Indices directs contradictoires',
-        'Vérifie les angles de caméra et sépare les observations anciennes des nouvelles avec « Nouveau passage ».',
+        tr('rooms.a_reverifier'),
+        tr('rooms.indices_directs_contradictoires'),
+        tr('rooms.verifie_les_angles_de_camera_et'),
       ];
     else if (tops.length > 1)
       answer = [
-        'À DÉPARTAGER',
-        tops.map((x) => x.name).join(' ou '),
-        'Reprends deux mesures dans chaque pièce dans les mêmes conditions. ' + test,
+        tr('rooms.a_departager'),
+        tops.map((x) => x.name).join(' ' + tr('investigation.ou') + ' '),
+        tr('rooms.reprends_deux_mesures_dans_chaque_piece') + ' ' + test,
       ];
     else if (w?.direct.length)
       answer = [
-        'INDICE DIRECT',
+        tr('rooms.indice_direct'),
         w.name,
         (w.direct.length === 2
-          ? 'Le miroir et les orbes concordent.'
+          ? tr('rooms.le_miroir_et_les_orbes_concordent')
           : w.direct[0] === 'orb'
-            ? 'Les orbes désignent cette pièce.'
-            : 'Le décor du miroir désigne cette pièce.') +
-          ' Place le matériel ici et surveille les éventuels déplacements.',
+            ? tr('rooms.les_orbes_designent_cette_piece')
+            : tr('rooms.le_decor_du_miroir_designe_cette')) +
+          (' ' + tr('rooms.place_le_materiel_ici_et_surveille')),
       ];
     else if (w)
       answer = [
-        w.evidence >= 2 ? 'INDICES CONCORDANTS' : 'PISTE À TESTER',
+        w.evidence >= 2 ? tr('rooms.indices_concordants') : tr('rooms.piste_a_tester'),
         w.name,
-        (w.stable ? 'Le froid suggère une présence durable. ' : 'L’activité se concentre ici. ') +
-          (ranked.length === 1 ? 'Ajoute une pièce voisine pour comparer. ' : '') +
+        (w.stable
+          ? tr('rooms.le_froid_suggere_une_presence_durable') + ' '
+          : tr('rooms.l_activite_se_concentre_ici') + ' ') +
+          (ranked.length === 1 ? tr('rooms.ajoute_une_piece_voisine_pour_comparer') + ' ' : '') +
           test,
       ];
     else if (ranked.length)
       answer = [
-        'PRÉSENCE À VÉRIFIER',
-        'Aucune pièce ne se détache',
+        tr('rooms.presence_a_verifier'),
+        tr('rooms.aucune_piece_ne_se_detache'),
         ranked.length === 1
-          ? 'Ajoute une zone voisine. Compare les températures des deux pièces sur deux passages.'
-          : 'Une présence isolée ne suffit pas. Reprends deux mesures dans chaque pièce. ' + test,
+          ? tr('rooms.ajoute_une_zone_voisine_compare_les')
+          : tr('rooms.une_presence_isolee_ne_suffit_pas') + ' ' + test,
       ];
     if (!tops.length && ranked.length > 1) {
       let next = ranked.slice().sort((a, b) => a.temps.length - b.temps.length)[0];
       if (next.temps.length < 2)
         answer[2] =
-          'Thermomètre · ' +
-          (next.temps.length ? 'Reprends une mesure dans « ' : 'Prends une première mesure dans « ') +
+          tr('rooms.thermometre') +
+          ' ' +
+          (next.temps.length
+            ? tr('rooms.reprends_une_mesure_dans') + ' '
+            : tr('rooms.prends_une_premiere_mesure_dans') + ' ') +
           next.name +
-          ' ». Alterne les pièces et attends que la lecture se stabilise. ' +
+          (' ' + tr('rooms.alterne_les_pieces_et_attends_que') + ' ') +
           test;
-      else answer[2] = 'Les températures ne suffisent pas à départager ces pièces. ' + test;
+      else answer[2] = tr('rooms.les_temperatures_ne_suffisent_pas_a') + ' ' + test;
     }
     if (w && !w.direct.length && w.stable && !w.keys.includes('returns') && !camera && !r.mirror)
       answer[2] =
-        'Place un capteur à l’entrée de « ' +
-        w.name +
-        ' » et un autre dans la zone voisine. Vérifie les retours répétés hors chasse sans passage de joueur.';
+        tr('rooms.place_un_capteur_a_l_entree') + ' ' + w.name + (' ' + tr('rooms.et_un_autre_dans_la_zone'));
     return { answer, test };
   }
-  const roomNumber = (v) => v.toLocaleString('fr-FR') + ' °C';
+  const roomNumber = (v) => v.toLocaleString(locale()) + ' °C';
   function roomLabel(x) {
-    if (x.direct.length) return x.direct.map((k) => (k === 'orb' ? 'Orbes' : 'Miroir')).join(' + ');
+    if (x.direct.length)
+      return x.direct.map((k) => (k === 'orb' ? tr('rooms.orbes') : tr('rooms.miroir'))).join(' + ');
     let notes = [];
-    if (x.stable) notes.push('Froid persistant');
-    if (x.keys.includes('activity')) notes.push('Activité répétée');
-    if (x.keys.includes('returns')) notes.push('Retours réguliers');
+    if (x.stable) notes.push(tr('rooms.froid_persistant'));
+    if (x.keys.includes('activity')) notes.push(tr('rooms.activite_repetee'));
+    if (x.keys.includes('returns')) notes.push(tr('rooms.retours_reguliers'));
     return (
-      notes.join(' · ') || (x.keys.length ? 'Passage possible' : x.temps.length ? 'À comparer' : 'À explorer')
+      notes.join(' · ') ||
+      (x.keys.length
+        ? tr('rooms.passage_possible')
+        : x.temps.length
+          ? tr('rooms.a_comparer')
+          : tr('rooms.a_explorer'))
     );
   }
   function roomDisplay() {
@@ -249,28 +258,28 @@ export function setupRooms(context) {
       test,
     } = roomAdvice(res, r);
     $('roomLine').textContent = !ranked.length
-      ? 'Localiser la pièce'
+      ? tr('App.localiser_la_piece')
       : w
-        ? w.name + ' · ' + (w.direct.length ? 'Indice direct' : 'À vérifier')
+        ? w.name + ' · ' + (w.direct.length ? tr('rooms.indice_direct_2') : tr('rooms.a_verifier'))
         : name;
     favoriteRefresh();
     const confirmed = roomBook.find((x) => x.id === favoriteId),
       found = favoriteKnown || seen.has('move');
     if (found && !conflict) {
       if (confirmed && w && w.id !== confirmed.id) {
-        quality = 'ÉCART À VÉRIFIER';
-        name = confirmed.name + ' ou ' + w.name + ' ?';
+        quality = tr('rooms.ecart_a_verifier');
+        name = confirmed.name + (' ' + tr('investigation.ou') + ' ') + w.name + ' ?';
         tip =
-          'Tu as confirmé « ' +
+          tr('rooms.tu_as_confirme') +
+          ' ' +
           confirmed.name +
-          ' », mais les observations suggèrent « ' +
+          (' ' + tr('rooms.mais_les_observations_suggerent') + ' ') +
           w.name +
-          ' ». Vérifie la durée du déplacement et les limites des pièces avant de signaler un changement.';
+          (' ' + tr('rooms.verifie_la_duree_du_deplacement_et'));
       } else if (confirmed || !ranked.length || !w) {
-        quality = 'PIÈCE TROUVÉE';
-        name = confirmed?.name || 'Localisation confirmée';
-        tip =
-          'Surveille les retours dans cette pièce. Un événement isolé ailleurs ne confirme pas un changement.';
+        quality = tr('rooms.piece_trouvee_2');
+        name = confirmed?.name || tr('rooms.localisation_confirmee');
+        tip = tr('rooms.surveille_les_retours_dans_cette_piece');
       }
     }
     $('roomQuality').textContent = quality;
@@ -292,59 +301,52 @@ export function setupRooms(context) {
           (x.temps.length ? roomNumber(x.temps.at(-1)) : '—') +
           '</span><small>' +
           roomLabel(x) +
-          (x.paused ? ' · Indice en pause' : '') +
+          (x.paused ? ' ' + tr('rooms.indice_en_pause') : '') +
           '</small></button>',
       )
       .join('');
     $('roomIntro').hidden = !!selected || found;
     $('roomEditor').hidden = !selected;
     let notes = [];
-    if (ranked.some((x) => x.paused))
-      notes.push(
-        'Les indices incompatibles avec les réglages ou les preuves sont en pause. Décoche-les pour les retirer.',
-      );
+    if (ranked.some((x) => x.paused)) notes.push(tr('rooms.les_indices_incompatibles_avec_les_reglages'));
     if (ranked.some((x) => x.checks.includes('orb')) && !r.orb)
-      notes.push('Les orbes contredisent la sélection actuelle. Vérifie les preuves et le quota.');
+      notes.push(tr('rooms.les_orbes_contredisent_la_selection_actuelle'));
     if (ranked.some((x) => x.keys.includes('hunt')) || seen.has('near'))
-      notes.push(
-        'Une chasse part généralement de la position de l’entité, y compris après un déplacement vers un joueur.',
-      );
+      notes.push(tr('rooms.une_chasse_part_generalement_de_la'));
     if ((seen.has('twins') || seen.has('Les Jumeaux')) && r.names.includes('Les Jumeaux'))
-      notes.push(
-        'Les Jumeaux peuvent interagir à distance. Compare les températures avant de déplacer le matériel.',
-      );
-    if (favoriteFilter())
-      notes.push(
-        'Changement spontané confirmé. Compare les passages successifs pour localiser la nouvelle pièce.',
-      );
+      notes.push(tr('rooms.les_jumeaux_peuvent_interagir_a_distance'));
+    if (favoriteFilter()) notes.push(tr('rooms.changement_spontane_confirme_compare_les_passages'));
     $('roomContext').textContent = notes.join(' ');
     $('roomContext').hidden = !notes.length;
     let previous = roomPast.at(-1)?.directId;
     if (previous && w?.direct.length && previous !== w.id) {
       let old = roomPast.at(-1).book.find((x) => x.id === previous);
       $('roomNext').textContent =
-        'Les indices directs sont passés de « ' +
+        tr('rooms.les_indices_directs_sont_passes_de') +
+        ' ' +
         old.name +
-        ' » à « ' +
+        (' ' + tr('rooms.a') + ' ') +
         w.name +
         ' ». ' +
         (val('room') === 'Aucune' || (r.names.length === 1 && r.names[0] === 'Goryo')
-          ? 'Un changement spontané est inattendu. Revérifie les deux zones et les objets maudits.'
-          : 'Vérifie que les anciens indices ont disparu avant de déplacer le matériel.');
+          ? tr('rooms.un_changement_spontane_est_inattendu_reverifie')
+          : tr('rooms.verifie_que_les_anciens_indices_ont'));
     }
     let fixed = val('room') === 'Aucune' || (r.names.length === 1 && r.names[0] === 'Goryo');
     $('roomMobility').textContent =
       (fixed
-        ? 'Aucun changement spontané attendu. Vérifie les excursions et les effets d’objets maudits. '
-        : 'Si la première pièce se réchauffe et qu’une autre refroidit durablement, vérifie les orbes ou le miroir. ') +
-      'Un nouveau passage archive les notes et garde les noms des pièces sans modifier les preuves.';
+        ? tr('rooms.aucun_changement_spontane_attendu_verifie_les') + ' '
+        : tr('rooms.si_la_premiere_piece_se_rechauffe') + ' ') +
+      tr('rooms.un_nouveau_passage_archive_les_notes');
     $('roomPhase').hidden = !ranked.length && !roomPast.length;
     $('roomAgain').disabled = !ranked.some((x) => x.temps.length || x.checks.length);
     $('roomPast').innerHTML =
       roomPast
         .map(
           (a, i) =>
-            '<details><summary>Passage ' +
+            '<details><summary>' +
+            tr('rooms.passage') +
+            ' ' +
             (i + 1) +
             ' · ' +
             escapeLabel(a.title) +
@@ -362,12 +364,15 @@ export function setupRooms(context) {
       !ranked.some((x) => x.temps.length || x.checks.length) &&
       roomPast.at(-1).book.length === roomBook.length &&
       roomBook.every((x, i) => x.id === roomPast.at(-1).book[i].id)
-        ? '<button id="roomUndoPass" type="button">Restaurer le passage précédent</button>'
+        ? '<button id="roomUndoPass" type="button">' +
+          tr('rooms.restaurer_le_passage_precedent') +
+          '</button>'
         : '');
     if (!selected) return;
     let x = selected;
     $('roomEditing').textContent = x.name;
-    $('roomDelete').textContent = roomRemoving === x.id ? 'Confirmer le retrait' : 'Retirer';
+    $('roomDelete').textContent =
+      roomRemoving === x.id ? tr('rooms.confirmer_le_retrait') : tr('RoomDialog.retirer');
     for (let [k] of roomKinds) {
       let input = $('rs_' + k);
       input.checked = x.checks.includes(k);
@@ -384,46 +389,51 @@ export function setupRooms(context) {
         (v, i) =>
           '<button data-reading="' +
           i +
-          '" type="button" aria-label="Retirer la mesure ' +
+          '" type="button" aria-label="' +
+          tr('removeTemp') +
+          ' ' +
           (i + 1) +
-          ' de ' +
+          (' ' + tr('rooms.de') + ' ') +
           roomNumber(v) +
           '">' +
           roomNumber(v) +
-          ' ×</button>',
+          (' ' + '×' + '</button>'),
       )
       .join('');
     $('thermoTip').textContent =
       (val('breaker') === 'Cassé'
-        ? 'Disjoncteur cassé. '
+        ? tr('rooms.disjoncteur_casse') + ' '
         : val('power') === 'off' || (!val('power') && val('breaker') === 'Éteint')
-          ? 'Si possible, rétablis le courant et laisse les pièces se réchauffer. '
+          ? tr('rooms.si_possible_retablis_le_courant_et') + ' '
           : '') +
-      'Compare les mêmes zones dans des conditions similaires. Deux relevés au moins 2 °C sous les autres pièces mesurées suggèrent un froid persistant. Ce repère du carnet ne confirme pas la pièce.' +
-      (x.temps.length ? ' Touche une mesure pour la retirer.' : '');
+      tr('rooms.compare_les_memes_zones_dans_des') +
+      (x.temps.length ? ' ' + tr('rooms.touche_une_mesure_pour_la_retirer') : '');
   }
 
-  $('roomSignals').innerHTML = roomKinds
-    .map(
-      ([k, label, help], i) =>
-        (i === 0
-          ? '<h4>Localisation directe</h4>'
-          : i === 2
-            ? '<h4>Indices à recouper</h4>'
-            : i === 5
-              ? '<h4>Présence uniquement</h4>'
-              : '') +
-        '<label><input id="rs_' +
-        k +
-        '" type="checkbox" value="' +
-        k +
-        '"><span>' +
-        label +
-        '<small>' +
-        help +
-        '</small></span></label>',
-    )
-    .join('');
+  function translateSignals() {
+    $('roomSignals').innerHTML = roomKinds
+      .map(
+        ([k, label, help], i) =>
+          (i === 0
+            ? '<h4>' + tr('rooms.localisation_directe') + '</h4>'
+            : i === 2
+              ? '<h4>' + tr('rooms.indices_a_recouper') + '</h4>'
+              : i === 5
+                ? '<h4>' + tr('rooms.presence_uniquement') + '</h4>'
+                : '') +
+          '<label><input id="rs_' +
+          k +
+          '" type="checkbox" value="' +
+          k +
+          '"><span>' +
+          tr(label) +
+          '<small>' +
+          tr(help) +
+          '</small></span></label>',
+      )
+      .join('');
+  }
+  translateSignals();
   function roomFocus(id) {
     roomSelected = id;
     roomRemoving = 0;
@@ -450,7 +460,7 @@ export function setupRooms(context) {
     e.preventDefault();
     let name = val('roomName').trim().replace(/\s+/g, ' ');
     if (!name) {
-      $('roomFeedback').textContent = 'Indique un nom de pièce.';
+      $('roomFeedback').textContent = tr('rooms.indique_un_nom_de_piece');
       return;
     }
     let old = roomBook.find((x) => norm(x.name) === norm(name));
@@ -496,8 +506,7 @@ export function setupRooms(context) {
     ) {
       resetGuide();
       draw();
-      $('roomFeedback').textContent =
-        'Orbes confirmés dans les preuves. Pour annuler, utilise l’onglet Preuves.';
+      $('roomFeedback').textContent = tr('rooms.orbes_confirmes_dans_les_preuves_pour');
     }
   };
   $('roomTemp').oninput = () => $('roomTemp').setCustomValidity('');
@@ -508,7 +517,7 @@ export function setupRooms(context) {
       v = Number(s);
     if (!x) return;
     if (!/^[+-]?\d{1,2}(?:\.\d{1,2})?$/.test(s)) {
-      $('roomTemp').setCustomValidity('Indique une température en °C, par exemple 4,5 ou -2.');
+      $('roomTemp').setCustomValidity(tr('rooms.indique_une_temperature_en_c_par'));
       $('roomTemp').reportValidity();
       return;
     }
@@ -533,9 +542,9 @@ export function setupRooms(context) {
       rooms: result.ranked.map((x) => ({
         name: x.name,
         summary:
-          [...x.checks.map((k) => roomKinds.find((t) => t[0] === k)[1]), ...x.temps.map(roomNumber)].join(
+          [...x.checks.map((k) => tr(roomKinds.find((t) => t[0] === k)[1])), ...x.temps.map(roomNumber)].join(
             ' · ',
-          ) || 'Aucune observation',
+          ) || tr('rooms.aucune_observation'),
       })),
       book: roomBook,
       selected: roomSelected,
@@ -600,6 +609,7 @@ export function setupRooms(context) {
     set favoriteChange(value) {
       favoriteChange = value;
     },
+    translateSignals,
     resetRooms,
     roomDisplay,
   };

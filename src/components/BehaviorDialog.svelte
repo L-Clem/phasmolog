@@ -1,8 +1,12 @@
+<script>
+  import { translate as tr } from '../i18n/index.js';
+</script>
+
 <dialog id="learn" aria-labelledby="learnTitle">
   <div class="whead">
     <div class="top">
-      <h2 id="learnTitle" tabindex="-1">Wiki des comportements</h2>
-      <button id="learnClose" aria-label="Fermer le wiki des comportements">
+      <h2 id="learnTitle" tabindex="-1">{$tr("BehaviorDialog.wiki_des_comportements")}</h2>
+      <button id="learnClose" aria-label="{$tr("BehaviorDialog.fermer_le_wiki_des_comportements")}">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -16,29 +20,28 @@
         </svg>
       </button>
     </div>
-    <div class="wtools"><button id="learnBack">← Index</button></div>
+    <div class="wtools"><button id="learnBack">{$tr("BehaviorDialog.index")}</button></div>
   </div>
   <div id="learnScroll">
     <div id="learnTools">
       <label class="levelFilter">
-        <input type="checkbox" id="hideWiki" />Masquer les comportements experts
+        <input type="checkbox" id="hideWiki" />{$tr("App.masquer_les_comportements_experts")}
       </label>
       <p>
-        Recherche un signe, une entité ou un outil. Chaque fiche explique quoi noter et quoi éviter de
-        confondre.
+        {$tr("BehaviorDialog.recherche_un_signe_une_entite_ou")}
       </p>
       <input
         type="search"
         id="learnSearch"
-        placeholder="Ex. cri, sel, EMF, cachette…"
-        aria-label="Recherche dans le wiki des comportements"
+        placeholder="{$tr("BehaviorDialog.ex_cri_sel_emf_cachette")}"
+        aria-label="{$tr("BehaviorDialog.recherche_dans_le_wiki_des_comportements")}"
       />
       <div class="twocol">
-        <select id="learnCat" aria-label="Thème"></select><select id="learnMode" aria-label="Filtre du wiki">
-          <option value="">Toutes les fiches</option><option value="live">Pistes restantes</option><option
+        <select id="learnCat" aria-label="{$tr("BehaviorDialog.theme")}"></select><select id="learnMode" aria-label="{$tr("BehaviorDialog.filtre_du_wiki")}">
+          <option value="">{$tr("BehaviorDialog.toutes_les_fiches")}</option><option value="live">{$tr("BehaviorDialog.pistes_restantes")}</option><option
             value="picked"
           >
-            Observations cochées
+            {$tr("BehaviorDialog.observations_cochees")}
           </option>
         </select>
       </div>

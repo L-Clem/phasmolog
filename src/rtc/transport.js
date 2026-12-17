@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js';
 const peerPrefix = 'PHASMO-P2P1.';
 export function createTransport({ peerLinks, onGuest, peerDrop, peerMessage, peerSetStatus }) {
   const peerLimit = 2000000,
@@ -5,12 +6,12 @@ export function createTransport({ peerLinks, onGuest, peerDrop, peerMessage, pee
   function peerTakeCode(input, kind) {
     const text = input.trim();
     if (!text.startsWith(peerPrefix) || text.length > 64000)
-      throw Error('Code invalide. Copie le code entier.');
+      throw Error(tr('transport.code_invalide_copie_le_code_entier'));
     let code;
     try {
       code = JSON.parse(atob(text.slice(peerPrefix.length)));
     } catch {
-      throw Error('Code invalide. Copie le code entier.');
+      throw Error(tr('transport.code_invalide_copie_le_code_entier'));
     }
     if (
       !code ||
@@ -24,9 +25,7 @@ export function createTransport({ peerLinks, onGuest, peerDrop, peerMessage, pee
       !/^a=candidate:/m.test(code.sdp)
     ) {
       throw Error(
-        kind === 'offer'
-          ? 'Ce code n’est pas une invitation valide.'
-          : 'Ce code n’est pas une réponse valide.',
+        kind === 'offer' ? tr('transport.ce_code_n_est_pas_une') : tr('transport.ce_code_n_est_pas_une_2'),
       );
     }
     return code;
@@ -62,12 +61,11 @@ export function createTransport({ peerLinks, onGuest, peerDrop, peerMessage, pee
     if (link.closed) return '';
     const sdp = link.pc.localDescription?.sdp;
     if (!sdp || !/^a=candidate:/m.test(sdp))
-      throw Error('Aucun chemin réseau trouvé. Vérifie la connexion puis réessaie.');
+      throw Error(tr('transport.aucun_chemin_reseau_trouve_verifie_la'));
     return peerPrefix + btoa(JSON.stringify({ kind, id: link.id, sdp }));
   }
   function peerConnection(role, id) {
-    if (typeof RTCPeerConnection !== 'function')
-      throw Error('Ce navigateur ne prend pas en charge les connexions WebRTC.');
+    if (typeof RTCPeerConnection !== 'function') throw Error(tr('transport.ce_navigateur_ne_prend_pas_en'));
     const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
     const link = { role, id, pc, phase: 'working', ready: false, closed: false, buffer: '', last: 0 };
     pc.onconnectionstatechange = () => {
@@ -130,7 +128,7 @@ export function createTransport({ peerLinks, onGuest, peerDrop, peerMessage, pee
     if (link.channel?.readyState !== 'open') return false;
     const wire = JSON.stringify(msg);
     if (wire.length > peerLimit || link.channel.bufferedAmount > peerLimit * 4) {
-      peerSetStatus('Le carnet est trop volumineux pour cet échange.', true);
+      peerSetStatus(tr('transport.le_carnet_est_trop_volumineux_pour'), true);
       return false;
     }
     try {

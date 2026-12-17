@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js';
 import { flushSync } from 'svelte';
 import { lookup } from '../domain/catalog.js';
 import {
@@ -62,7 +63,7 @@ export function setupJournal(context) {
   }
   function matchAnnounce(message) {
     $('matchFeedback').textContent =
-      message + (matchStorage ? '' : ' Le stockage du navigateur est indisponible.');
+      message + (matchStorage ? '' : ' ' + tr('journal.le_stockage_du_navigateur_est_indisponible'));
   }
   function matchNewEvent(kind) {
     const [high, low] = crypto.getRandomValues(new Uint32Array(2));
@@ -96,21 +97,21 @@ export function setupJournal(context) {
     matchTimeElement($('matchClock'), seconds);
     $('matchState').textContent = running
       ? hunt
-        ? 'Chasse'
-        : 'En cours'
+        ? tr('App.chasse')
+        : tr('journal.en_cours')
       : seconds || match.events.length
-        ? 'En pause'
-        : 'Prêt';
+        ? tr('journal.en_pause')
+        : tr('Tracker.pret');
     $('matchTracker').toggleAttribute('data-running', running);
     $('matchTracker').toggleAttribute('data-hunting', !!hunt);
     const control = $('matchToggle');
     control.title = running
-      ? 'Mettre le chrono en pause'
+      ? tr('journal.mettre_le_chrono_en_pause')
       : seconds || match.events.length
-        ? 'Reprendre le chrono'
-        : 'Démarrer le chrono';
+        ? tr('journal.reprendre_le_chrono')
+        : tr('Tracker.demarrer_le_chrono');
     control.setAttribute('aria-label', control.title);
-    $('matchHunt').textContent = hunt ? 'Fin de chasse' : 'Début de chasse';
+    $('matchHunt').textContent = hunt ? tr('journal.fin_de_chasse') : tr('Tracker.debut_de_chasse');
     $('matchHunt').disabled = isFriendly() && !hunt;
     $('matchHuntLive').hidden = !hunt;
     if (hunt) matchTimeElement($('matchHuntClock'), Math.max(0, seconds - hunt.at));
@@ -121,19 +122,24 @@ export function setupJournal(context) {
       facts = [];
     if (event.kind === 'hunt') {
       facts.push(matchTriggers[event.trigger]);
-      if (event.end !== null) facts.push('Durée ' + matchTime(event.end - event.at));
-      else if (active) facts.push('En cours');
-      else facts.push('Fin inconnue');
-      if (event.sanity !== null) facts.push(mindPercent(event.sanity) + ' au départ');
-      if (test.spacing !== null) facts.push(test.spacing + ' s depuis la chasse précédente');
+      if (event.end !== null) facts.push(tr('journal.duree') + ' ' + matchTime(event.end - event.at));
+      else if (active) facts.push(tr('journal.en_cours'));
+      else facts.push(tr('journal.fin_inconnue'));
+      if (event.sanity !== null) facts.push(mindPercent(event.sanity) + (' ' + tr('journal.au_depart')));
+      if (test.spacing !== null)
+        facts.push(test.spacing + (' ' + tr('journal.s_depuis_la_chasse_precedente')));
     }
     if (event.kind === 'sanity') {
-      title += event.player ? ' · Joueur ' + event.player : ' · Moyenne de l’équipe';
+      title += event.player
+        ? ' ' + tr('journal.joueur') + ' ' + event.player
+        : ' ' + tr('journal.moyenne_de_l_equipe');
       facts.push(mindPercent(event.sanity));
     }
     if (event.kind === 'sighting') facts.push(matchSightings[event.sighting]);
     if (event.kind === 'incense')
-      facts.push(event.confirmed ? 'Réussi hors chasse' : 'Effet ou contexte incertain');
+      facts.push(
+        event.confirmed ? tr('journal.reussi_hors_chasse') : tr('journal.effet_ou_contexte_incertain'),
+      );
     return { event, title, facts, labels: test.labels };
   }
   function matchPaintJournal(ordered = matchOrdered(), criteria = matchCriteria(ordered)) {
@@ -142,34 +148,51 @@ export function setupJournal(context) {
     view.rows = shown.map((e) => matchRow(e, criteria.get(e.id)));
     $('matchEmpty').hidden = !!shown.length;
     $('matchEmpty').textContent = match.events.length
-      ? 'Aucun événement de ce type.'
-      : 'Démarre le chrono, puis note ta première observation. Tu peux aussi ajouter une chasse passée.';
+      ? tr('journal.aucun_evenement_de_ce_type')
+      : tr('Tracker.demarre_le_chrono_puis_note_ta');
   }
   function matchPaint(result, ordered, criteria, count) {
     const status = $('matchFilterStatus'),
       shortcut = $('matchDiagnostic');
     const labels = [];
-    if (result.conflict)
-      labels.push('Filtres du journal suspendus. Aucun résultat compatible avec les indices actuels.');
+    if (result.conflict) labels.push(tr('journal.filtres_du_journal_suspendus_aucun_resultat'));
     else if (result.active) {
-      labels.push(result.active + (result.active === 1 ? ' événement appliqué' : ' événements appliqués'));
+      labels.push(
+        result.active +
+          (result.active === 1
+            ? ' ' + tr('journal.evenement_applique')
+            : ' ' + tr('journal.evenements_appliques')),
+      );
       labels.push(
         result.removed
-          ? result.removed + (result.removed === 1 ? ' piste masquée' : ' pistes masquées')
-          : 'Aucune piste supplémentaire écartée',
+          ? result.removed +
+              (result.removed === 1 ? ' ' + tr('journal.piste_masquee') : ' ' + tr('journal.pistes_masquees'))
+          : tr('journal.aucune_piste_supplementaire_ecartee'),
       );
     }
     if (result.paused)
-      labels.push(result.paused + (result.paused === 1 ? ' événement en pause' : ' événements en pause'));
+      labels.push(
+        result.paused +
+          (result.paused === 1
+            ? ' ' + tr('journal.evenement_en_pause')
+            : ' ' + tr('journal.evenements_en_pause')),
+      );
     $('matchFilterSummary').hidden = shortcut.hidden = !labels.length;
     status.toggleAttribute('data-conflict', result.conflict);
     status.textContent = labels.join(' · ');
-    $('matchSeeResult').textContent = 'Diagnostic · ' + count + (count === 1 ? ' piste' : ' pistes');
+    $('matchSeeResult').textContent =
+      tr('controller.diagnostic') +
+      ' ' +
+      count +
+      (count === 1 ? ' ' + tr('controller.piste') : ' ' + tr('journal.pistes'));
     shortcut.textContent = result.conflict
-      ? 'Suivi · Filtres suspendus'
+      ? tr('journal.suivi_filtres_suspendus')
       : result.removed
-        ? 'Suivi · ' + result.removed + (result.removed === 1 ? ' piste masquée' : ' pistes masquées')
-        : 'Voir les filtres du suivi';
+        ? tr('journal.suivi') +
+          ' ' +
+          result.removed +
+          (result.removed === 1 ? ' ' + tr('journal.piste_masquee') : ' ' + tr('journal.pistes_masquees'))
+        : tr('journal.voir_les_filtres_du_suivi');
     matchPaintClock();
     matchPaintJournal(ordered, criteria);
   }
@@ -191,10 +214,10 @@ export function setupJournal(context) {
     form.hidden = false;
     form.dataset.kind = kind;
     $('matchFormTitle').textContent = editing
-      ? 'Modifier · ' + matchKinds[kind]
+      ? tr('journal.modifier') + ' ' + matchKinds[kind]
       : kind === 'hunt'
-        ? 'Ajouter une chasse passée'
-        : 'Ajouter · ' + matchKinds[kind];
+        ? tr('journal.ajouter_une_chasse_passee')
+        : tr('journal.ajouter') + ' ' + matchKinds[kind];
     for (const field of form.querySelectorAll('[data-match-for]')) {
       field.hidden = !field.dataset.matchFor.split(' ').includes(kind);
       for (const control of field.querySelectorAll('input, select')) control.disabled = field.hidden;
@@ -209,7 +232,7 @@ export function setupJournal(context) {
     $('matchSanity').value = matchEditor.sanity ?? '';
     $('matchSanity').required = kind === 'sanity';
     $('matchSanityLabel').textContent =
-      kind === 'hunt' ? 'Sanité moyenne juste avant (%)' : 'Santé mentale (%)';
+      kind === 'hunt' ? tr('journal.sanite_moyenne_juste_avant') : tr('journal.sante_mentale');
     if (kind === 'sanity') {
       const player = $('matchPlayer'),
         legacy = $('matchPlayerLegacy');
@@ -222,7 +245,7 @@ export function setupJournal(context) {
     $('matchIncense').checked = matchEditor.confirmed;
     $('matchNote').value = matchEditor.note;
     $('matchNote').required = kind === 'note';
-    $('matchNoteLabel').textContent = kind === 'note' ? 'Note' : 'Note facultative';
+    $('matchNoteLabel').textContent = kind === 'note' ? tr('Tracker.note') : tr('Tracker.note_facultative');
     matchFormError('');
     matchSightingHelp();
     const firstField = {
@@ -253,7 +276,7 @@ export function setupJournal(context) {
     const sighting = val('matchSighting');
     $('matchSightingHelp').textContent = sighting
       ? lookup.get(sighting).label
-      : 'Une ombre ou une silhouette seule reste dans l’historique.';
+      : tr('journal.une_ombre_ou_une_silhouette_seule');
   }
   function matchPut(event) {
     const index = match.events.findIndex((e) => e.id === event.id);
@@ -290,14 +313,14 @@ export function setupJournal(context) {
     if (active) {
       match.active = null;
       matchPut({ ...active, end: Math.max(active.at, matchSeconds()) });
-      matchAnnounce('Fin de chasse enregistrée. Modifie la chasse pour préciser son déclenchement.');
+      matchAnnounce(tr('journal.fin_de_chasse_enregistree_modifie_la'));
     } else {
       if (isFriendly()) return;
       const event = matchNewEvent('hunt');
       if (match.since === null) match.since = Date.now();
       match.active = event.id;
       matchPut(event);
-      matchAnnounce('Début de chasse enregistré.');
+      matchAnnounce(tr('journal.debut_de_chasse_enregistre'));
     }
     if (val('matchCategory') && val('matchCategory') !== 'hunt') $('matchCategory').value = '';
     if (matchEditor?.id === active?.id && active) matchClose(false);
@@ -319,22 +342,23 @@ export function setupJournal(context) {
     if (!matchEditor) return;
     const kind = matchEditor.kind;
     const at = matchParseTime(val('matchAt'));
-    if (at === null) return matchFormError('Saisis un temps comme 04:25 ou 01:04:25.', $('matchAt'));
+    if (at === null) return matchFormError(tr('journal.saisis_un_temps_comme_04_25'), $('matchAt'));
     if (match.active !== null && matchEditor.id === match.active && at > matchSeconds()) {
-      return matchFormError('Choisis un début antérieur au temps actuel de la partie.', $('matchAt'));
+      return matchFormError(tr('journal.choisis_un_debut_anterieur_au_temps'), $('matchAt'));
     }
     const endText = val('matchEnd').trim();
     const end = kind === 'hunt' && !$('matchEnd').disabled && endText ? matchParseTime(endText) : null;
     if (kind === 'hunt' && !$('matchEnd').disabled && endText && (end === null || end < at)) {
-      return matchFormError('Saisis une fin de chasse au format mm:ss, après le début.', $('matchEnd'));
+      return matchFormError(tr('journal.saisis_une_fin_de_chasse_au'), $('matchEnd'));
     }
     const value = val('matchSanity');
     const sanity = kind === 'sanity' || (kind === 'hunt' && value !== '') ? Number(value) : null;
     const note = val('matchNote').trim();
-    if (kind === 'note' && !note) return matchFormError('Saisis une note à conserver.', $('matchNote'));
+    if (kind === 'note' && !note)
+      return matchFormError(tr('journal.saisis_une_note_a_conserver'), $('matchNote'));
     // Une chasse ou une note peut être enregistrée après l’ouverture du formulaire.
     const old = match.events.find((e) => e.id === matchEditor.id);
-    if (matchEditor.id && !old) return matchFormError('Cet événement a été retiré de la partie.');
+    if (matchEditor.id && !old) return matchFormError(tr('journal.cet_evenement_a_ete_retire_de'));
     const record = {
       ...(old || matchNewEvent(kind)),
       at,
@@ -356,7 +380,13 @@ export function setupJournal(context) {
     draw();
     const savedRow = $('matchTimeline').querySelector('[data-id="' + record.id + '"]');
     if (savedRow) $('matchTimeline').scrollTop = savedRow.offsetTop;
-    matchAnnounce((old ? 'Mis à jour' : 'Ajouté') + ' · ' + matchKinds[kind] + ' à ' + matchTime(at));
+    matchAnnounce(
+      (old ? tr('journal.mis_a_jour') : tr('journal.ajoute')) +
+        ' · ' +
+        matchKinds[kind] +
+        (' ' + tr('Tracker.a') + ' ') +
+        matchTime(at),
+    );
   };
   $('matchTimeline').onclick = (event) => {
     const button = event.target.closest('[data-match-action]');
@@ -368,7 +398,8 @@ export function setupJournal(context) {
     if (action === 'edit') return matchEdit(entry.kind, entry, button);
     let focus = button;
     if (action === 'delete') {
-      if (!confirm('Supprimer cet événement du journal à ' + matchTime(entry.at) + ' ?')) return;
+      if (!confirm(tr('journal.supprimer_cet_evenement_du_journal_a') + ' ' + matchTime(entry.at) + ' ?'))
+        return;
       focus = row.nextElementSibling || row.previousElementSibling;
       if (match.active === entry.id) match.active = null;
       if (matchEditor?.id === entry.id) matchClose(false);
@@ -387,10 +418,10 @@ export function setupJournal(context) {
     ).focus({ preventScroll: true });
     matchAnnounce(
       action === 'delete'
-        ? 'Événement supprimé.'
+        ? tr('journal.evenement_supprime')
         : entry.enabled
-          ? 'Filtre du journal activé.'
-          : 'Filtre du journal retiré.',
+          ? tr('journal.filtre_du_journal_active')
+          : tr('journal.filtre_du_journal_retire'),
     );
   };
   matchLoad();

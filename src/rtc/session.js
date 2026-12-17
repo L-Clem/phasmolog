@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js';
 import { createTransport } from './transport.js';
 import { createProtocol } from './protocol.js';
 export function createSession({
@@ -84,7 +85,7 @@ export function createSession({
       peerSequence = 0;
       link.ready = true;
       if (peerPending === link) peerPending = null;
-      peerSetStatus('Partie synchronisée. En quittant, tu retrouveras ton enquête locale.');
+      peerSetStatus(tr('session.partie_synchronisee_en_quittant_tu_retrouveras'));
       peerRender();
     }
     if (msg.round !== peerRound) {
@@ -97,10 +98,7 @@ export function createSession({
     if (!peerBaseline || !peerEqual(peerBaseline, next)) peerApply(next);
     peerBaseline = peerSnapshot();
     if (msg.conflict === true) {
-      peerSetStatus(
-        'Une modification concurrente a été conservée. Vérifie le champ concerné avant de réessayer.',
-        true,
-      );
+      peerSetStatus(tr('session.une_modification_concurrente_a_ete_conservee'), true);
       conflict();
     }
   }
@@ -144,7 +142,12 @@ export function createSession({
       peerBaseline = state;
       clearTimeout(link.connectTimer);
       if (peerPending === link) peerPending = null;
-      peerSetStatus('Joueur ' + link.number + ' connecté. L’enquête est synchronisée.');
+      peerSetStatus(
+        tr('ProfileDialog.joueur') +
+          ' ' +
+          link.number +
+          (' ' + tr('session.connecte_l_enquete_est_synchronisee')),
+      );
       peerRender();
       return;
     }
@@ -178,8 +181,8 @@ export function createSession({
       if (unexpected)
         peerSetStatus(
           hadParty
-            ? 'Connexion interrompue. Ton enquête locale a été restaurée.'
-            : 'Connexion directe impossible. Créez une nouvelle invitation ou essayez sur le même réseau.',
+            ? tr('session.connexion_interrompue_ton_enquete_locale_a')
+            : tr('session.connexion_directe_impossible_creez_une_nouvelle'),
           true,
         );
     } else {
@@ -187,8 +190,8 @@ export function createSession({
       if (unexpected)
         peerSetStatus(
           link.ready
-            ? 'Le joueur ' + link.number + ' a été déconnecté.'
-            : 'Connexion directe impossible. Créez une nouvelle invitation ou essayez sur le même réseau.',
+            ? tr('session.le_joueur') + ' ' + link.number + (' ' + tr('session.a_ete_deconnecte'))
+            : tr('session.connexion_directe_impossible_creez_une_nouvelle'),
           true,
         );
     }
@@ -208,12 +211,12 @@ export function createSession({
       link = peerConnection('host', peerNewId());
       peerPending = link;
       clearInput();
-      peerSetStatus('Préparation du code d’invitation…');
+      peerSetStatus(tr('session.preparation_du_code_d_invitation'));
       peerRender();
       link.code = await peerMakeCode(link, 'offer');
       if (link.closed) return;
       link.phase = 'input';
-      peerSetStatus('Envoie le code au joueur, puis colle ici sa réponse.');
+      peerSetStatus(tr('session.envoie_le_code_au_joueur_puis'));
       peerRender();
       focus('peerCopy');
     } catch (error) {
@@ -227,7 +230,7 @@ export function createSession({
     peerPending = { role: 'guest', phase: 'input' };
     peerBaseline = null;
     clearInput();
-    peerSetStatus('Colle l’invitation envoyée par l’hôte.');
+    peerSetStatus(tr('session.colle_l_invitation_envoyee_par_l'));
     peerRender();
     focus('peerInput');
   }
@@ -237,25 +240,25 @@ export function createSession({
     try {
       if (link.role === 'host') {
         const { id, sdp } = peerTakeCode(input, 'answer');
-        if (id !== link.id) throw Error('Cette réponse correspond à une autre invitation.');
+        if (id !== link.id) throw Error(tr('session.cette_reponse_correspond_a_une_autre'));
         link.busy = true;
         peerRender();
         await link.pc.setRemoteDescription({ type: 'answer', sdp });
         if (link.closed || link.ready) return;
         link.phase = 'working';
         link.connectTimer = setTimeout(() => peerDrop(link, true), 30000);
-        peerSetStatus('Connexion directe au joueur…');
+        peerSetStatus(tr('session.connexion_directe_au_joueur'));
         peerRender();
       } else {
         const { id, sdp } = peerTakeCode(input, 'offer');
         link = peerConnection('guest', id);
         peerPending = link;
-        peerSetStatus('Préparation du code de réponse…');
+        peerSetStatus(tr('session.preparation_du_code_de_reponse'));
         peerRender();
         await link.pc.setRemoteDescription({ type: 'offer', sdp });
         link.code = await peerMakeCode(link, 'answer');
         if (link.closed) return;
-        peerSetStatus('Renvoie ce code à l’hôte pour terminer la connexion.');
+        peerSetStatus(tr('session.renvoie_ce_code_a_l_hote'));
         peerRender();
         focus('peerCopy');
       }
@@ -269,14 +272,14 @@ export function createSession({
   }
   function cancel() {
     peerDrop(peerPending);
-    peerSetStatus('Échange annulé.');
+    peerSetStatus(tr('session.echange_annule'));
     focus('peerInvite');
   }
   function leave() {
     const guest = !!peerGuest;
     if (guest) peerDrop(peerGuest);
     else for (const link of [...peerLinks.values()]) peerDrop(link);
-    peerSetStatus(guest ? 'Tu as retrouvé ton enquête locale.' : 'Partage terminé.');
+    peerSetStatus(guest ? tr('session.tu_as_retrouve_ton_enquete_locale') : tr('session.partage_termine'));
     focus('peerInvite');
   }
 

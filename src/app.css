@@ -6277,7 +6277,7 @@ body #roomsDialog[open] {
   color: var(--gold);
 }
 #roomSignals label.roomPaused span:before {
-  content: 'En pause · ';
+  content: var(--paused-label, 'En pause · ');
 }
 #roomsDialog #roomDelete {
   color: #ffbcb0;
@@ -7699,3 +7699,5 @@ body :is(#wiki, #learn) :is(.relatedEntities, #learnContent .wtools) button {
     font-size: 1.18rem;
   }
 }
+
+:lang(en):root { --paused-label: 'Paused · '; }

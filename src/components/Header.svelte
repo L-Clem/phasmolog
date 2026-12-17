@@ -1,8 +1,9 @@
 <script>
-  const wikiLinks = [
-    { id: 'openWiki', dialog: 'wiki', label: 'Entités', icon: 'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15' },
-    { id: 'learnHeader', dialog: 'learn', label: 'Comportements', icon: 'M2 12h5l3-9 4 18 3-9h5' },
-  ];
+  import { translate as tr } from '../i18n/index.js';
+  const wikiLinks = $derived([
+    { id: 'openWiki', dialog: 'wiki', label: $tr("Header.entites"), icon: 'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15' },
+    { id: 'learnHeader', dialog: 'learn', label: $tr("App.comportements"), icon: 'M2 12h5l3-9 4 18 3-9h5' },
+  ]);
 </script>
 
 <header>
@@ -253,13 +254,13 @@
   </svg>
   <div class="copy">
     <div>
-      <h1>Carnet d’enquête</h1>
-      <small class="sub"><i></i> Phasmophobia · version 0.21</small>
+      <h1>{$tr("Header.carnet_d_enquete")}</h1>
+      <small class="sub"><i></i> {$tr("Header.phasmophobia_version_0_21")}</small>
     </div>
     <div class="wikiLinks" role="group" aria-labelledby="wikiLinksTitle">
-      <span id="wikiLinksTitle">Wiki</span>
+      <span id="wikiLinksTitle">{$tr("Header.wiki")}</span>
       {#each wikiLinks as link}
-        <button id={link.id} type="button" aria-label={link.label + ' · Wiki'}
+        <button id={link.id} type="button" aria-label={link.label + (" " + $tr("Header.wiki_2"))}
           aria-haspopup="dialog" aria-controls={link.dialog}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">

@@ -1,5 +1,5 @@
 <script>
-  import { E } from '../domain/catalog.js';
+  import { translate as tr } from '../i18n/index.js';
   let { rows, onproof } = $props();
   const icons = {
     e: 'M2 12h4l3 -8 5 16 3 -8h5',
@@ -27,18 +27,18 @@
       >
         <path d={icons[k]} />
       </svg>
-      <span>{E[k]}</span>
+      <span>{$tr('evidence.' + k)}</span>
       {#each [1, -1] as v}
-        {@const label = v === 1 ? 'Vue' : 'Exclue'}
+        {@const label = v === 1 ? $tr("Evidence.vue") : $tr("Evidence.exclue")}
         {@const disabled = !row.show || !(v === 1 ? row.yes : row.no)}
         <button
           class={v === 1 ? 'ok' : 'out'}
-          aria-label={label + ' · ' + E[k]}
+          aria-label={label + ' · ' + $tr('evidence.' + k)}
           data-k={k}
           data-v={v}
           aria-pressed={row.selected === v}
           {disabled}
-          title={disabled ? 'Ce choix ne laisserait aucune combinaison possible.' : ''}
+          title={disabled ? $tr("Evidence.ce_choix_ne_laisserait_aucune_combinaison") : ''}
           onclick={() => onproof(k, v)}
         >
           {label}

@@ -1,3 +1,4 @@
+import { tr, ghostName, decimal } from '../i18n/index.js';
 import {
   checks,
   E,
@@ -14,17 +15,17 @@ import {
 export const mindKeys = ['san', 'mindP1', 'mindP2', 'mindP3', 'mindP4', 'targetSan'];
 export function createInvestigation(state) {
   const { val, checked, seen, dismissedGhosts } = state;
-  const fmt = (x) => (Math.round((x + 1e-10) * 100) / 100).toFixed(2).replace('.', ','),
+  const fmt = (x) => (Math.round((x + 1e-10) * 100) / 100).toFixed(2).replace('.', decimal()),
     mult = () => (+val('factor') / 100) * (checked('moon') ? 1.15 : 1);
   function weightHint(w) {
-    if (w < 0) return 'Affaiblit les pistes listées.';
-    if (w === 0) return 'Seul, cet indice ne change pas le classement.';
-    if (w < 6) return 'Indice faible : recoupe avec un autre test.';
-    return 'Indice fort : à confirmer avec un second test.';
+    if (w < 0) return tr('investigation.affaiblit_les_pistes_listees');
+    if (w === 0) return tr('investigation.seul_cet_indice_ne_change_pas');
+    if (w < 6) return tr('investigation.indice_faible_recoupe_avec_un_autre');
+    return tr('investigation.indice_fort_a_confirmer_avec_un');
   }
   function solve(n, s) {
     return data
-      .map(([name, code, hint, force]) => {
+      .map(([name, code, force]) => {
         let options = [];
         for (let m = 0; m < 8; m++) {
           let v = [...code].filter((k, i) => m & (1 << i));
@@ -32,7 +33,7 @@ export function createInvestigation(state) {
           if (name === 'Le Mimic') v.push('o');
           if (keys.every((k) => !s[k] || v.includes(k) === (s[k] === 1))) options.push(v);
         }
-        return { name, code, hint, force, options };
+        return { name, code, force, options };
       })
       .filter((g) => g.options.length);
   }
@@ -79,15 +80,17 @@ export function createInvestigation(state) {
     return out;
   }
   function signCaption(x) {
-    if (x.id === 'move') return 'Un changement spontané confirmé écarte le Goryo.';
+    if (x.id === 'move') return tr('investigation.un_changement_spontane_confirme_ecarte_le');
     if (!decisive(x)) return weightHint(x.w);
     let requirement = needProof(x);
     return (
-      (x.w < 0 ? 'Écarte ' : 'Retient ') +
-      x.types.join(x.w < 0 ? ' et ' : ' ou ') +
+      (x.w < 0 ? tr('investigation.ecarte') + ' ' : tr('investigation.retient') + ' ') +
+      x.types
+        .map(ghostName)
+        .join(x.w < 0 ? ' ' + tr('investigation.et') + ' ' : ' ' + tr('investigation.ou') + ' ') +
       '.' +
-      (mimicCan(x) ? ' Le Mimic reste possible si ses preuves le permettent.' : '') +
-      (requirement ? ' Nécessite la preuve ' + E[requirement] + '.' : '')
+      (mimicCan(x) ? ' ' + tr('investigation.le_mimic_reste_possible_si_ses') : '') +
+      (requirement ? ' ' + tr('investigation.necessite_la_preuve') + ' ' + E[requirement] + '.' : '')
     );
   }
   function blockReason(id) {
@@ -95,27 +98,30 @@ export function createInvestigation(state) {
     if (id === 'voice' || id === 'fastHunt') {
       let m = mindRead();
       if (m.on && (m.avg < 48 || m.avg > (id === 'voice' ? 82 : 67)))
-        return 'En dehors de la plage de santé de cette chasse';
+        return tr('investigation.en_dehors_de_la_plage_de');
       if (m.on && (id === 'voice' ? val('talk') === 'no' : val('gear') === 'off'))
-        return 'Contexte incompatible avec cette chasse';
+        return tr('investigation.contexte_incompatible_avec_cette_chasse');
     }
-    if (id === 'copy' && state.states.o === -1) return 'Orbes exclus';
+    if (id === 'copy' && state.states.o === -1) return tr('investigation.orbes_exclus');
     if (val('monitor') !== 'Oui' && ['drain', 'fastHunt', 'curse', 'voice', 'loss', 'Yurei'].includes(id))
-      return 'Écran de santé mentale désactivé';
-    if (val('drain') === '0 %' && id === 'curse') return 'Perte passive de santé désactivée';
-    if (val('run') === 'Désactivé' && id === 'blind') return 'Sprint désactivé';
+      return tr('investigation.ecran_de_sante_mentale_desactive');
+    if (val('drain') === '0 %' && id === 'curse')
+      return tr('investigation.perte_passive_de_sante_desactivee');
+    if (val('run') === 'Désactivé' && id === 'blind') return tr('investigation.sprint_desactive');
     if (val('breaker') === 'Cassé' && ['switch', 'Cauchemar', 'curse'].includes(id))
-      return 'Éclairage électrique indisponible';
-    if (f.includes('h') && isFriendly()) return 'Entité amicale';
-    if (f.includes('c') && val('hiding') === 'Aucune') return 'Aucune cachette officielle disponible';
-    if (f.includes('g') && val('grace') === '0 s' && val('hunt') === 'natural') return 'Délai de grâce nul';
-    if (f.includes('n') && val('hunt') === 'cursed') return 'Chasse maudite ou inconnue';
-    if (id === 'move' && !val('room')) return 'Paramètre de changement de pièce non renseigné';
-    if (f.includes('r') && val('room') === 'Aucune') return 'Changement de pièce désactivé';
+      return tr('investigation.eclairage_electrique_indisponible');
+    if (f.includes('h') && isFriendly()) return tr('contracts.entite_amicale');
+    if (f.includes('c') && val('hiding') === 'Aucune')
+      return tr('investigation.aucune_cachette_officielle_disponible');
+    if (f.includes('g') && val('grace') === '0 s' && val('hunt') === 'natural')
+      return tr('investigation.delai_de_grace_nul');
+    if (f.includes('n') && val('hunt') === 'cursed') return tr('investigation.chasse_maudite_ou_inconnue');
+    if (id === 'move' && !val('room')) return tr('investigation.parametre_de_changement_de_piece_non');
+    if (f.includes('r') && val('room') === 'Aucune') return tr('investigation.changement_de_piece_desactive');
     if ((f.includes('b') || ['blackout', 'powerOn', 'drain'].includes(id)) && val('breaker') === 'Cassé')
-      return 'Disjoncteur cassé';
-    if (f.includes('l') && val('light') === 'Non') return 'Lampes désactivées';
-    if (f.includes('m') && val('meds') === '0 %') return 'Médicament sans effet';
+      return tr('contracts.disjoncteur_casse');
+    if (f.includes('l') && val('light') === 'Non') return tr('investigation.lampes_desactivees');
+    if (f.includes('m') && val('meds') === '0 %') return tr('investigation.medicament_sans_effet');
     if (
       f.includes('o') &&
       +val('curse') < 7 &&
@@ -124,10 +130,10 @@ export function createInvestigation(state) {
         (v) => !v || v === 'Aléatoire' || v === 'Planche Ouija',
       )
     )
-      return 'Pas de planche Ouija dans ce contrat';
+      return tr('investigation.pas_de_planche_ouija_dans_ce');
     for (let k of ['u', 'd', 's'])
       if (f.includes(k) && (!+val('limit') || state.states[k] === -1))
-        return E[k] + ' indisponible ou exclue';
+        return E[k] + (' ' + tr('investigation.indisponible_ou_exclue'));
     return '';
   }
   function usable(id) {
@@ -173,17 +179,23 @@ export function createInvestigation(state) {
       [cap, label] = limits[t] || [50],
       notes = related(t)
         .filter(allowed)
-        .map((x) => (x.w < 0 ? 'Contradiction : ' : 'Indice : ') + x.label),
+        .map(
+          (x) =>
+            (x.w < 0 ? tr('investigation.contradiction') + ' ' : tr('investigation.indice') + ' ') + x.label,
+        ),
       score = weight(t);
-    if (t === 'Le Mimic') return { ...g, score, info: 'Vitesse et seuil selon ce qu’il imite.', notes };
+    if (t === 'Le Mimic')
+      return { ...g, score, info: tr('investigation.vitesse_et_seuil_selon_ce_qu'), notes };
     let info =
-      (female.includes(t) ? 'Féminin. ' : '') +
-      'Vitesse ' +
-      a.map((v) => fmt(v * m)).join(range ? ' à ' : ' / ') +
-      ' m/s. ' +
-      (los ? 'Peut accélérer en te voyant.' : 'Pas d’accélération progressive en te voyant.') +
-      ' Chasse naturelle vers ' +
-      (label || cap + ' %') +
+      (female.includes(t) ? tr('investigation.feminin') + ' ' : '') +
+      (tr('investigation.vitesse') + ' ') +
+      a.map((v) => fmt(v * m)).join(range ? ' ' + tr('Tracker.a') + ' ' : ' / ') +
+      (' ' + tr('investigation.m_s') + ' ') +
+      (los
+        ? tr('investigation.peut_accelerer_en_te_voyant')
+        : tr('investigation.pas_d_acceleration_progressive_en_te')) +
+      (' ' + tr('investigation.chasse_naturelle_vers') + ' ') +
+      (label ? tr(label) : cap + ' %') +
       '.';
     if (isFriendly()) return { ...g, info, score, notes };
     if (t === 'Djinn' && (val('breaker') === 'Cassé' || p === 'base' || val('power') === 'off')) a = [1.7];
@@ -209,7 +221,12 @@ export function createInvestigation(state) {
       const speedAt = (x) => 1.5 + Math.max(0, 9 - Math.floor(Math.max(0, x) / 5)) / 12;
       a = [...new Set([-2, 0, 2].map((d) => speedAt(reading.avg + d)))];
       range = false;
-      notes.push('Vitesse de base estimée à ' + fmt(speedAt(reading.avg) * m) + ' m/s pour ce relevé');
+      notes.push(
+        tr('investigation.vitesse_de_base_estimee_a') +
+          ' ' +
+          fmt(speedAt(reading.avg) * m) +
+          (' ' + tr('investigation.m_s_pour_ce_releve')),
+      );
     }
 
     let pace = val('pace'),
@@ -228,13 +245,13 @@ export function createInvestigation(state) {
       let direct = range ? fits(a[0], a[1]) : a.some((x) => fits(x, x));
       if (direct) {
         score += range || a.length > 4 ? 2 : 4;
-        notes.push('Vitesse compatible');
+        notes.push(tr('investigation.vitesse_compatible'));
       } else if (accel && bases.some((x) => fits(x, x * 1.65))) {
         score++;
-        notes.push('Possible avec accélération');
+        notes.push(tr('investigation.possible_avec_acceleration'));
       } else {
         score -= 3;
-        notes.push('Vitesse atypique');
+        notes.push(tr('investigation.vitesse_atypique'));
       }
     }
     if (
@@ -244,7 +261,9 @@ export function createInvestigation(state) {
     ) {
       let ok = (val('los') === 'yes') === los;
       score += ok ? 2 : -1;
-      notes.push(ok ? 'Accélération cohérente' : 'Accélération à vérifier');
+      notes.push(
+        ok ? tr('investigation.acceleration_coherente') : tr('investigation.acceleration_a_verifier'),
+      );
     }
     let san = reading.on
       ? t === 'Banshee' && reading.lower === 'inconnue'
@@ -260,10 +279,15 @@ export function createInvestigation(state) {
       san !== null &&
       san > (val('flame') === 'yes' ? 40 : 60)
     )
-      notes.push('Vérifier le cycle des flammes');
-    if (t === 'Démon' && val('hunt') === 'natural' && san > 70) notes.push('Pouvoir du Démon possible');
+      notes.push(tr('investigation.verifier_le_cycle_des_flammes'));
+    if (t === 'Démon' && val('hunt') === 'natural' && san > 70)
+      notes.push(tr('investigation.pouvoir_du_demon_possible'));
     if (san !== null && san > cap)
-      notes.push(san <= cap + 2 ? 'Proche du seuil, marge de lecture incluse' : 'Seuil à revérifier');
+      notes.push(
+        san <= cap + 2
+          ? tr('investigation.proche_du_seuil_marge_de_lecture')
+          : tr('investigation.seuil_a_reverifier'),
+      );
     return { ...g, info, score, notes };
   }
   function candidates(n, s) {
@@ -280,7 +304,7 @@ export function createInvestigation(state) {
       avg: Number.isFinite(v) ? v : null,
       count: 0,
       values: [],
-      time: 'Contrat',
+      time: tr('App.contrat'),
     };
   }
   function mindRead() {
@@ -362,7 +386,7 @@ export function createInvestigation(state) {
     let mimic = !reason && mimicCan(x) && r.some((g) => g.name === 'Le Mimic' && ok(g));
     if (!reason && decisive(x) && seen.has(x.id)) return { direct: x.types, reason: '', mimic };
     if (!reason && decisive(x) && !signPool(r, [x]).length)
-      return { direct: [], reason: 'Incompatible avec les pistes ou le quota de preuves.', mimic: false };
+      return { direct: [], reason: tr('investigation.incompatible_avec_les_pistes_ou_le'), mimic: false };
     if (!reason && x.id === 'draw' && !direct.length && r.some((g) => !ok(g)))
       return { direct: x.types, reason: '', mimic: false };
     if (!reason && x.id === 'move' && seen.has('move'))
@@ -370,8 +394,8 @@ export function createInvestigation(state) {
     if (!reason && !direct.length)
       reason =
         linked.length && k
-          ? 'Le quota ne permet plus cette preuve.'
-          : 'Aucune piste associée parmi les entités restantes.';
+          ? tr('investigation.le_quota_ne_permet_plus_cette')
+          : tr('investigation.aucune_piste_associee_parmi_les_entites');
     return { direct, reason, mimic };
   }
   function canMark(x, r) {
@@ -424,16 +448,16 @@ export function createInvestigation(state) {
         if (event.trigger === 'natural' && !isFriendly()) {
           if (event.sanity !== null && mindEnabled()) {
             health = { on: true, avg: event.sanity, victim: null };
-            labels.push('Seuils de santé mentale');
+            labels.push(tr('investigation.seuils_de_sante_mentale'));
           }
           if (priorHunt?.trigger === 'natural' && spacing !== null && spacing >= 20 && spacing < 25) {
             signs.push(lookup.get('quick'));
-            labels.push('Chasses espacées de ' + spacing + ' s');
+            labels.push(tr('investigation.chasses_espacees_de') + ' ' + spacing + ' s');
           }
           const sinceIncense = latestIncense ? event.at - latestIncense.at : null;
           if (latestIncense?.confirmed && sinceIncense > 0 && sinceIncense < 180) {
             signs.push(lookup.get('early'));
-            labels.push('Chasse ' + sinceIncense + ' s après l’encens');
+            labels.push(tr('App.chasse') + ' ' + sinceIncense + (' ' + tr('investigation.s_apres_l_encens')));
           }
         }
         priorHunt = event;
@@ -513,12 +537,17 @@ export function createInvestigation(state) {
           'check:' + x.id,
           x.q,
           (x.w < 0
-            ? 'Écarte ' + a.direct.join(' et ')
-            : 'Pistes conservées · ' + left.map((g) => g.name).join(' ou ')) +
-            '. En cas de doute, passe la question.',
+            ? tr('investigation.ecarte') +
+              ' ' +
+              a.direct.map(ghostName).join(' ' + tr('investigation.et') + ' ')
+            : tr('investigation.pistes_conservees') +
+              ' ' +
+              left.map((g) => ghostName(g.name)).join(' ' + tr('investigation.ou') + ' ')) +
+            '. ' +
+            tr('skipIfUnsure'),
           [
-            ['yes', 'Oui, confirmé', r.length - left.length],
-            ['no', 'Non observé', 0],
+            ['yes', tr('investigation.oui_confirme'), r.length - left.length],
+            ['no', tr('investigation.non_observe'), 0],
           ],
         ];
       }
@@ -526,23 +555,27 @@ export function createInvestigation(state) {
         return [
           'check:move',
           x.q,
-          'Un changement spontané confirmé écarte le Goryo. Si la cause reste incertaine, passe cette question.',
+          tr('investigation.un_changement_spontane_confirme_ecarte_le_2'),
           [
-            ['yes', 'Oui, confirmé', 1],
-            ['no', 'Non observé', 0],
+            ['yes', tr('investigation.oui_confirme'), 1],
+            ['no', tr('investigation.non_observe'), 0],
           ],
         ];
       return [
         'check:' + x.id,
         x.q,
-        (x.w < 0 ? 'Affaiblit la piste de ' : x.w ? 'Oriente vers ' : 'À recouper pour ') +
-          a.direct.join(', ') +
+        (x.w < 0
+          ? tr('investigation.affaiblit_la_piste_de') + ' '
+          : x.w
+            ? tr('investigation.oriente_vers') + ' '
+            : tr('investigation.a_recouper_pour') + ' ') +
+          a.direct.map(ghostName).join(', ') +
           '. ' +
-          (a.mimic ? 'Le Mimic peut imiter ce signe. ' : '') +
-          'Un signe non observé n’écarte aucune entité.',
+          (a.mimic ? tr('investigation.le_mimic_peut_imiter_ce_signe') + ' ' : '') +
+          tr('investigation.un_signe_non_observe_n_ecarte'),
         [
-          ['yes', 'Oui, observé'],
-          ['no', 'Non observé'],
+          ['yes', tr('investigation.oui_observe')],
+          ['no', tr('investigation.non_observe')],
         ],
       ];
     }
@@ -556,11 +589,11 @@ export function createInvestigation(state) {
       if (available('sex') && women && women < c)
         return [
           'sex',
-          'Quel est le sexe de l’entité ?',
-          'Vérifie l’icône du journal. Les apparences saisonnières peuvent tromper.',
+          tr('investigation.quel_est_le_sexe_de_l'),
+          tr('investigation.verifie_l_icone_du_journal_les'),
           [
-            ['m', 'Masculin', women],
-            ['f', 'Féminin', 0],
+            ['m', tr('App.masculin'), women],
+            ['f', tr('App.feminin'), 0],
           ],
         ];
       if (['near', 'Aswang', 'tele', 'roam'].some((id) => seen.has(id) && usable(id))) {
@@ -575,19 +608,22 @@ export function createInvestigation(state) {
       )
         return [
           'pace',
-          'Quelle était sa vitesse avant de détecter un joueur ?',
-          'Repère normal du contrat : ' + fmt(mult() * 1.7) + ' m/s. Cette réponse ajuste le classement.',
+          tr('investigation.quelle_etait_sa_vitesse_avant_de'),
+          tr('investigation.repere_normal_du_contrat') +
+            ' ' +
+            fmt(mult() * 1.7) +
+            (' ' + tr('investigation.m_s_cette_reponse_ajuste_le')),
           [
-            ['slow', 'Lente'],
-            ['normal', 'Normale'],
-            ['fast', 'Rapide'],
+            ['slow', tr('HuntPanel.lente')],
+            ['normal', tr('HuntPanel.normale')],
+            ['fast', tr('HuntPanel.rapide')],
           ],
         ];
       if (available('los') && r.some((g) => fixed.includes(g.name)) && r.some((g) => !fixed.includes(g.name)))
         return [
           'los',
-          'Accélère-t-elle progressivement en gardant un joueur en vue ?',
-          'Une accélération soudaine est différente. Cet indice ajuste le classement.',
+          tr('investigation.accelere_t_elle_progressivement_en_gardant'),
+          tr('investigation.une_acceleration_soudaine_est_differente_cet'),
           [
             ['yes', 'Oui'],
             ['no', 'Non'],

@@ -1,18 +1,51 @@
+import { tr } from '../i18n/index.js';
 const matchKinds = {
-  hunt: 'Chasse',
-  sanity: 'Santé mentale',
-  sighting: 'Apparition',
-  incense: 'Encens',
-  note: 'Note',
+  get hunt() {
+    return tr('App.chasse');
+  },
+  get sanity() {
+    return tr('Tracker.sante_mentale');
+  },
+  get sighting() {
+    return tr('Tracker.apparition');
+  },
+  get incense() {
+    return tr('Tracker.encens');
+  },
+  get note() {
+    return tr('Tracker.note');
+  },
 };
-const matchTriggers = { natural: 'Naturelle', cursed: 'Maudite', unknown: 'Déclenchement inconnu' };
+const matchTriggers = {
+  get natural() {
+    return tr('journal.naturelle');
+  },
+  get cursed() {
+    return tr('journal.maudite');
+  },
+  get unknown() {
+    return tr('journal.declenchement_inconnu');
+  },
+};
 const matchSightings = {
-  '': 'Ombre ou silhouette',
-  mist: 'Boule de brume avec souffle',
-  draw: 'DOTS vus à l’œil nu',
-  Goryo: 'DOTS visibles seulement à la caméra',
-  shape: 'Changement de silhouette en chasse',
-  Fantôme: 'Disparition lors d’une photo validée',
+  get ''() {
+    return tr('Tracker.ombre_ou_silhouette');
+  },
+  get mist() {
+    return tr('Tracker.boule_de_brume_avec_souffle');
+  },
+  get draw() {
+    return tr('journal.dots_vus_a_l_il_nu');
+  },
+  get Goryo() {
+    return tr('Tracker.dots_visibles_seulement_a_la_camera');
+  },
+  get shape() {
+    return tr('Tracker.changement_de_silhouette_en_chasse');
+  },
+  get Fantôme() {
+    return tr('Tracker.disparition_lors_d_une_photo_validee');
+  },
 };
 const matchMaxTime = 359999;
 const freshMatch = () => ({ elapsed: 0, since: null, active: null, events: [] });

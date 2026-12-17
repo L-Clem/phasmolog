@@ -4,25 +4,25 @@ Phasmolog is a browser-based investigation journal for **Phasmophobia**. Track e
 
 ## Run locally
 
-This guide covers the **Svelte 5** version on the `migration` branch. Use **Node.js 24** with npm. If you manage Node.js versions with NVM, check the active version with `node -v`.
+This guide covers the **Svelte 5** version. Use **Node.js 24** with npm. If you manage Node.js versions with NVM, check the active version with `node -v`.
 
 Open a terminal in the repository root and run the following commands.
 
 ```sh
-git switch migration
 npm ci
 npm run dev
 ```
 
 Open the URL Vite prints in the terminal, usually `http://localhost:5173`. Vite reloads your changes automatically. Press `Ctrl+C` to stop the server.
 
-- If Git cannot find `migration`, run `git branch -a` to check the available branches. A fresh clone only includes branches published to the remote.
 - `npm ci` installs the versions recorded in `package-lock.json`. Run it again when the lockfile changes.
 - For subsequent sessions, run `npm run dev`.
 
 ## Use the journal
 
-The app currently displays its controls in French. This guide describes them in English.
+Choose **Contract → Custom Profiles → General → Language** to switch between English and French. The journal keeps your investigation open. The language is saved in this browser under `phasmo.language` and each player can choose independently.
+
+On first use the app checks browser language preferences and defaults to French. Vite loads one translation file at startup. Switching languages downloads the other file once per session. If the English download fails at startup, the app requests French.
 
 1. Choose a difficulty and review the contract settings.
 2. In **Evidence**, mark each clue as confirmed or ruled out. Select the same option again to clear it.
@@ -50,6 +50,7 @@ Phasmolog uses WebRTC with a STUN server. No TURN relay is configured, so some n
 | `src/main.js` and `src/App.svelte` | Application startup and page layout |
 | `src/components/` and `src/app.css` | Svelte components, dialogs, and shared styles |
 | `src/ui/` | UI controllers, event handling, and DOM updates |
+| `src/i18n/` | Language selection, i18next and lazy-loaded JSON catalogs |
 | `src/domain/catalog.js` | Ghosts, evidence, and behaviors |
 | `src/domain/investigation.js` | Filtering, ranking, and suggested investigation steps |
 | `src/domain/contracts.js` | Contract settings and reward calculations |
@@ -67,7 +68,11 @@ npm run preview
 
 Vite writes the production files to `dist/`. Open the preview URL printed in the terminal. Rebuild after changing the source to see those changes in the preview.
 
-The repository has no `npm test` script. For a quick manual check, start a fresh investigation with the default settings. You should see 30 candidates initially and 13 after confirming EMF Level 5. If you change synchronization, connect two separate browser sessions and verify that edits propagate in both directions.
+Run `npm test` to check translation keys and verify that Vite keeps the catalogs in separate dynamic chunks. To inspect requests manually, open the Network panel and reload the preview. Only one of `fr-*.js` and `en-*.js` should load. Select the other language and check that its file appears then.
+
+Use `$tr(...)` in Svelte and `tr(...)` in JavaScript. Keep the existing IDs and option values stable for saved profiles and multiplayer compatibility. Add new messages to both files in `src/i18n/locales/`.
+
+For a quick manual check, start a fresh investigation with the default settings. You should see 30 candidates initially and 13 after confirming EMF Level 5. If you change synchronization, connect two separate browser sessions and verify that edits propagate in both directions.
 
 ## Deploy to Cloudflare
 

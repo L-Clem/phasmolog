@@ -1,11 +1,32 @@
+<script>
+  import { translate as tr, language, changeLanguage } from '../i18n/index.js';
+
+  let loading = $state(false);
+  let failed = $state(false);
+  async function selectLanguage(event) {
+    const select = event.currentTarget;
+    loading = true;
+    failed = false;
+    try {
+      await changeLanguage(select.value);
+    } catch (error) {
+      console.error(error);
+      select.value = $language;
+      failed = true;
+    } finally {
+      loading = false;
+    }
+  }
+</script>
+
 <dialog id="profiles" aria-labelledby="profileTitle">
   <div class="pTop">
     <div class="profileHeading">
-      <small><i></i> CARNET D’ENQUÊTE</small>
-      <h2 id="profileTitle">Profils personnalisés</h2>
+      <small><i></i> {$tr("ProfileDialog.carnet_d_enquete")}</small>
+      <h2 id="profileTitle">{$tr("App.profils_personnalises")}</h2>
     </div>
     <button type="button" id="rewardBtn" aria-controls="rewardPage" aria-pressed="false">
-      <span id="rewardSmall">Multiplicateur estimé</span><strong aria-live="polite" id="liveReward"
+      <span id="rewardSmall">{$tr("ProfileDialog.multiplicateur_estime")}</span><strong aria-live="polite" id="liveReward"
       ></strong><svg
         viewBox="0 0 24 24"
         fill="none"
@@ -18,7 +39,7 @@
         <path d="M9 5l7 7-7 7" />
       </svg>
     </button>
-    <button id="pClose" aria-label="Fermer les profils">
+    <button id="pClose" aria-label="{$tr("ProfileDialog.fermer_les_profils")}">
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -32,7 +53,7 @@
       </svg>
     </button>
   </div>
-  <div class="pTabs" role="group" aria-label="Sections du profil">
+  <div class="pTabs" role="group" aria-label="{$tr("ProfileDialog.sections_du_profil")}">
     <button data-screen="base" aria-controls="base">
       <svg
         viewBox="0 0 24 24"
@@ -46,7 +67,7 @@
         <path
           d="M3 6h4m4 0h10M3 18h10m4 0h4M3 12h12m4 0h2M11 6a2 2 0 1 0-4 0 2 2 0 1 0 4 0M19 12a2 2 0 1 0-4 0 2 2 0 1 0 4 0M17 18a2 2 0 1 0-4 0 2 2 0 1 0 4 0"
         />
-      </svg><span>Général</span>
+      </svg><span>{$tr("ProfileDialog.general")}</span>
     </button>
     <button data-screen="p0" aria-controls="p0">
       <svg
@@ -59,7 +80,7 @@
         aria-hidden="true"
       >
         <path d="M16 7a4 4 0 1 0-8 0 4 4 0 1 0 8 0M4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2" />
-      </svg><span>Joueur</span>
+      </svg><span>{$tr("ProfileDialog.joueur")}</span>
     </button>
     <button data-screen="p1" aria-controls="p1">
       <svg
@@ -72,7 +93,7 @@
         aria-hidden="true"
       >
         <path d="M4 21V10a8 8 0 0 1 16 0v11l-4-3-4 3-4-3-4 3ZM9 9v2m6-2v2" />
-      </svg><span>Entité</span>
+      </svg><span>{$tr("ProfileDialog.entite")}</span>
     </button>
     <button data-screen="p2" aria-controls="p2">
       <svg
@@ -85,7 +106,7 @@
         aria-hidden="true"
       >
         <path d="M8 4H5v17h14V4h-3M8 3h8v4H8zM9 12h6m-6 4h4" />
-      </svg><span>Contrat</span>
+      </svg><span>{$tr("App.contrat")}</span>
     </button>
     <button data-screen="saved" aria-controls="saved">
       <svg
@@ -98,49 +119,56 @@
         aria-hidden="true"
       >
         <path d="M3 6a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v10H3zM3 11h18" />
-      </svg><span><span class="myPrefix">Mes </span>profils</span><span id="savedNumber"></span>
+      </svg><span><span class="myPrefix">{$tr("ProfileDialog.mes")} </span>{$tr("ProfileDialog.profils")}</span><span id="savedNumber"></span>
     </button>
     <div class="pContext">
-      <small>Profil en cours</small><strong id="pCurrent"></strong><span id="pState"></span>
+      <small>{$tr("ProfileDialog.profil_en_cours")}</small><strong id="pCurrent"></strong><span id="pState"></span>
     </div>
   </div>
   <div id="pBody" class="locker">
     <div id="base" class="pPage">
-      <h3>Réglages rapides</h3>
-      <p>Les changements s’appliquent immédiatement à l’enquête.</p>
+      <label>{$tr('language')}
+        <select id="language" value={$language} disabled={loading} onchange={selectLanguage}>
+          <option value="fr" lang="fr">Français</option>
+          <option value="en" lang="en">English</option>
+        </select>
+      </label>
+      {#if failed}<p role="alert">{$tr('loadError')}</p>{/if}
+      <h3>{$tr("ProfileDialog.reglages_rapides")}</h3>
+      <p>{$tr("ProfileDialog.les_changements_s_appliquent_immediatement_a")}</p>
       <div class="profileGroup">
-        <h4>Paramètres de l’entité</h4>
+        <h4>{$tr("ProfileDialog.parametres_de_l_entite")}</h4>
         <div class="fields">
-          <label>Preuves apportées<select id="pLimit"></select></label><label>
-            Vitesse de l’entité (%)<select id="pFactor"></select>
+          <label>{$tr("App.preuves_apportees")}<select id="pLimit"></select></label><label>
+            {$tr("App.vitesse_de_l_entite")}<select id="pFactor"></select>
           </label>
         </div>
         <label class="moon">
-          <input type="checkbox" id="pMoon" /><span>Lune de sang <b>+15 % de vitesse</b></span>
+          <input type="checkbox" id="pMoon" /><span>{$tr("ProfileDialog.lune_de_sang")} <b>{$tr("ProfileDialog.15_de_vitesse")}</b></span>
         </label>
       </div>
       <div class="profileGroup">
-        <label for="memo" class="noteTitle">Notes du contrat</label><textarea
+        <label for="memo" class="noteTitle">{$tr("ProfileDialog.notes_du_contrat")}</label><textarea
           id="memo"
           rows="3"
           maxlength="1200"
-          placeholder="Carte, matériel, consignes pour l’équipe…"></textarea>
+          placeholder="{$tr("ProfileDialog.carte_materiel_consignes_pour_l_equipe")}"></textarea>
       </div>
       <p class="pNote">
-        Le profil garde les réglages et les notes. Les observations restent liées à cette enquête.
+        {$tr("ProfileDialog.le_profil_garde_les_reglages_et")}
       </p>
     </div>
     <div id="custom"></div>
     <div id="rewardPage" class="pPage" hidden>
-      <h3 id="rewardHead" tabindex="-1">Multiplicateur de récompense</h3>
+      <h3 id="rewardHead" tabindex="-1">{$tr("ProfileDialog.multiplicateur_de_recompense")}</h3>
       <div class="rewardCompare">
-        <div>Calcul du carnet<strong id="rewardTotal"></strong></div>
+        <div>{$tr("ProfileDialog.calcul_du_carnet")}<strong id="rewardTotal"></strong></div>
         <label>
-          Valeur en jeu<input
+          {$tr("ProfileDialog.valeur_en_jeu")}<input
             type="text"
             inputmode="decimal"
             autocomplete="off"
-            placeholder="Ex. 12,97"
+            placeholder="{$tr("ProfileDialog.ex_12_97")}"
             maxlength="10"
             id="lobbyValue"
             aria-describedby="comparisonReward"
@@ -151,62 +179,55 @@
       <div id="rewardLeads" hidden></div>
       <p id="rewardExplain"></p>
       <details class="rewardHelp">
-        <summary>Comprendre le calcul</summary>
+        <summary>{$tr("ProfileDialog.comprendre_le_calcul")}</summary>
         <p>
-          Le carnet part de ×1,00. Les bonus et malus s’additionnent. Avec trois preuves, seule la moitié de
-          la part supérieure à ×4 compte. Avec deux preuves, ce seuil passe à ×5. Les facteurs de vitesse et
-          de perte de santé s’appliquent ensuite, puis le plafond du temps de préparation. Le gain reste entre
-          ×0 et ×15.
+          {$tr("ProfileDialog.le_carnet_part_de_1_00")}
         </p>
         <p>
-          Repères en difficulté standard · Amateur ×1 · Intermédiaire ×2 · Professionnel ×3 · Cauchemar ×4 ·
-          Démence ×6. Apocalypse I, II et III donnent respectivement ×6, ×10 et ×15.
+          {$tr("ProfileDialog.reperes_en_difficulte_standard_amateur_1")}
         </p>
         <p>
-          Deux profils différents peuvent donner le même total. Par exemple, la prolongation des chasses après
-          un décès ne change pas le gain. La lune de sang ne modifie pas le multiplicateur de difficulté du
-          lobby.
+          {$tr("ProfileDialog.deux_profils_differents_peuvent_donner_le")}
         </p>
         <p>
-          Estimation hors ligne selon le <a
+          {$tr("ProfileDialog.estimation_hors_ligne_selon_le")} <a
             href="https://phasmophobia.wattle.wiki/wiki/Difficulty/Custom"
             target="_blank"
             rel="noopener noreferrer"
           >
-            barème communautaire
-          </a>. Les centièmes sont tronqués. L’ordre des pénalités et les arrondis peuvent différer selon la
-          version du jeu.
+            {$tr("ProfileDialog.bareme_communautaire")}
+          </a>{$tr("ProfileDialog.les_centiemes_sont_tronques_l_ordre")}
         </p>
       </details>
-      <p>Choisis une ligne pour modifier le réglage. Un tiret indique un effet direct nul.</p>
+      <p>{$tr("ProfileDialog.choisis_une_ligne_pour_modifier_le")}</p>
       <div id="rewardRows"></div>
     </div>
     <div id="saved" class="pPage" hidden>
       <div class="top">
-        <h3>Profils enregistrés</h3>
-        <button id="copyProfile">Créer une copie</button>
+        <h3>{$tr("ProfileDialog.profils_enregistres")}</h3>
+        <button id="copyProfile">{$tr("ProfileDialog.creer_une_copie")}</button>
       </div>
       <p id="storageHelp">
-        Le dernier profil utilisé se recharge à l’ouverture. Changer de profil conserve les observations.
+        {$tr("ProfileDialog.le_dernier_profil_utilise_se_recharge")}
       </p>
       <input type="hidden" hidden id="pick" />
       <div id="savedCards" tabindex="-1"></div>
       <div class="actions">
-        <button id="backup">Exporter en JSON</button><button id="restore">Importer un JSON</button><input
+        <button id="backup">{$tr("ProfileDialog.exporter_en_json")}</button><button id="restore">{$tr("ProfileDialog.importer_un_json")}</button><input
           id="upload"
           type="file"
           accept=".json,application/json"
           hidden
         />
       </div>
-      <p>L’export inclut tous les profils. L’import ignore les doublons.</p>
+      <p>{$tr("ProfileDialog.l_export_inclut_tous_les_profils")}</p>
     </div>
   </div>
   <div class="pBottom">
     <div role="status" id="status"></div>
     <div class="pSave">
       <label>
-        Nom du profil<input id="nickname" type="text" maxlength="60" placeholder="Ex. Solo sans preuves" />
+        {$tr("ProfileDialog.nom_du_profil")}<input id="nickname" type="text" maxlength="60" placeholder="{$tr("ProfileDialog.ex_solo_sans_preuves")}" />
       </label><button id="save">
         <svg
           viewBox="0 0 24 24"
@@ -217,8 +238,8 @@
           aria-hidden="true"
         >
           <path d="M4 3h12l5 5v13H3V3zM8 3v6h8V3M7 21v-8h10v8z" />
-        </svg>Enregistrer
-      </button><button id="pDone">Retour à l’enquête</button>
+        </svg>{$tr("ProfileDialog.enregistrer")}
+      </button><button id="pDone">{$tr("ProfileDialog.retour_a_l_enquete")}</button>
     </div>
   </div>
 </dialog>

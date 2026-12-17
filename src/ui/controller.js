@@ -1,3 +1,4 @@
+import { tr, ghostName, locale, decimal, language } from '../i18n/index.js';
 import { setupSanity } from './sanity.js';
 import { setupWiki } from './wiki.js';
 import { setupRooms } from './rooms.js';
@@ -5,7 +6,7 @@ import { setupJournal } from './journal.js';
 import { E, checks, lookup, lessons, keys } from '../domain/catalog.js';
 import { createInvestigation } from '../domain/investigation.js';
 import { createSession } from '../rtc/session.js';
-import { settings, groups, storeKey, rewardFor } from '../domain/contracts.js';
+import { settings, storeKey, rewardFor } from '../domain/contracts.js';
 import { flushSync } from 'svelte';
 const $ = (id) => document.getElementById(id);
 const val = (id) => $(id).value;
@@ -24,9 +25,9 @@ export function start(view) {
     let s = String(t ?? '').trim();
     if (!s) return '';
     s = s
-      .replace(/santé mentale/gi, 'sanité')
-      .replace(/officielle disponible/gi, 'officielle libre')
-      .replace(/hors chasse et manifestation/gi, 'hors chasse');
+      .replace(/santé mentale/gi, tr('controller.sanite'))
+      .replace(/officielle disponible/gi, tr('controller.officielle_libre'))
+      .replace(/hors chasse et manifestation/gi, tr('controller.hors_chasse'));
     const bits = s.includes('§') ? s.split('§') : s.split(/(?<=[.!?])\s+/);
     const paras = [];
     let buf = '';
@@ -107,20 +108,24 @@ export function start(view) {
     let rows = [...seen].map((k) => lookup.get(k)).filter(decisive);
     $('signFilters').hidden = !rows.length;
     $('signFilters').innerHTML = rows.length
-      ? '<strong>Comportements filtrants</strong>' +
+      ? '<strong>' +
+        tr('controller.comportements_filtrants') +
+        '</strong>' +
         rows
           .map((x) => {
             let reason = blockReason(x.id);
             return (
               '<button type="button" data-uncheck="' +
               x.id +
-              '" aria-label="Retirer ' +
+              '" aria-label="' +
+              tr('RoomDialog.retirer') +
+              ' ' +
               escapeLabel(lessons.get(x.id).title) +
               '"><span>' +
               escapeLabel(lessons.get(x.id).title) +
               '<small>' +
-              escapeLabel(reason ? 'En pause · ' + reason : signCaption(x)) +
-              '</small></span><b aria-hidden="true">×</b></button>'
+              escapeLabel(reason ? tr('controller.en_pause') + ' ' + reason : signCaption(x)) +
+              ('</small></span><b aria-hidden="true">' + '×' + '</b></button>')
             );
           })
           .join('')
@@ -139,11 +144,11 @@ export function start(view) {
   function badge(x) {
     return (
       '<b class="difficulty' +
-      (x.expert ? ' expert' : '') +
+      (x.expert ? ' ' + 'expert' : '') +
       '">' +
-      (x.expert ? 'Expert' : 'Normal') +
+      (x.expert ? tr('Difficulty.expert') : tr('Difficulty.normal')) +
       '</b>' +
-      (decisive(x) || x.id === 'move' ? '<b class="signTag">Filtrant</b>' : '')
+      (decisive(x) || x.id === 'move' ? '<b class="signTag">' + tr('Difficulty.filtrant') + '</b>' : '')
     );
   }
   const toggles = ['hideList', 'hideGuide', 'hideWiki'];
@@ -166,10 +171,18 @@ export function start(view) {
     moveFocus('guide');
   };
   const mindTimes = {
-    now: 'Hors chasse',
-    before: 'Avant la chasse',
-    during: 'En poursuite',
-    start: 'Début de partie',
+    get now() {
+      return tr('HuntPanel.hors_chasse');
+    },
+    get before() {
+      return tr('controller.avant_la_chasse');
+    },
+    get during() {
+      return tr('HuntPanel.en_poursuite');
+    },
+    get start() {
+      return tr('controller.debut_de_partie');
+    },
   };
   let mindHistory = [],
     mindIndex = 0,
@@ -180,7 +193,9 @@ export function start(view) {
       n = dismissedGhosts.size;
     el.hidden = !n;
     el.innerHTML = n
-      ? '<strong>Exclusions manuelles · ' +
+      ? '<strong>' +
+        tr('controller.exclusions_manuelles') +
+        ' ' +
         n +
         '</strong>' +
         [...dismissedGhosts]
@@ -188,14 +203,16 @@ export function start(view) {
             (name) =>
               '<button type="button" data-restore="' +
               name +
-              '" aria-label="Réintégrer ' +
-              name +
+              '" aria-label="' +
+              tr('restore') +
+              ' ' +
+              ghostName(name) +
               '"><span aria-hidden="true">↶</span> ' +
-              name +
+              ghostName(name) +
               '</button>',
           )
           .join('') +
-        (n > 1 ? '<button type="button" data-all>Tout réintégrer</button>' : '')
+        (n > 1 ? '<button type="button" data-all>' + tr('controller.tout_reintegrer') + '</button>' : '')
       : '';
   }
   $('manualExclusions').onclick = (e) => {
@@ -207,7 +224,7 @@ export function start(view) {
     moveFocus('result');
   };
   function mindPercent(x) {
-    return x === null ? '—' : Number(x.toFixed(2)).toLocaleString('fr-FR') + ' %';
+    return x === null ? '—' : Number(x.toFixed(2)).toLocaleString(locale()) + ' %';
   }
   const sanity = setupSanity({
     rules,
@@ -324,16 +341,21 @@ export function start(view) {
         show,
         disabled: !checked && !!(blockReason(x.id) || (a.reason && !a.mimic)),
         filtering: decisive(x) || x.id === 'move',
-        detail: a.reason || checked || decisive(x) ? wiki.scopeText(x, a) : mode ? '' : a.direct.join(' · '),
+        detail:
+          a.reason || checked || decisive(x)
+            ? wiki.scopeText(x, a)
+            : mode
+              ? ''
+              : a.direct.map(ghostName).join(' · '),
       };
     });
     $('obsHint').textContent =
       found +
-      ' tests affichés' +
+      (' ' + tr('controller.tests_affiches')) +
       hiddenNote() +
-      (outside ? ' · ' + outside + ' observation(s) cochée(s) hors filtre' : '') +
+      (outside ? ' · ' + outside + (' ' + tr('controller.observation_s_cochee_s_hors_filtre')) : '') +
       (r.some((g) => g.name === 'Le Mimic')
-        ? ' · Imitations du Mimic à vérifier dans « Tous les tests ».'
+        ? ' ' + tr('controller.imitations_du_mimic_a_verifier_dans')
         : '');
     if (reset) $('obs').scrollTop = 0;
     $('empty').hidden = !!found;
@@ -376,12 +398,7 @@ export function start(view) {
   $('jump').onclick = () => moveFocus($('cards').hidden ? 'result' : 'cards');
   $('reset').onclick = () => {
     if (session.visiting) return;
-    if (
-      !confirm(
-        'Commencer une nouvelle enquête ? Les indices, les pièces et le journal de la partie seront effacés.',
-      )
-    )
-      return;
+    if (!confirm(tr('controller.commencer_une_nouvelle_enquete_les_indices'))) return;
     peerResetRound();
     dismissedGhosts.clear();
     rooms.resetRooms();
@@ -415,12 +432,7 @@ export function start(view) {
   }
   function hiddenNote() {
     let n = hideExpert ? checks.filter((x) => x.expert && seen.has(x.id)).length : 0;
-    return n
-      ? ' · ' +
-          n +
-          ' observation' +
-          (n > 1 ? 's expertes masquées et conservées' : ' experte masquée et conservée')
-      : '';
+    return n ? ' · ' + tr('hiddenCount', { count: n }) : '';
   }
   const guideIcon = (name) => {
     const paths = {
@@ -441,8 +453,8 @@ export function start(view) {
     $('behaviorMode').hidden = r.length < 2 && !behavioral;
     $('behaviorMode').setAttribute?.('aria-pressed', String(behavioral));
     $('behaviorMode').textContent = behavioral
-      ? 'Revenir au diagnostic automatique'
-      : 'Questions de comportement';
+      ? tr('controller.revenir_au_diagnostic_automatique')
+      : tr('App.questions_de_comportement');
     const q = rules.nextQuestionFor(r, { skip, behavioral, rooms }),
       c = r.length;
     let html = '';
@@ -466,9 +478,7 @@ export function start(view) {
               v +
               '">' +
               label +
-              (n === undefined
-                ? ''
-                : '<span>' + n + ' piste' + (n <= 1 ? ' écartée' : 's écartées') + '</span>') +
+              (n === undefined ? '' : '<span>' + tr('removedCount', { count: n }) + '</span>') +
               '</button>',
           )
           .join('') +
@@ -476,33 +486,36 @@ export function start(view) {
         key +
         '" data-a="skip">' +
         guideIcon('skip') +
-        '<span>Passer la question</span></button>';
+        ('<span>' + tr('controller.passer_la_question') + '</span></button>');
     } else if (c > 1)
       html =
-        '<p>Aucune autre question pour départager ces pistes avec les filtres actuels.' +
-        (hideExpert ? ' Réaffiche les comportements experts pour élargir les tests.' : '') +
+        '<p>' +
+        tr('controller.aucune_autre_question_pour_departager_ces') +
+        (hideExpert ? ' ' + tr('controller.reaffiche_les_comportements_experts_pour_elargir') : '') +
         '</p><button class="link" data-action="traits">' +
         guideIcon('traits') +
-        '<span>Voir les comportements</span></button>';
+        ('<span>' + tr('controller.voir_les_comportements') + '</span></button>');
     if (q && q[0].startsWith('check:'))
       html +=
         '<button class="link" data-action="learn" data-id="' +
         q[0].slice(6) +
         '">' +
         guideIcon('learn') +
-        '<span>Comment le détecter ?</span></button><button class="link" data-action="traits">' +
+        ('<span>' +
+          tr('controller.comment_le_detecter') +
+          '</span></button><button class="link" data-action="traits">') +
         guideIcon('traits') +
-        '<span>Parcourir les observations</span></button>';
+        ('<span>' + tr('controller.parcourir_les_observations') + '</span></button>');
     if (skip.size && c > 1)
       html +=
         '<button class="link" data-action="retry">' +
         guideIcon('retry') +
-        '<span>Revoir les questions passées</span></button>';
+        ('<span>' + tr('controller.revoir_les_questions_passees') + '</span></button>');
     if (trail.length)
       html +=
         '<button class="link" data-action="undo">' +
         guideIcon('undo') +
-        '<span>Annuler la dernière réponse</span></button>';
+        ('<span>' + tr('controller.annuler_la_derniere_reponse') + '</span></button>');
     let toolsAt = html.indexOf('<button class="link"');
     if (toolsAt >= 0)
       html = html.slice(0, toolsAt) + '<div class="guideTools">' + html.slice(toolsAt) + '</div>';
@@ -578,16 +591,15 @@ export function start(view) {
     let available = Object.fromEntries(keys.map((k) => [k, proofActions(n, k)]));
     view.evidence = keys.map((k) => ({ k, ...available[k], selected: states[k] }));
     let info = [];
-    if (!r.length && dismissedGhosts.size)
-      info.push('Réintègre une entité ou retire un indice pour retrouver des preuves possibles.');
+    if (!r.length && dismissedGhosts.size) info.push(tr('controller.reintegre_une_entite_ou_retire_un'));
     else if (!n)
       info.push(
         r.some((g) => g.name === 'Le Mimic') || states.o
-          ? 'Aucune preuve ordinaire. Seul le Mimic peut produire des orbes bonus.'
-          : 'Aucune preuve disponible. Utilise les comportements.',
+          ? tr('controller.aucune_preuve_ordinaire_seul_le_mimic')
+          : tr('controller.aucune_preuve_disponible_utilise_les_comportements'),
       );
     else if (!keys.some((k) => !states[k] && available[k].show) && r.length)
-      info.push('Aucune preuve supplémentaire possible. Compare les comportements.');
+      info.push(tr('controller.aucune_preuve_supplementaire_possible_compare_les'));
     let implied = [
       ...new Set(
         signRules()
@@ -596,12 +608,18 @@ export function start(view) {
       ),
     ];
     if (implied.length)
-      info.push('Preuves requises par les comportements · ' + implied.map((k) => E[k]).join(', ') + '.');
+      info.push(
+        tr('controller.preuves_requises_par_les_comportements') +
+          ' ' +
+          implied.map((k) => E[k]).join(', ') +
+          '.',
+      );
     if (Object.keys(held).length)
       info.push(
-        'En pause après changement de contrat ou de sexe : ' +
+        tr('controller.en_pause_apres_changement_de_contrat') +
+          ' ' +
           Object.keys(held)
-            .map((k) => E[k] + (held[k] > 0 ? ' (vue)' : ' (exclue)'))
+            .map((k) => E[k] + (held[k] > 0 ? ' ' + tr('controller.vue') : ' ' + tr('controller.exclue')))
             .join(', ') +
           '.',
       );
@@ -651,12 +669,12 @@ export function start(view) {
     if (friendly && !$('chase').hidden) panel('proof');
     $('huntHelp').textContent =
       (!meter
-        ? 'Moniteur indisponible. '
+        ? tr('controller.moniteur_indisponible') + ' '
         : !natural
-          ? 'Chasse maudite ou incertaine : seuils ignorés. '
-          : 'Pour les seuils, indique les conditions au déclenchement de cette chasse. ') +
-      (broken ? 'Disjoncteur cassé · précise la position de l’interrupteur si elle est connue. ' : '') +
-      'Les champs proposés dépendent des entités encore possibles.';
+          ? tr('controller.chasse_maudite_ou_incertaine_seuils_ignores') + ' '
+          : tr('controller.pour_les_seuils_indique_les_conditions') + ' ') +
+      (broken ? tr('controller.disjoncteur_casse_precise_la_position_de') + ' ' : '') +
+      tr('controller.les_champs_proposes_dependent_des_entites');
   }
   function liveHint(g) {
     let options = checks.filter(
@@ -692,11 +710,11 @@ export function start(view) {
     renderSigns();
     paintExclusions();
     $('contractSummary').textContent = [
-      val('mode'),
-      n + ' preuve' + (n > 1 ? 's' : ''),
-      isFriendly() ? 'Amicale' : val('factor') + ' %',
-      $('moon').checked ? 'Lune de sang' : '',
-      val('sex') === 'm' ? 'Masculin' : val('sex') === 'f' ? 'Féminin' : '',
+      $('mode').selectedOptions[0]?.textContent.trim(),
+      tr('evidenceCount', { count: n }),
+      isFriendly() ? tr('controller.amicale') : val('factor') + ' %',
+      $('moon').checked ? tr('ProfileDialog.lune_de_sang') : '',
+      val('sex') === 'm' ? tr('App.masculin') : val('sex') === 'f' ? tr('App.feminin') : '',
     ]
       .filter(Boolean)
       .join(' · ');
@@ -704,7 +722,10 @@ export function start(view) {
     let orbBonus = states.o === 1 && proofPool.length && proofPool.every((g) => g.name === 'Le Mimic');
     if (orbBonus) count--;
     $('progress').textContent =
-      count + ' indice' + (count > 1 ? 's' : '') + ' sur ' + n + (orbBonus ? ' + orbes bonus' : '');
+      tr('clueCount', { count }) +
+      (' ' + tr('controller.sur') + ' ') +
+      n +
+      (orbBonus ? ' ' + tr('controller.orbes_bonus') : '');
     $('total').textContent = seen.size + ' / ' + checks.length;
     let picked = selectedChecks(),
       conflict = picked.some((x) => x.w > 0 && !canMark(x, r));
@@ -712,113 +733,125 @@ export function start(view) {
       mim = r.some((g) => g.name === 'Le Mimic');
     let title =
       c === 1
-        ? r[0].name
+        ? ghostName(r[0].name)
         : c
-          ? c + ' entités compatibles'
+          ? c + (' ' + tr('controller.entites_compatibles'))
           : visible.length
-            ? 'Toutes les pistes sont exclues'
-            : 'Indices incompatibles';
-    $('proofResult').textContent = 'Diagnostic · ' + title;
+            ? tr('controller.toutes_les_pistes_sont_exclues')
+            : tr('controller.indices_incompatibles');
+    $('proofResult').textContent = tr('controller.diagnostic') + ' ' + title;
     $('count').textContent = title;
-    $('jumpLabel').textContent = c ? 'Fiches' : 'Conflit';
+    $('jumpLabel').textContent = c ? tr('App.fiches') : tr('controller.conflit');
     $('jumpCount').textContent = c || '';
-    $('jump').setAttribute('aria-label', c ? 'Fiches (' + c + ')' : 'Conflit');
+    $('jump').setAttribute('aria-label', c ? tr('controller.fiches') + c + ')' : tr('controller.conflit'));
     $('baseline').textContent =
-      'Vitesse standard avant détection : ' +
+      tr('controller.vitesse_standard_avant_detection') +
+      ' ' +
       fmt(1.7 * mult()) +
-      ' m/s. Multiplicateur total × ' +
-      String(+mult().toFixed(4)).replace('.', ',') +
+      (' ' + tr('controller.m_s_multiplicateur_total') + ' ') +
+      String(+mult().toFixed(4)).replace('.', decimal()) +
       '.';
     let msg = [];
     if (favoriteFilter() && proofPool.some((g) => g.name === 'Goryo'))
-      msg.push('Goryo écarté par le changement spontané de pièce favorite.');
+      msg.push(tr('controller.goryo_ecarte_par_le_changement_spontane'));
     if (seen.has('move') && !favoriteFilter())
-      msg.push('Filtre de changement de pièce suspendu par les paramètres du contrat.');
+      msg.push(tr('controller.filtre_de_changement_de_piece_suspendu'));
     if (m.on && rawPicks.length) {
-      msg.push('Relevé #' + m.id + ' · ' + mindPercent(m.avg) + ' avant la chasse.');
+      msg.push(
+        tr('controller.releve') +
+          m.id +
+          ' · ' +
+          mindPercent(m.avg) +
+          (' ' + tr('controller.avant_la_chasse_2')),
+      );
       if (visible.length < rawPicks.length)
         msg.push(
-          'Filtre de santé mentale · ' +
+          tr('controller.filtre_de_sante_mentale') +
+            ' ' +
             (rawPicks.length - visible.length) +
-            (rawPicks.length - visible.length === 1 ? ' piste masquée sur ' : ' pistes masquées sur ') +
+            (rawPicks.length - visible.length === 1
+              ? ' ' + tr('controller.piste_masquee_sur') + ' '
+              : ' ' + tr('controller.pistes_masquees_sur') + ' ') +
             rawPicks.length +
-            '. Les preuves restent modifiables.',
+            '. ' +
+            tr('editableEvidence'),
         );
       else if (!rawPicks.some((g) => mindAllowed(g.name, m)))
-        msg.push(
-          'Relevé incompatible avec les seuils. Filtre suspendu, toutes les pistes issues des preuves sont affichées.',
-        );
+        msg.push(tr('controller.releve_incompatible_avec_les_seuils_filtre'));
     }
-    if (seen.size > picked.length)
-      msg.push(
-        'Certaines observations sont désactivées par les réglages ou les preuves. Consulte les observations cochées.',
-      );
-    if (picked.some((x) => x.id === 'near'))
-      msg.push(
-        'Une chasse débute souvent là où se trouve l’entité. Vérifie le trajet aux capteurs et un éventuel EMF aux pieds hors manifestation. Ce départ seul ne modifie pas le classement.',
-      );
+    if (seen.size > picked.length) msg.push(tr('controller.certaines_observations_sont_desactivees_par_les'));
+    if (picked.some((x) => x.id === 'near')) msg.push(tr('controller.une_chasse_debute_souvent_la_ou'));
     if (picked.some((x) => x.id === 'Aswang'))
-      msg.push(
-        'Aswang : la protection concerne les cachettes officielles disponibles. À la chasse suivante, surveille le trajet vers le même joueur.',
-      );
+      msg.push(tr('controller.aswang_la_protection_concerne_les_cachettes'));
     let against = r.filter((g) => related(g.name).some((x) => x.w < 0)).map((g) => g.name);
-    if (against.length) msg.push('Indices contradictoires pour : ' + against.join(', ') + '.');
-    if (target()) msg.push('Choix manuel du contrat : ' + target() + ' (gain ×0).');
-    if (val('friendly') === 'Oui')
-      msg.push('Entité amicale : les mesures et les comportements liés aux chasses sont ignorés.');
+    if (against.length)
+      msg.push(tr('controller.indices_contradictoires_pour') + ' ' + against.map(ghostName).join(', ') + '.');
+    if (target())
+      msg.push(
+        tr('controller.choix_manuel_du_contrat') +
+          ' ' +
+          ghostName(target()) +
+          (' ' + tr('controller.gain_0')),
+      );
+    if (val('friendly') === 'Oui') msg.push(tr('controller.entite_amicale_les_mesures_et_les'));
     if (!isFriendly() && val('breaker') === 'Cassé')
-      msg.push('Disjoncteur cassé : bonus du Djinn indisponible.');
+      msg.push(tr('controller.disjoncteur_casse_bonus_du_djinn_indisponible'));
     if (n && val('uvChance') && val('uvChance') !== '100 %' && states.u !== 1)
       msg.push(
-        'Empreintes à ' + val('uvChance') + ' : un seul contrôle négatif ne suffit pas pour exclure les UV.',
+        tr('controller.empreintes_a') +
+          ' ' +
+          val('uvChance') +
+          (' ' + tr('controller.un_seul_controle_negatif_ne_suffit')),
       );
-    if (val('sex') === 'm') msg.push('Sexe masculin : Banshee et Dayan exclues.');
+    if (val('sex') === 'm') msg.push(tr('controller.sexe_masculin_banshee_et_dayan_exclues'));
     if (!isFriendly() && val('pace') === 'exact' && !(num('speed', 8) > 0))
-      msg.push('Saisis une vitesse positive de 8 m/s maximum.');
+      msg.push(tr('controller.saisis_une_vitesse_positive_de_8'));
 
-    if (c > 1 && r[0].score > r[1].score && r[0].score > 0) msg.push('Première piste : ' + r[0].name + '.');
+    if (c > 1 && r[0].score > r[1].score && r[0].score > 0)
+      msg.push(tr('controller.premiere_piste') + ' ' + ghostName(r[0].name) + '.');
 
-    if (!c && visible.length)
-      msg.push(
-        'Les exclusions manuelles écartent toutes les pistes compatibles. Réintègre une entité ci-dessus ou modifie les indices.',
-      );
+    if (!c && visible.length) msg.push(tr('controller.les_exclusions_manuelles_ecartent_toutes_les'));
     else if (!c && roomsPool.length && !rawPicks.length) {
-      msg.push(
-        'Aucune piste ne correspond à la fois aux comportements filtrants et aux autres indices. Retire un filtre avec × ou vérifie tes preuves.',
-      );
+      msg.push(tr('controller.aucune_piste_ne_correspond_a_la'));
     } else if (!c && proofPool.length && !roomsPool.length) {
-      msg.push(
-        'Seul le Goryo correspond aux autres indices. Vérifie le changement dans « Pièce favorite » ou revois les preuves.',
-      );
+      msg.push(tr('controller.seul_le_goryo_correspond_aux_autres'));
     } else if (!c) {
-      msg.push(
-        'Aucune combinaison possible. Vérifie le sexe, le quota, les preuves et le choix manuel du contrat.',
-      );
+      msg.push(tr('controller.aucune_combinaison_possible_verifie_le_sexe'));
       let fix = keys.filter((k) => states[k] && candidates(n, { ...states, [k]: 0 }).length);
-      if (fix.length) msg.push('À revérifier en priorité : ' + fix.map((k) => E[k]).join(' ou ') + '.');
+      if (fix.length)
+        msg.push(
+          tr('controller.a_reverifier_en_priorite') +
+            ' ' +
+            fix.map((k) => E[k]).join(' ' + tr('investigation.ou') + ' ') +
+            '.',
+        );
     } else {
       if (c === 1)
         msg.push(
           timelineResult.pool.length > 1
-            ? 'Seule piste restante après les exclusions manuelles.'
+            ? tr('controller.seule_piste_restante_apres_les_exclusions')
             : timelineResult.removed
-              ? 'Seule piste affichée avec les filtres du suivi. À confirmer par les preuves.'
+              ? tr('controller.seule_piste_affichee_avec_les_filtres')
               : rawPicks.length > 1
-                ? 'Seule piste affichée avec le filtre de santé. À confirmer par les preuves.'
+                ? tr('controller.seule_piste_affichee_avec_le_filtre')
                 : rules.length
-                  ? 'Seule piste compatible avec les comportements filtrants et les autres indices.'
+                  ? tr('controller.seule_piste_compatible_avec_les_comportements')
                   : proofPool.length > 1
-                    ? 'Seule piste restante après le changement de pièce.'
+                    ? tr('controller.seule_piste_restante_apres_le_changement')
                     : target()
-                      ? 'Entité imposée par le contrat. Les indices restent compatibles.'
-                      : 'Seule entité compatible avec les preuves et le sexe renseignés.',
+                      ? tr('controller.entite_imposee_par_le_contrat_les')
+                      : tr('controller.seule_entite_compatible_avec_les_preuves'),
         );
       else if (matches.length)
-        msg.push('Observations concordantes : ' + matches.map((g) => g.name).join(', ') + '.');
-      if (conflict)
-        msg.push('Certaines observations pointent vers des entités écartées. Revérifie les tests.');
+        msg.push(
+          tr('controller.observations_concordantes') +
+            ' ' +
+            matches.map((g) => ghostName(g.name)).join(', ') +
+            '.',
+        );
+      if (conflict) msg.push(tr('controller.certaines_observations_pointent_vers_des_entites'));
       if (mim && (states.o === 1 || seen.size || n === 0))
-        msg.push('Le Mimic peut copier une autre entité. Ses orbes sont hors quota.');
+        msg.push(tr('controller.le_mimic_peut_copier_une_autre'));
     }
     showGuide(r);
     $('cards').hidden = !c;
@@ -836,11 +869,13 @@ export function start(view) {
           confirmed: states[k] === 1,
           label:
             E[k] +
-            (signRules().map(needProof).includes(k) && states[k] !== 1 ? ' (déduite)' : '') +
+            (signRules().map(needProof).includes(k) && states[k] !== 1
+              ? ' ' + tr('controller.deduite')
+              : '') +
             (k === 'o' && g.name === 'Le Mimic'
-              ? ' (bonus)'
+              ? ' ' + tr('controller.bonus')
               : n > 0 && n < 3 && g.force === k
-                ? ' (imposée)'
+                ? ' ' + tr('controller.imposee')
                 : ''),
         })),
     }));
@@ -849,55 +884,110 @@ export function start(view) {
   }
 
   const rewardNames = {
-    startSan: 'Santé mentale initiale',
-    meds: 'Santé mentale récupérée (%)',
-    drain: 'Taux de perte de santé mentale (%)',
-    run: 'Sprint',
-    player: 'Vitesse du joueur (%)',
-    light: 'Lampes de poche',
-    keep: 'Perte des objets et des consommables',
-    chosen: 'Entité',
-    factor: 'Vitesse de l’entité (%)',
-    roam: 'Fréquence de déplacement',
-    room: 'Changement de pièce préférée',
-    inter: 'Niveau d’activité',
-    event: 'Fréquence des événements',
-    friendly: 'Entité amicale',
-    grace: 'Période de grâce (s)',
-    duration: 'Durée des chasses (s)',
-    extend: 'Mourir augmente la durée des chasses (s)',
-    limit: 'Preuves apportées',
-    uvChance: 'Probabilité des empreintes (%)',
-    uvTime: 'Durée des empreintes (s)',
-    setup: 'Temps de préparation (s)',
-    weather: 'Météo',
-    doors: 'Portes ouvertes en début de partie',
-    hiding: 'Caches',
-    monitor: 'Moniteur de santé mentale',
-    activity: 'Moniteur d’activité',
-    breaker: 'Disjoncteur au début du contrat',
-    fusemap: 'Disjoncteur visible sur la carte',
-    curse: 'Objets maudits',
+    get startSan() {
+      return tr('controller.sante_mentale_initiale');
+    },
+    get meds() {
+      return tr('controller.sante_mentale_recuperee');
+    },
+    get drain() {
+      return tr('controller.taux_de_perte_de_sante_mentale');
+    },
+    get run() {
+      return tr('controller.sprint');
+    },
+    get player() {
+      return tr('controller.vitesse_du_joueur');
+    },
+    get light() {
+      return tr('controller.lampes_de_poche');
+    },
+    get keep() {
+      return tr('controller.perte_des_objets_et_des_consommables');
+    },
+    get chosen() {
+      return tr('ProfileDialog.entite');
+    },
+    get factor() {
+      return tr('App.vitesse_de_l_entite');
+    },
+    get roam() {
+      return tr('controller.frequence_de_deplacement');
+    },
+    get room() {
+      return tr('controller.changement_de_piece_preferee');
+    },
+    get inter() {
+      return tr('controller.niveau_d_activite');
+    },
+    get event() {
+      return tr('controller.frequence_des_evenements');
+    },
+    get friendly() {
+      return tr('contracts.entite_amicale');
+    },
+    get grace() {
+      return tr('controller.periode_de_grace_s');
+    },
+    get duration() {
+      return tr('controller.duree_des_chasses_s');
+    },
+    get extend() {
+      return tr('controller.mourir_augmente_la_duree_des_chasses');
+    },
+    get limit() {
+      return tr('App.preuves_apportees');
+    },
+    get uvChance() {
+      return tr('controller.probabilite_des_empreintes');
+    },
+    get uvTime() {
+      return tr('controller.duree_des_empreintes_s');
+    },
+    get setup() {
+      return tr('controller.temps_de_preparation_s');
+    },
+    get weather() {
+      return tr('controller.meteo');
+    },
+    get doors() {
+      return tr('controller.portes_ouvertes_en_debut_de_partie');
+    },
+    get hiding() {
+      return tr('controller.caches');
+    },
+    get monitor() {
+      return tr('controller.moniteur_de_sante_mentale');
+    },
+    get activity() {
+      return tr('controller.moniteur_d_activite');
+    },
+    get breaker() {
+      return tr('controller.disjoncteur_au_debut_du_contrat');
+    },
+    get fusemap() {
+      return tr('controller.disjoncteur_visible_sur_la_carte');
+    },
+    get curse() {
+      return tr('controller.objets_maudits');
+    },
   };
   function fieldName(k) {
-    return rewardNames[k] || 'Objet maudit #' + k.slice(4);
+    return rewardNames[k] || tr('controller.objet_maudit') + k.slice(4);
   }
   function gameText(k, v) {
-    if (!v) return 'Non renseigné';
+    if (!v) return tr('contracts.non_renseigne');
+    if (k === 'chosen' && v !== 'Aléatoire') return ghostName(v);
+
     if (k === 'keep') return v === 'Oui' ? 'Off' : 'On';
-    if (k === 'run') return { Activé: 'On', Désactivé: 'Off', Illimité: 'Illimité' }[v];
-    if (k === 'breaker') return { Allumé: 'On', Éteint: 'Off', Cassé: 'Cassé' }[v];
-    if (k === 'weather')
-      return (
-        { 'Ciel dégagé': 'Temps clair', 'Pluie fine': 'Pluie légère', 'Lever de soleil': 'Soleil levant' }[
-          v
-        ] || v
-      );
     if (k === 'factor') return v + ' %';
     if (k === 'extend' && v === 'Aucune') return 'Off';
-    return v === 'Oui' ? 'On' : v === 'Non' ? 'Off' : v;
+    if (v === 'Oui') return 'On';
+    if (v === 'Non') return 'Off';
+    return /^\d/.test(v) ? v : tr('option.' + v);
   }
-  const times = (v) => (v == null ? 'À compléter' : '×' + (v / 100).toFixed(2).replace('.', ','));
+  const times = (v) =>
+    v == null ? tr('controller.a_completer') : '×' + (v / 100).toFixed(2).replace('.', decimal());
   function singleLeads(p, target) {
     const hits = [];
     for (let [k, , opts] of [
@@ -933,10 +1023,10 @@ export function start(view) {
     $('rewardLeads').hidden = true;
     $('rewardLeads').innerHTML = '';
     $('rewardSmall').textContent = r.zero.length
-      ? 'Gain nul'
+      ? tr('contracts.gain_nul')
       : r.missing.length
-        ? 'Réglages manquants'
-        : 'Multiplicateur estimé';
+        ? tr('controller.reglages_manquants')
+        : tr('ProfileDialog.multiplicateur_estime');
     const t = val('lobbyValue')
       .trim()
       .replace(/^[x×]\s*|\s*[x×]$/gi, '')
@@ -944,27 +1034,30 @@ export function start(view) {
     let out = $('comparisonReward');
     out.dataset.state = '';
     if (!t) {
-      out.textContent = 'Saisis le multiplicateur de difficulté du lobby, avant les bonus de fin de partie.';
+      out.textContent = tr('controller.saisis_le_multiplicateur_de_difficulte_du');
       return;
     }
     if (!/^\d{1,2}(\.\d{1,2})?$/.test(t) || Number(t) > 15) {
-      out.textContent = 'Saisis une valeur entre 0 et 15 avec deux décimales au maximum.';
+      out.textContent = tr('controller.saisis_une_valeur_entre_0_et');
       return;
     }
     if (r.value === null) {
-      out.textContent = 'Complète les réglages indiqués pour comparer.';
+      out.textContent = tr('controller.complete_les_reglages_indiques_pour_comparer');
       return;
     }
     const diff = Math.round(Number(t) * 100) - r.value;
     out.dataset.state = diff ? 'diff' : 'same';
-    $('rewardSmall').textContent = diff ? 'Écart de ' + times(Math.abs(diff)) : 'Même multiplicateur';
+    $('rewardSmall').textContent = diff
+      ? tr('controller.ecart_de') + ' ' + times(Math.abs(diff))
+      : tr('controller.meme_multiplicateur');
     if (diff && !$('rewardPage').hidden && !r.missing.length) {
       const hits = singleLeads(capture(''), r.value + diff);
       $('rewardLeads').hidden = false;
       $('rewardLeads').innerHTML = hits.length
-        ? '<details open><summary>Écart possible sur un seul réglage (' +
+        ? '<details open><summary>' +
+          tr('controller.ecart_possible_sur_un_seul_reglage') +
           hits.length +
-          ')</summary><p>Chaque ligne explique à elle seule cet écart. Vérifie la valeur en jeu avant de modifier le profil.</p>' +
+          (')</summary><p>' + tr('controller.chaque_ligne_explique_a_elle_seule') + '</p>') +
           hits
             .map(
               ([k, v]) =>
@@ -975,20 +1068,21 @@ export function start(view) {
                 '<small>' +
                 gameText(k, val(k)) +
                 ' → ' +
-                (k === 'chosen' && v !== 'Aléatoire' ? 'Entité imposée' : gameText(k, v)) +
+                (k === 'chosen' && v !== 'Aléatoire' ? tr('contracts.entite_imposee') : gameText(k, v)) +
                 '</small></span><b>↗</b></button>',
             )
             .join('') +
           '</details>'
-        : '<p>Aucun réglage isolé ne suffit dans le barème. Compare les lignes ci-dessous.</p>';
+        : '<p>' + tr('controller.aucun_reglage_isole_ne_suffit_dans') + '</p>';
     }
     out.textContent = diff
-      ? 'Écart de ' +
+      ? tr('controller.ecart_de') +
+        ' ' +
         times(Math.abs(diff)) +
-        ' · Le lobby affiche une valeur plus ' +
-        (diff > 0 ? 'élevée.' : 'basse.') +
-        (Math.abs(diff) === 1 ? ' Vérifie aussi l’arrondi.' : '')
-      : 'Même multiplicateur. Vérifie aussi les réglages ligne par ligne.';
+        ' · ' +
+        tr(diff > 0 ? 'lobbyHigher' : 'lobbyLower') +
+        (Math.abs(diff) === 1 ? ' ' + tr('controller.verifie_aussi_l_arrondi') : '')
+      : tr('controller.meme_multiplicateur_verifie_aussi_les_reglages');
   }
   function refreshReward() {
     let p = capture(''),
@@ -997,46 +1091,65 @@ export function start(view) {
     $('liveReward').textContent = price;
     $('rewardTotal').textContent = price;
     $('rewardSmall').textContent = r.zero.length
-      ? 'Gain nul'
+      ? tr('contracts.gain_nul')
       : r.missing.length
-        ? 'Réglages manquants'
-        : 'Multiplicateur estimé';
+        ? tr('controller.reglages_manquants')
+        : tr('ProfileDialog.multiplicateur_estime');
     rewardCompare(r);
     if ($('rewardPage').hidden) return;
     const format = (v) =>
       (v / 100)
         .toFixed(6)
         .replace(/(\.\d\d\d*?)0+$/, '$1')
-        .replace('.', ',');
+        .replace('.', decimal());
     let note = r.zero.length
       ? r.zero.join(' · ')
       : r.missing.length
-        ? 'À renseigner — ' + r.missing.map(fieldName).join(' · ')
-        : 'Base 1,00 → somme ' +
+        ? tr('controller.a_renseigner') + ' ' + r.missing.map(fieldName).join(' · ')
+        : tr('controller.base_1_00_somme') +
+          ' ' +
           format(r.base) +
           (r.adjusted !== r.base
-            ? ' → moitié du surplus au-delà de ' + format(r.cut) + ' = ' + format(r.adjusted)
+            ? ' ' +
+              tr('controller.moitie_du_surplus_au_dela_de') +
+              ' ' +
+              format(r.cut) +
+              ' = ' +
+              format(r.adjusted)
             : '') +
-          (r.scale !== 1 ? ' → facteur ×' + String(r.scale).replace('.', ',') + ' = ' + format(r.raw) : '') +
-          (r.raw > r.cap ? ' → plafond ' + format(r.cap) : r.raw < 0 ? ' → minimum 0,00' : '');
+          (r.scale !== 1
+            ? ' ' + tr('controller.facteur') + String(r.scale).replace('.', decimal()) + ' = ' + format(r.raw)
+            : '') +
+          (r.raw > r.cap
+            ? ' ' + tr('controller.plafond') + ' ' + format(r.cap)
+            : r.raw < 0
+              ? ' ' + tr('controller.minimum_0_00')
+              : '');
     $('rewardExplain').textContent = note;
     let html = '';
     for (let row of r.rows) {
       const { k, points, show, ratio, why, pending } = row;
       if (['startSan', 'chosen', 'setup'].includes(k))
-        html += '<h3>' + { startSan: 'Joueur', chosen: 'Entité', setup: 'Contrat' }[k] + '</h3>';
+        html +=
+          '<h3>' +
+          {
+            startSan: tr('ProfileDialog.joueur'),
+            chosen: tr('ProfileDialog.entite'),
+            setup: tr('App.contrat'),
+          }[k] +
+          '</h3>';
       const effect = pending
         ? '?'
-        : why === 'Gain nul'
-          ? '×0'
+        : why === tr('contracts.gain_nul')
+          ? tr('controller.0')
           : ratio !== 1
-            ? '×' + String(ratio).replace('.', ',')
+            ? '×' + String(ratio).replace('.', decimal())
             : points
               ? (points > 0 ? '+' : '−') + format(Math.abs(points))
               : '—';
       const state = pending
         ? 'wait'
-        : why === 'Gain nul' || points < 0 || ratio < 1
+        : why === tr('contracts.gain_nul') || points < 0 || ratio < 1
           ? 'neg'
           : points > 0
             ? 'pos'
@@ -1047,7 +1160,7 @@ export function start(view) {
         '"><span>' +
         fieldName(k) +
         '<small>' +
-        escapeLabel(show || gameText(k, p[k])) +
+        escapeLabel(show && show !== p[k] ? show : gameText(k, p[k])) +
         (why ? ' · ' + why : '') +
         '</small></span><b class="' +
         state +
@@ -1076,63 +1189,73 @@ export function start(view) {
   };
   const profileSections = [
     [
-      ['Santé mentale', 'startSan meds drain'],
-      ['Déplacement', 'run player'],
-      ['Équipement', 'light keep'],
+      ['Tracker.sante_mentale', 'startSan meds drain'],
+      ['controller.deplacement', 'run player'],
+      ['controller.equipement', 'light keep'],
     ],
     [
-      ['Identification et vitesse', 'chosen ghostFactor'],
-      ['Comportement', 'roam room inter event'],
-      ['Chasse', 'friendly grace duration extend'],
-      ['Preuves', 'ghostLimit uvChance uvTime'],
+      ['controller.identification_et_vitesse', 'chosen ghostFactor'],
+      ['controller.comportement', 'roam room inter event'],
+      ['App.chasse', 'friendly grace duration extend'],
+      ['App.preuves', 'ghostLimit uvChance uvTime'],
     ],
     [
-      ['Début du contrat', 'setup weather doors hiding'],
-      ['Moniteurs et électricité', 'monitor activity breaker fusemap'],
-      ['Objets maudits', 'curse item1 item2 item3 item4 item5 item6 item7'],
+      ['controller.debut_du_contrat', 'setup weather doors hiding'],
+      ['controller.moniteurs_et_electricite', 'monitor activity breaker fusemap'],
+      ['controller.objets_maudits', 'curse item1 item2 item3 item4 item5 item6 item7'],
     ],
   ];
-  function renderProfileField(id) {
-    if (id === 'ghostFactor' || id === 'ghostLimit')
-      return (
-        '<label>' +
-        fieldName(id === 'ghostFactor' ? 'factor' : 'limit') +
-        '<select id="' +
-        id +
-        '"></select></label>'
-      );
-    let options = settings.find((x) => x[0] === id)[2];
-    return (
-      '<label>' +
-      fieldName(id) +
-      '<select id="' +
-      id +
-      '"><option value="">Non renseigné</option>' +
-      options.map((v) => '<option value="' + v + '">' + gameText(id, v) + '</option>').join('') +
-      '</select></label>'
-    );
+  // The option values are shared by saved profiles and WebRTC peers.
+  // Change only the text when switching languages.
+  const profileTitles = ['ProfileDialog.joueur', 'ProfileDialog.entite', 'App.contrat'];
+  const profileLabels = [];
+  for (const [i, sections] of profileSections.entries()) {
+    const page = document.createElement('div');
+    page.id = 'p' + i;
+    page.className = 'pPage';
+    page.hidden = true;
+    const heading = document.createElement('h3');
+    page.append(heading);
+    profileLabels.push(() => {
+      heading.textContent = tr(profileTitles[i]);
+    });
+    for (const [title, keys] of sections) {
+      const group = document.createElement('div');
+      group.className = 'profileGroup';
+      const subtitle = document.createElement('h4');
+      const fields = document.createElement('div');
+      fields.className = 'fields';
+      group.append(subtitle, fields);
+      page.append(group);
+      profileLabels.push(() => {
+        subtitle.textContent = tr(title);
+      });
+      for (const id of keys.split(' ')) {
+        const label = document.createElement('label');
+        const text = document.createTextNode('');
+        const select = document.createElement('select');
+        select.id = id;
+        const key = { ghostLimit: 'limit', ghostFactor: 'factor' }[id] || id;
+        label.append(text, select);
+        fields.append(label);
+        profileLabels.push(() => {
+          text.data = fieldName(key);
+        });
+        // The two mirrored controls are populated from the contract below.
+        if (key !== id) continue;
+        const values = settings.find(([name]) => name === id)[2];
+        for (const value of ['', ...values]) select.add(new Option('', value));
+        profileLabels.push(() => {
+          for (const option of select.options) option.textContent = gameText(id, option.value);
+        });
+      }
+    }
+    $('custom').append(page);
   }
-  $('custom').innerHTML = groups
-    .map(
-      ([group], i) =>
-        '<div id="p' +
-        i +
-        '" class="pPage" hidden><h3>' +
-        group +
-        '</h3>' +
-        profileSections[i]
-          .map(
-            ([title, keys]) =>
-              '<div class="profileGroup"><h4>' +
-              title +
-              '</h4><div class="fields">' +
-              keys.split(' ').map(renderProfileField).join('') +
-              '</div></div>',
-          )
-          .join('') +
-        '</div>',
-    )
-    .join('');
+  function translateSettings() {
+    for (const update of profileLabels) update();
+  }
+  translateSettings();
   let saved = [],
     current = '',
     dirty = false,
@@ -1142,17 +1265,18 @@ export function start(view) {
     $('status').textContent = t;
   }
   function updateBar() {
-    $('pCurrent').textContent = current || val('mode') || 'Personnalisé';
+    $('pCurrent').textContent =
+      current || $('mode').selectedOptions[0]?.textContent.trim() || tr('controller.personnalise');
     $('pState').textContent = [
-      dirty ? 'Modifications non enregistrées' : '',
-      temporary ? 'Session uniquement' : '',
+      dirty ? tr('controller.modifications_non_enregistrees') : '',
+      temporary ? tr('controller.session_uniquement') : '',
     ]
       .filter(Boolean)
       .join(' · ');
     $('active').textContent = [
-      current || ($('mode').selectedIndex === 5 ? 'Personnalisé' : ''),
-      dirty ? 'Non enregistré' : '',
-      temporary ? 'Session uniquement' : '',
+      current || ($('mode').selectedIndex === 5 ? tr('controller.personnalise') : ''),
+      dirty ? tr('controller.non_enregistre') : '',
+      temporary ? tr('controller.session_uniquement') : '',
     ]
       .filter(Boolean)
       .join(' · ');
@@ -1237,10 +1361,7 @@ export function start(view) {
     if (!p || typeof p !== 'object') return false;
     if (p.meds === '15 %') {
       p.meds = '';
-      p.memo = ('Ancien réglage de médicament à 15 % invalide, à reconfigurer. ' + (p.memo || '')).slice(
-        0,
-        1200,
-      );
+      p.memo = (tr('controller.ancien_reglage_de_medicament_a_15') + ' ' + (p.memo || '')).slice(0, 1200);
     }
     for (let k of ['chosen', ...Array.from({ length: 7 }, (_, i) => 'item' + (i + 1))])
       if (p[k] === undefined) p[k] = '';
@@ -1268,7 +1389,7 @@ export function start(view) {
       info(msg);
     } catch {
       temporary = true;
-      info('Stockage indisponible. Les profils restent dans cette session. Exporte le JSON avant de fermer.');
+      info(tr('controller.stockage_indisponible_les_profils_restent_dans'));
     }
     updateBar();
   }
@@ -1288,7 +1409,7 @@ export function start(view) {
     $('mode').selectedIndex = 5;
     dirty = true;
     pending = '';
-    info('Modifications à enregistrer.');
+    info(tr('controller.modifications_a_enregistrer'));
     updateBar();
   }
   function confirmAction(key, msg) {
@@ -1303,14 +1424,17 @@ export function start(view) {
   function saveProfile() {
     let name = val('nickname').trim();
     if (!name) {
-      info('Saisis un nom pour enregistrer ces réglages.');
+      info(tr('controller.saisis_un_nom_pour_enregistrer_ces'));
       $('nickname').focus();
       return;
     }
     let i = saved.findIndex((p) => p.name === name);
     if (
       i >= 0 &&
-      !confirmAction('save' + name, 'Clique encore sur Enregistrer pour remplacer « ' + name + ' ».')
+      !confirmAction(
+        'save' + name,
+        tr('controller.clique_encore_sur_enregistrer_pour_remplacer') + ' ' + name + ' ».',
+      )
     )
       return;
     let p = capture(name);
@@ -1321,7 +1445,7 @@ export function start(view) {
     pending = '';
     $('mode').selectedIndex = 5;
     refresh(name);
-    persist('Profil « ' + name + ' » enregistré dans ce navigateur.');
+    persist(tr('controller.profil') + ' ' + name + (' ' + tr('controller.enregistre_dans_ce_navigateur')));
     draw();
   }
   $('save').onclick = saveProfile;
@@ -1331,18 +1455,17 @@ export function start(view) {
 
   function loadChosen() {
     let p = saved.find((x) => x.name === val('pick'));
-    if (
-      !p ||
-      (dirty &&
-        !confirmAction('load' + p.name, 'Clique de nouveau sur Charger pour abandonner les modifications.'))
-    )
+    if (!p || (dirty && !confirmAction('load' + p.name, tr('controller.clique_de_nouveau_sur_charger_pour'))))
       return;
     applyProfile(p);
-    persist('Profil chargé. Les observations actuelles sont conservées.');
+    persist(tr('controller.profil_charge_les_observations_actuelles_sont'));
   }
   function removeChosen() {
     let n = val('pick');
-    if (!n || !confirmAction('remove' + n, 'Clique de nouveau sur Supprimer pour effacer « ' + n + ' ».'))
+    if (
+      !n ||
+      !confirmAction('remove' + n, tr('controller.clique_de_nouveau_sur_supprimer_pour') + ' ' + n + ' ».')
+    )
       return;
     saved = saved.filter((p) => p.name !== n);
     if (current === n) {
@@ -1350,7 +1473,7 @@ export function start(view) {
       dirty = true;
     }
     refresh(current);
-    persist('Profil supprimé. Les réglages affichés restent disponibles.');
+    persist(tr('controller.profil_supprime_les_reglages_affiches_restent'));
   }
   $('backup').onclick = () => {
     let url = URL.createObjectURL(
@@ -1360,7 +1483,7 @@ export function start(view) {
     );
     let a = document.createElement('a');
     a.href = url;
-    a.download = 'Phasmophobia-profils.json';
+    a.download = tr('controller.phasmophobia_profils_json');
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
@@ -1381,7 +1504,7 @@ export function start(view) {
       }
     }
     refresh(count ? saved.at(-1).name : current);
-    persist(count + ' profil(s) ajouté(s). Doublons ignorés. Choisis un profil puis clique sur Charger.');
+    persist(count + (' ' + tr('controller.profil_s_ajoute_s_doublons_ignores')));
   }
   $('upload').onchange = async () => {
     let f = $('upload').files[0];
@@ -1390,7 +1513,7 @@ export function start(view) {
       if (f.size > 5000000) throw Error();
       importProfiles(JSON.parse(await f.text()));
     } catch {
-      info('Import impossible. Vérifie le fichier JSON de profils (5 Mo maximum).');
+      info(tr('controller.import_impossible_verifie_le_fichier_json'));
     } finally {
       $('upload').value = '';
     }
@@ -1410,13 +1533,13 @@ export function start(view) {
         let p = saved.find((x) => x.name === obj.last);
         if (p) {
           applyProfile(p);
-          info('Dernier profil chargé.');
+          info(tr('controller.dernier_profil_charge'));
           return;
         }
       }
     } catch {
       temporary = true;
-      info('Impossible de lire le stockage local. Utilise l’export JSON pour conserver tes profils.');
+      info(tr('controller.impossible_de_lire_le_stockage_local'));
     }
     refresh('');
     draw();
@@ -1455,7 +1578,8 @@ export function start(view) {
     profiles.scrollTop = 0;
   }
   function syncProfile() {
-    $('pCurrent').textContent = current || val('mode') || 'Personnalisé';
+    $('pCurrent').textContent =
+      current || $('mode').selectedOptions[0]?.textContent.trim() || tr('controller.personnalise');
     $('ghostLimit').value = val('limit');
     $('ghostFactor').value = val('factor');
     toggleField('ghostFactor', isFriendly());
@@ -1505,7 +1629,7 @@ export function start(view) {
   $('pClose').onclick = $('pDone').onclick = () => profiles.close();
   profiles.onclose = () => {
     pending = '';
-    if (!temporary) info(dirty ? 'Réglages appliqués à cette enquête. Profil non enregistré.' : '');
+    if (!temporary) info(dirty ? tr('controller.reglages_appliques_a_cette_enquete_profil') : '');
   };
   for (let b of profiles.querySelectorAll('[data-screen]')) b.onclick = () => chooseScreen(b.dataset.screen);
   $('copyProfile').onclick = () => {
@@ -1513,7 +1637,7 @@ export function start(view) {
     $('nickname').value = '';
     chooseScreen('base');
     $('nickname').focus();
-    info('Choisis un nouveau nom pour enregistrer une copie des réglages actuels.');
+    info(tr('controller.choisis_un_nouveau_nom_pour_enregistrer'));
   };
   const escapeLabel = (s) =>
     String(s)
@@ -1530,28 +1654,32 @@ export function start(view) {
             '<div class="savedRow"><div><strong>' +
             escapeLabel(p.name) +
             '</strong>' +
-            (current === p.name ? '<b> · ' + (dirty ? 'Modifié' : 'Actif') + '</b>' : '') +
+            (current === p.name
+              ? '<b> · ' + (dirty ? tr('controller.modifie') : tr('controller.actif')) + '</b>'
+              : '') +
             '<p>' +
             times(rewardFor(p).value) +
             ' · ' +
-            p.limit +
-            ' preuve' +
-            (+p.limit > 1 ? 's' : '') +
+            tr('evidenceCount', { count: +p.limit }) +
             ' · ' +
-            (p.friendly === 'Oui' ? 'Entité amicale' : p.factor + ' %') +
-            (p.moon ? ' · Lune de sang' : '') +
+            (p.friendly === 'Oui' ? tr('contracts.entite_amicale') : p.factor + ' %') +
+            (p.moon ? ' ' + tr('controller.lune_de_sang') : '') +
             '</p></div><button data-action="load" data-index="' +
             i +
-            '" aria-label="Charger ' +
+            '" aria-label="' +
+            tr('controller.charger') +
+            ' ' +
             escapeLabel(p.name) +
-            '">Charger</button><button data-action="remove" data-index="' +
+            ('">' + tr('controller.charger') + '</button><button data-action="remove" data-index="') +
             i +
-            '" aria-label="Supprimer ' +
+            '" aria-label="' +
+            tr('Tracker.supprimer') +
+            ' ' +
             escapeLabel(p.name) +
-            '">Supprimer</button></div>',
+            ('">' + tr('Tracker.supprimer') + '</button></div>'),
         )
         .join('') ||
-      '<div class="noProfiles">Aucun profil enregistré. Nomme les réglages actuels puis sélectionne « Enregistrer ».</div>';
+      '<div class="noProfiles">' + tr('controller.aucun_profil_enregistre_nomme_les_reglages') + '</div>';
   }
   $('savedCards').onclick = (e) => {
     let b = e.target.closest('button[data-action]');
@@ -1676,17 +1804,17 @@ export function start(view) {
       if (pending || journal.matchEditor) journal.matchClose(false);
     },
     conflict() {
-      $('peerBadge').textContent = 'Partie synchronisée · modification en conflit';
+      $('peerBadge').textContent = tr('controller.partie_synchronisee_modification_en_conflit');
     },
     interrupted() {
-      if (!$('peerBadge').textContent) $('peerBadge').textContent = 'Connexion interrompue';
+      if (!$('peerBadge').textContent) $('peerBadge').textContent = tr('controller.connexion_interrompue');
     },
     render(team) {
       view.team = team;
       $('peerBadge').textContent = team.ready
-        ? 'Partie synchronisée'
+        ? tr('controller.partie_synchronisee')
         : team.members.length
-          ? team.members.length + 1 + ' joueurs'
+          ? team.members.length + 1 + (' ' + tr('controller.joueurs'))
           : '';
     },
     focus(id) {
@@ -1799,19 +1927,32 @@ export function start(view) {
       await navigator.clipboard.writeText(val('peerCode'));
       peerSetStatus(
         view.team.flow?.role === 'host'
-          ? 'Invitation copiée. Envoie-la au joueur.'
-          : 'Réponse copiée. Renvoie-la à l’hôte.',
+          ? tr('controller.invitation_copiee_envoie_la_au_joueur')
+          : tr('controller.reponse_copiee_renvoie_la_a_l'),
       );
     } catch {
       $('peerCode').focus();
       $('peerCode').select();
-      peerSetStatus('Code sélectionné. Copie-le avec le menu du navigateur ou Ctrl+C.');
+      peerSetStatus(tr('controller.code_selectionne_copie_le_avec_le'));
     }
   };
 
   sanity.mindReset();
   preset(2);
   startup();
+  let activeLanguage = document.documentElement.lang;
+  const unsubscribe = language.subscribe((code) => {
+    if (activeLanguage === code) return;
+    activeLanguage = code;
+    queueMicrotask(() => {
+      translateSettings();
+      rooms.translateSignals();
+      wiki.translateCategories();
+      info('');
+      updateBar();
+      draw();
+    });
+  });
   return {
     proof(k, v) {
       if (setProof(k, v)) {
@@ -1820,6 +1961,7 @@ export function start(view) {
       }
     },
     destroy() {
+      unsubscribe();
       clearInterval(journal.clockTimer);
       spy?.disconnect();
       session.destroy();
