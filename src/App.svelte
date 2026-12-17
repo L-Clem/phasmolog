@@ -58,7 +58,7 @@
         </svg>Comportements
       </button>
     </div>
-    <details class="contract" id="contractDetails" open>
+    <details class="contract" id="contractDetails">
       <summary>Contrat<span id="contractSummary"></span></summary>
       <div class="contractGrid">
         <div class="contractBar">

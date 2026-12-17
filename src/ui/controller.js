@@ -1587,7 +1587,6 @@ export function start(view) {
       });
     }
   }
-  if (typeof matchMedia === 'function') $('contractDetails').open = matchMedia('(min-width:75rem)').matches;
   if (typeof IntersectionObserver === 'function') {
     const shortcuts = [...document.querySelectorAll('#mobileNav [data-target]')],
       visible = new Map();
