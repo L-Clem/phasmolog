@@ -1,9 +1,12 @@
-# Carnet d'enquête : une page statique à la racine, sans script Worker.
+# npm run build génère les fichiers statiques de la SPA.
 name = "phasmolog"
 compatibility_date = "2026-12-16"
 
+[build]
+command = "npm run build"
+
 [assets]
-directory = "."
+directory = "./dist"
 html_handling = "auto-trailing-slash"
 
 [observability]
