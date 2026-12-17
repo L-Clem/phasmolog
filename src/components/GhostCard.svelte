@@ -14,12 +14,17 @@
         </span>{/each}
     </p>{/if}
   {#if ghost.info}<div class="meta">{@html ghost.info}</div>{/if}
-  <p class="readPara meta">
-    {#if ghost.hint}{$tr("GhostCard.signe_utile")} <Difficulty
-        expert={ghost.hint.expert}
-        filtering={ghost.hint.filtering}
-      />{ghost.hint.label}{:else}{$tr("GhostCard.aucun_test_precis_avec_ces_filtres")}{/if}
-  </p>
+  {#if ghost.hint}
+    <dl class="ghostHint">
+      <dt>
+        {$tr("GhostCard.signe_utile")}
+        <Difficulty expert={ghost.hint.expert} filtering={ghost.hint.filtering} />
+      </dt>
+      <dd>{ghost.hint.label}</dd>
+    </dl>
+  {:else}
+    <p class="readPara meta">{$tr("GhostCard.aucun_test_precis_avec_ces_filtres")}</p>
+  {/if}
   <div class="reason">{ghost.notes}</div>
   <div class="entityActions">
     <button class="readWiki" aria-label="{$tr("GhostCard.fiche_wiki_de")} {$tr('ghost.' + ghost.name)}">{$tr("GhostCard.ouvrir_la_fiche")}</button><button
@@ -32,3 +37,28 @@
     </button>
   </div>
 </article>
+
+<style>
+  .ghostHint {
+    margin: 0.5rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  dt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    font-weight: 600;
+  }
+  dt :global(.difficulty), dt :global(.signTag) {
+    margin: 0;
+    padding: 0 4px;
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+  dd {
+    margin: 2px 0 0;
+    color: var(--muted);
+  }
+</style>
