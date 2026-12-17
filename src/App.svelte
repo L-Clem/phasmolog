@@ -163,18 +163,18 @@
     </div>
   </div>
   <footer>
-    {$tr("App.30_entites_controle_du_12_decembre")} <a
+    <span>{$tr("App.30_entites_controle_du_12_decembre")}</span>
+    <a
       href="https://www.kineticgames.co.uk/news/phasmophobia-v02100-december-update-patch-notes"
       target="_blank"
       rel="noopener"
     >
       {$tr("App.version_0_21_0_0")}
     </a>
-    ·
     <a href="https://davoltamedia.com/en/phasmophobia/ghosts.html" target="_blank" rel="noopener">
       {$tr("App.vitesses_et_preuves_imposees")}
     </a>
-    · <a href="https://phasmophobia.fandom.com/wiki/Difficulty" target="_blank" rel="noopener">{$tr("App.contrats")}</a> ·
+    <a href="https://phasmophobia.fandom.com/wiki/Difficulty" target="_blank" rel="noopener">{$tr("App.contrats")}</a>
     <a
       href="https://game.antewise.com/guides/phasmophobia-evidence-cheat-sheet/"
       target="_blank"
@@ -182,7 +182,6 @@
     >
       {$tr("App.preuves")}
     </a>
-    ·
     <a
       href="https://steamcommunity.com/sharedfiles/filedetails/?id=3635613545"
       target="_blank"
@@ -190,7 +189,7 @@
     >
       {$tr("App.comportements")}
     </a>
-    · <a href="https://phasmophobia.wattle.wiki/wiki/Ghost_model" target="_blank" rel="noopener">{$tr("App.sexe")}</a>
+    <a href="https://phasmophobia.wattle.wiki/wiki/Ghost_model" target="_blank" rel="noopener">{$tr("App.sexe")}</a>
   </footer>
 </main>
 <GhostDialog />
