@@ -1,6 +1,8 @@
 # npm run build génère les fichiers statiques de la SPA.
 name = "phasmolog"
 compatibility_date = "2026-12-16"
+# Preview only: npx wrangler versions upload --preview-alias migration
+preview_urls = true
 
 [build]
 command = "npm run build"
