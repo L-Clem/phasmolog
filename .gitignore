@@ -1,3 +1,26 @@
-.wrangler
+# npm (`npm ci`)
 node_modules/
+npm-debug.log*
+*.log
+
+# Vite (`npm run build` writes dist/; preview and local env overrides)
 dist/
+dist-ssr/
+*.local
+.env
+.env.*
+!.env.example
+
+# Wrangler (`npx wrangler deploy` local state and secrets)
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Local browser captures
+output/
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
