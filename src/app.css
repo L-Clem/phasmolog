@@ -3499,8 +3499,14 @@ html:not(.highContrast) .actionStrip #reset:hover {
     overscroll-behavior: contain;
     scrollbar-width: thin;
   }
+  main > details {
+    grid-column: 2/-1;
+  }
   main > footer {
     grid-column: 1 / -1;
+  }
+  main > details {
+    margin: 0;
   }
 }
 @media (min-width: 100rem) {
