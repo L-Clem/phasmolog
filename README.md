@@ -20,14 +20,15 @@ Open the URL Vite prints in the terminal, usually `http://localhost:5173`. Vite 
 
 ## Use the journal
 
-Choose **Contract → Custom Profiles → General → Language** to switch between English and French. The journal keeps your investigation open. The language is saved in this browser under `phasmo.language` and each player can choose independently.
+Open **Contract settings → General → Language** to switch between English and French. The journal keeps your investigation open. The language is saved in this browser under `phasmo.language` and each player can choose independently.
 
 On first use the app checks browser language preferences and defaults to French. Vite loads one translation file at startup. Switching languages downloads the other file once per session. If the English download fails at startup, the app requests French.
 
-1. Choose a difficulty and review the contract settings.
+1. Choose a difficulty in **Contract settings**. Changes apply immediately. To keep them, select **New profile** and **Save** for a numbered profile, or select an existing profile and confirm the replacement.
 2. In **Evidence**, mark each clue as confirmed or ruled out. Select the same option again to clear it.
-3. Use **Hunt** and **Behaviors** to narrow the list further. Open a ghost's profile to find tests that can help distinguish it from other candidates.
-4. Start the session timer and log hunts, sightings, and sanity readings. When an entry offers **Use as filter**, select it to apply that observation to the candidate list.
+3. Use **Hunt** and **Behaviors** to narrow the list. In **Results**, answer the suggested question or skip it if you're unsure. Under **Ghosts**, open a profile for more tests or exclude a ghost manually.
+4. Open **Favorite room** from **Results**. Choose rooms or areas from the list and add them one at a time. Compare readings across passes, then confirm the favorite room when you're sure.
+5. Start the session timer and log hunts, sightings, and sanity readings. When an entry offers **Use to filter**, select it to apply that observation to the candidate list.
 
 ### Share an investigation over WebRTC
 
