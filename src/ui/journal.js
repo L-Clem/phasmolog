@@ -105,13 +105,8 @@ export function setupJournal(context) {
         : tr('Tracker.pret');
     $('matchTracker').toggleAttribute('data-running', running);
     $('matchTracker').toggleAttribute('data-hunting', !!hunt);
-    const control = $('matchToggle');
-    control.title = running
-      ? tr('journal.mettre_le_chrono_en_pause')
-      : seconds || match.events.some((event) => event.kind !== 'note')
-        ? tr('journal.reprendre_le_chrono')
-        : tr('Tracker.demarrer_le_chrono');
-    control.setAttribute('aria-label', control.title);
+    view.clock = running ? 'running'
+      : seconds || match.events.some((event) => event.kind !== 'note') ? 'paused' : 'ready';
     $('matchHunt').textContent = hunt ? tr('journal.fin_de_chasse') : tr('Tracker.debut_de_chasse');
     $('matchHunt').disabled = isFriendly() && !hunt;
     $('matchHuntLive').hidden = !hunt;
@@ -254,13 +249,12 @@ export function setupJournal(context) {
     matchPaintJournal(ordered, criteria);
   }
 
-  function setTrackerOpen(open) {
-    $('matchJump').setAttribute('aria-expanded', String(open));
-    $('matchBody').hidden = !open;
+  function expandTracker() {
+    view.trackerOpen = true;
+    flushSync();
   }
-  $('matchJump').onclick = () => setTrackerOpen($('matchBody').hidden);
   function matchOpen() {
-    setTrackerOpen(true);
+    expandTracker();
     moveFocus('matchJump');
   }
   function matchEdit(kind, event = null, origin = null) {
@@ -279,9 +273,7 @@ export function setupJournal(context) {
       field.hidden = !field.dataset.matchFor.split(' ').includes(kind);
       for (const control of field.querySelectorAll('input, select')) control.disabled = field.hidden;
     }
-    for (const button of document.querySelectorAll('[data-match-new]')) {
-      button.setAttribute('aria-pressed', String(!editing && button.dataset.matchNew === kind));
-    }
+    view.newEvent = editing ? null : kind;
     $('matchAt').value = matchTime(matchEditor.at);
     $('matchEnd').value = matchEditor.end === null ? '' : matchTime(matchEditor.end);
     $('matchEnd').disabled = $('matchEnd').disabled || (!!event && event.id === match.active);
@@ -315,8 +307,7 @@ export function setupJournal(context) {
   }
   function matchClose(returnFocus = true) {
     $('matchForm').hidden = true;
-    for (const button of document.querySelectorAll('[data-match-new]'))
-      button.setAttribute('aria-pressed', 'false');
+    view.newEvent = null;
     matchEditor = null;
     if (returnFocus) (matchReturn?.isConnected ? matchReturn : $('matchJump')).focus({ preventScroll: true });
     matchReturn = null;
@@ -353,7 +344,7 @@ export function setupJournal(context) {
     matchSave();
   }
 
-  $('matchToggle').onclick = () => {
+  function toggleClock() {
     if (match.since === null) {
       match.since = Date.now();
     } else {
@@ -362,7 +353,7 @@ export function setupJournal(context) {
     }
     matchSave();
     matchPaintClock();
-  };
+  }
   $('matchHunt').onclick = () => {
     const active = matchActiveHunt();
     if (active) {
@@ -379,7 +370,7 @@ export function setupJournal(context) {
     }
     if (val('matchCategory') && val('matchCategory') !== 'hunt') $('matchCategory').value = '';
     if (active) {
-      setTrackerOpen(true);
+      expandTracker();
       const ended = match.events.find((e) => e.id === active.id);
       if (matchEditor?.id === active.id) {
         $('matchEnd').disabled = false;
@@ -391,14 +382,12 @@ export function setupJournal(context) {
   $('matchSighting').onchange = matchSightingHelp;
   $('matchCategory').onchange = () => matchPaintJournal();
   $('matchCancel').onclick = () => matchClose();
-  $('matchDiagnostic').onclick = $('toMatch').onclick = matchOpen;
+  $('matchDiagnostic').onclick = matchOpen;
   $('matchSeeResult').onclick = () => moveFocus('result');
-  $('matchTracker').querySelector('.matchQuick').onclick = (event) => {
-    const button = event.target.closest('[data-match-new]');
-    if (!button) return;
-    if (button.getAttribute('aria-pressed') === 'true') matchClose();
-    else matchEdit(button.dataset.matchNew, null, button);
-  };
+  function selectEvent(kind, button) {
+    if (view.newEvent === kind) matchClose();
+    else matchEdit(kind, null, button);
+  }
   $('matchForm').onsubmit = (event) => {
     event.preventDefault();
     if (!matchEditor) return;
@@ -509,6 +498,9 @@ export function setupJournal(context) {
     get matchEditor() {
       return matchEditor;
     },
+    matchOpen,
+    selectEvent,
+    toggleClock,
     matchSave,
     matchPaint,
     matchClose,

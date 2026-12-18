@@ -1,9 +1,7 @@
 <script>
   import { translate as tr } from '../i18n/index.js';
-  const wikiLinks = $derived([
-    { id: 'openWiki', dialog: 'wiki', label: $tr("Header.entites"), icon: 'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15' },
-    { id: 'learnHeader', dialog: 'learn', label: $tr("App.comportements"), icon: 'M2 12h5l3-9 4 18 3-9h5' },
-  ]);
+  import WikiLinks from './WikiLinks.svelte';
+  let { onghosts, onbehaviors } = $props();
 </script>
 
 <header class="relative isolate overflow-hidden rounded-t-panel border border-frame bg-night
@@ -263,22 +261,6 @@
       <small class="order-first m-0 flex items-center gap-2 text-caption leading-[1.35] font-bold tracking-[0.12em] text-chosen uppercase max-sm:text-[0.65rem] max-sm:tracking-[0.07em]">
         <i aria-hidden="true" class="me-6 h-3 w-1 shrink-0 rounded-[1px] bg-mint shadow-meter"></i> {$tr("Header.phasmophobia_version_0_21")}</small>
     </div>
-    <div class="flex items-center gap-1.5 rounded-xl border border-stroke bg-night/95 p-1.5 max-header:w-full" role="group" aria-labelledby="wikiLinksTitle">
-      <span id="wikiLinksTitle" class="px-2 font-mono text-xs font-bold tracking-widest text-chosen uppercase max-compact:px-1">{$tr("Header.wiki")}</span>
-      {#each wikiLinks as link}
-        <button
-          class="flex min-h-11 items-center justify-center gap-2 rounded-control border border-stroke bg-button px-3 py-2 font-sans text-body font-semibold text-paper
-            hover:border-chosen hover:bg-soft hover:text-chosen focus-visible:border-chosen focus-visible:bg-soft focus-visible:text-chosen
-            max-header:flex-auto max-header:p-1.5 max-header:text-sm max-compact:flex-col max-compact:gap-1 max-compact:text-xs"
-          id={link.id} type="button" aria-label={link.label + (" " + $tr("Header.wiki_2"))}
-          aria-haspopup="dialog" aria-controls={link.dialog}>
-          <svg class="text-aux" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-            <path d={link.icon} />
-          </svg>
-          {link.label}
-        </button>
-      {/each}
-    </div>
+    <WikiLinks {onghosts} {onbehaviors} />
   </div>
 </header>

@@ -45,13 +45,6 @@ body #profiles .pTop {
   @apply w-5 h-5;
   flex-shrink: 0;
 }
-#profiles #pClose {
-  @apply grid;
-  place-items: center;
-  @apply min-w-11 w-11 h-11 p-0 m-0 rounded-full;
-  background: #102028;
-  border-color: #49606a;
-}
 body #profiles #rewardBtn {
   @apply flex w-auto gap-3 min-h-12 items-center;
   padding: 9px 13px;
@@ -106,8 +99,7 @@ body #profiles .pTabs button {
 body #profiles .pTabs button[aria-pressed='true'] {
   @apply text-on bg-none bg-chosen border-chosen font-bold;
 }
-body #profiles .pTabs button[aria-pressed='false']:hover,
-#profiles #pClose:hover {
+body #profiles .pTabs button[aria-pressed='false']:hover {
   background: #20353d;
   border-color: #54737f;
 }

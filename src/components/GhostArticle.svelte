@@ -1,0 +1,56 @@
+<script>
+  import { translate as tr } from '../i18n/index.js';
+  import Button from './ui/Button.svelte';
+  import Tag from './ui/Tag.svelte';
+  import Difficulty from './Difficulty.svelte';
+  import GhostComparison from './GhostComparison.svelte';
+  let { page, compare } = $props();
+</script>
+
+<div class="ghostOverview">
+  <div class="ghostHeadline">
+    <h3>{page.title}</h3>
+    <span class="ghostStatus" data-possible={page.possible}>
+      {page.possible ? $tr('wiki.encore_possible') : $tr('wiki.ecartee_ici')}
+    </span>
+  </div>
+  <dl class="ghostFacts">
+    <div class="ghostEvidence">
+      <dt>{$tr('wiki.preuves_du_wiki')}</dt>
+      <dd class="wchips">{#each page.clues as clue}<Tag>{clue}</Tag>{/each}</dd>
+      {#if page.proofLine}<dd class="proofNote">{page.proofLine}</dd>{/if}
+    </div>
+    <div><dt>{$tr('wiki.vitesse_contrat')}</dt><dd>{page.speed}</dd></div>
+    <div><dt>{$tr('wiki.chasse_naturelle')}</dt><dd>{page.threshold}</dd></div>
+  </dl>
+  <p>{page.acceleration} {page.sex}</p>
+</div>
+<h3>{$tr('wiki.comment_verifier')}</h3>
+<ol class="fieldTest">{#each page.steps as step}<li>{step}</li>{/each}</ol>
+<h3>{$tr('wiki.en_bref')}</h3>
+<p>{page.how}</p>
+<div class="pitfalls">
+  <h3>{$tr('wiki.a_ne_pas_confondre')}</h3>
+  <p>{page.trap}</p>
+  <div class="relatedEntities">
+    {#each page.related as name}
+      <Button data-entity={name}>{$tr('ghost.' + name)} ↗</Button>
+    {/each}
+  </div>
+</div>
+<details id="wikiChecks" open={page.history?.checks}>
+  <summary>{$tr('wiki.tests_du_carnet')} ({page.tests.length})</summary>
+  <div class="wchecks">
+    {#each page.tests as test (test.id)}
+      <Button stacked class="aria-pressed:bg-soft aria-pressed:text-chosen"
+        data-mark={test.id} aria-pressed={test.checked} disabled={test.disabled}>
+        {test.checked ? '✓ ' : ''}{test.label}
+        <small><Difficulty {...test.difficulty} />{test.scope}</small>
+      </Button>
+      <Button class="lessonLink" data-read={test.id}>{$tr('wiki.guide_pas_a_pas')}</Button>
+    {:else}
+      <p class="readPara">{$tr('wiki.aucun_test_disponible_avec_ces_filtres')}</p>
+    {/each}
+  </div>
+</details>
+<GhostComparison {page} {compare} />

@@ -31,11 +31,6 @@ main :is(#entryPanel, #result, #cards) > h2 {
   width: 21px;
   height: 21px;
 }
-html:not(.highContrast) .sessionBar #reset:not(:hover) {
-  background: #24221e;
-  border-color: #665639;
-  @apply text-amber;
-}
 body .fields label {
   @apply text-body;
   font-weight: 550;
@@ -256,16 +251,6 @@ body #list article:hover {
 #obs .traitRow small {
   @apply font-medium;
   line-height: 1.4;
-}
-body .difficulty {
-  font: 600 0.78rem/1.5 var(--font-mono);
-  padding: 1px 6px;
-  border-color: #397e68;
-}
-body .difficulty.expert {
-  color: #ffd699;
-  border: 1px solid #846536;
-  background: #34291a;
 }
 body :is(#wiki, #learn, #profiles) {
   background: #101b22;

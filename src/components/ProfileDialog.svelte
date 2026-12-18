@@ -1,5 +1,18 @@
 <script>
   import { translate as tr, language, changeLanguage } from '../i18n/index.js';
+  import RewardRows from './RewardRows.svelte';
+  import Icon from './ui/Icon.svelte';
+  import CloseButton from './ui/CloseButton.svelte';
+  import Title from './ui/Title.svelte';
+  import SavedProfiles from './SavedProfiles.svelte';
+  let { profiles, onaction, screen, onselect, rewardRows, rewardLeads, onedit } = $props();
+  const tabs = [
+    ['base', 'settings', 'general'],
+    ['p0', 'player', 'joueur'],
+    ['p1', 'ghost', 'entite'],
+    ['p2', 'clipboard', 'lieu'],
+    ['saved', 'folder', 'profils'],
+  ];
 
   let loading = $state(false);
   let failed = $state(false);
@@ -23,7 +36,7 @@
   <div class="pTop">
     <div class="profileHeading">
       <small><i aria-hidden="true" class="inline-block size-2 rounded-full bg-mint"></i> {$tr("ProfileDialog.carnet_d_enquete")}</small>
-      <h2 id="profileTitle">{$tr("App.reglages_contrat")}</h2>
+      <Title id="profileTitle">{$tr("App.reglages_contrat")}</Title>
     </div>
     <button type="button" id="rewardBtn" aria-controls="rewardPage" aria-pressed="false">
       <span id="rewardSmall">{$tr("ProfileDialog.multiplicateur_estime")}</span><strong aria-live="polite" id="liveReward"
@@ -39,88 +52,19 @@
         <path d="M9 5l7 7-7 7" />
       </svg>
     </button>
-    <button id="pClose" aria-label="{$tr("ProfileDialog.fermer_reglages")}">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M6 6l12 12M6 18L18 6" />
-      </svg>
-    </button>
+    <CloseButton id="pClose" label={$tr('ProfileDialog.fermer_reglages')} />
   </div>
   <div class="pTabs" role="group" aria-label="{$tr("ProfileDialog.sections_du_profil")}">
-    <button data-screen="base" aria-controls="base">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path
-          d="M3 6h4m4 0h10M3 18h10m4 0h4M3 12h12m4 0h2M11 6a2 2 0 1 0-4 0 2 2 0 1 0 4 0M19 12a2 2 0 1 0-4 0 2 2 0 1 0 4 0M17 18a2 2 0 1 0-4 0 2 2 0 1 0 4 0"
-        />
-      </svg><span>{$tr("ProfileDialog.general")}</span>
-    </button>
-    <button data-screen="p0" aria-controls="p0">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M16 7a4 4 0 1 0-8 0 4 4 0 1 0 8 0M4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2" />
-      </svg><span>{$tr("ProfileDialog.joueur")}</span>
-    </button>
-    <button data-screen="p1" aria-controls="p1">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M4 21V10a8 8 0 0 1 16 0v11l-4-3-4 3-4-3-4 3ZM9 9v2m6-2v2" />
-      </svg><span>{$tr("ProfileDialog.entite")}</span>
-    </button>
-    <button data-screen="p2" aria-controls="p2">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M8 4H5v17h14V4h-3M8 3h8v4H8zM9 12h6m-6 4h4" />
-      </svg><span>{$tr("ProfileDialog.lieu")}</span>
-    </button>
-    <button data-screen="saved" aria-controls="saved">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M3 6a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v10H3zM3 11h18" />
-      </svg><span><span class="myPrefix">{$tr("ProfileDialog.mes")}{' '}</span>{$tr("ProfileDialog.profils")}</span><span id="savedNumber"></span>
-    </button>
+    {#each tabs as [id, icon, key]}
+      <button type="button" data-screen={id} aria-controls={id} aria-pressed={screen === id} onclick={() => onselect(id)}>
+        <Icon name={icon} />
+        <span>
+          {#if id === 'saved'}<span class="myPrefix">{$tr('ProfileDialog.mes')}{' '}</span>{/if}
+          {$tr('ProfileDialog.' + key)}
+        </span>
+        {#if id === 'saved'}<span id="savedNumber">{profiles.length}</span>{/if}
+      </button>
+    {/each}
     <div class="pContext">
       <small>{$tr("ProfileDialog.profil_en_cours")}</small><strong id="pCurrent"></strong><span id="pState"></span>
     </div>
@@ -186,7 +130,7 @@
         </label>
       </div>
       <p role="status" id="comparisonReward"></p>
-      <div id="rewardLeads" hidden></div>
+      <RewardRows rows={rewardLeads} suggestions {onedit} />
       <p id="rewardExplain"></p>
       <details class="rewardHelp">
         <summary>{$tr("ProfileDialog.comprendre_le_calcul")}</summary>
@@ -210,7 +154,7 @@
         </p>
       </details>
       <p>{$tr("ProfileDialog.choisis_une_ligne_pour_modifier_le")}</p>
-      <div id="rewardRows"></div>
+      <RewardRows rows={rewardRows} {onedit} />
     </div>
     <div id="saved" class="pPage" hidden>
       <button id="copyProfile">{$tr("ProfileDialog.creer_une_copie")}</button>
@@ -218,7 +162,7 @@
         {$tr("ProfileDialog.le_dernier_profil_utilise_se_recharge")}
       </p>
       <input type="hidden" hidden id="pick" />
-      <div id="savedCards" tabindex="-1"></div>
+      <SavedProfiles {profiles} {onaction} />
       <div class="actions">
         <button id="backup">{$tr("ProfileDialog.exporter_en_json")}</button><button id="restore">{$tr("ProfileDialog.importer_un_json")}</button><input
           id="upload"

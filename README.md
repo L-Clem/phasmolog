@@ -50,6 +50,7 @@ Phasmolog uses WebRTC with a STUN server. No TURN relay is configured, so some n
 | --- | --- |
 | `src/main.js` and `src/App.svelte` | Application startup and page layout |
 | `src/components/` | Svelte components and dialogs |
+| `src/components/ui/` | Reusable buttons, icons, headings, tags, dialog headers, and filters |
 | `src/theme.css` | Tailwind theme, including the high-contrast palette and responsive breakpoints |
 | `src/app.css` and `src/styles/` | Tailwind entry point, cascade layers, and shared component rules |
 | `src/ui/` | UI controllers, event handling, and DOM updates |
@@ -61,6 +62,12 @@ Phasmolog uses WebRTC with a STUN server. No TURN relay is configured, so some n
 | `src/rtc/` | WebRTC transport, session management, message validation, and change merging |
 
 Start in `src/domain/` when changing a deduction rule. To change how the result appears, look for the corresponding Svelte component and its controller in `src/ui/`. Keep DOM access out of the domain and networking modules.
+
+### Reusing controls
+
+Use `Button` for standard actions. Choose a `tone` for the action and a `shape` for its size. Buttons default to `type="button"`, so set `type="submit"` explicitly in forms. Give icon-only buttons a translated accessible name.
+
+`CloseButton` closes its nearest native dialog. `RemoveButton` accepts a translated `confirmation` for two-step removal and cancels that confirmation on blur. Keep shared investigation state in the controller and local interaction state in the component. Pass display data to Svelte through `view` and use callbacks for actions.
 
 ## Preview and verify a production build
 

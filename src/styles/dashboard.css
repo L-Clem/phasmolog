@@ -57,40 +57,11 @@ body main {
 #peerBadge:empty {
   @apply hidden;
 }
-.sessionBar #matchTracker .peerToolbar button {
-  @apply grid;
-  place-items: center;
-  flex: none;
-  @apply min-w-11.5 min-h-11.5 m-0 p-0 rounded-card touch-manipulation;
-}
-.sessionBar .peerToolbar button svg {
-  @apply block w-5.5 h-5.5 pointer-events-none;
-}
-.sessionBar #openProfiles,
-.sessionBar #peerOpen {
-  @apply text-aux bg-none bg-button border-stroke;
-}
-.sessionBar #matchToggle {
-  @apply text-on bg-none bg-chosen border-chosen;
-}
-#matchTracker[data-running] #matchToggle {
-  @apply text-chosen bg-none bg-soft;
-}
-#matchTracker[data-running] .playIcon,
-#matchTracker:not([data-running]) .pauseIcon {
-  @apply hidden;
-}
-.sessionBar .peerToolbar button:hover {
-  @apply border-chosen brightness-115;
-}
 #matchTracker .matchQuick {
   @apply grid grid-cols-2;
 }
 #matchTracker .matchQuick button {
   line-height: 1.25;
-}
-#matchTracker .matchQuick button[aria-pressed='true'] {
-  @apply border-chosen bg-none bg-soft text-chosen;
 }
 #matchTracker #matchHunt {
   border-color: #9e794e;

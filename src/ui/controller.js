@@ -11,18 +11,9 @@ const $ = (id) => document.getElementById(id);
 const val = (id) => $(id).value;
 
 export function start(view) {
-  let spy;
-  function panel(id) {
-    for (let b of document.querySelectorAll('nav button')) {
-      let on = b.dataset.panel === id;
-      b.setAttribute('aria-pressed', on);
-      $(b.dataset.panel).hidden = !on;
-    }
-  }
-  for (let b of document.querySelectorAll('nav button')) b.onclick = () => panel(b.dataset.panel);
   function plainRead(t) {
     let s = String(t ?? '').trim();
-    if (!s) return '';
+    if (!s) return [];
     s = s
       .replace(/santé mentale/gi, tr('controller.sanite'))
       .replace(/officielle disponible/gi, tr('controller.officielle_libre'))
@@ -39,7 +30,7 @@ export function start(view) {
       } else buf = buf ? buf + ' ' + p : p;
     }
     if (buf) paras.push(buf);
-    return paras.map((p) => '<p class="readPara">' + p + '</p>').join('');
+    return paras;
   }
   let states = {},
     seen = new Set();
@@ -56,7 +47,7 @@ export function start(view) {
       return journal.match;
     },
     get hideExpert() {
-      return hideExpert;
+      return view.hideExpert;
     },
   });
   const {
@@ -88,106 +79,46 @@ export function start(view) {
     target,
     fmt,
   } = rules;
-  let hideExpert = false;
   try {
-    hideExpert = localStorage.getItem('phasmo.hideExpert') === '1';
+    view.hideExpert = localStorage.getItem('phasmo.hideExpert') === '1';
   } catch {}
-  function renderSigns() {
-    let rows = [...seen].map((k) => lookup.get(k)).filter(decisive);
-    $('signFilters').hidden = !rows.length;
-    $('signFilters').innerHTML = rows.length
-      ? '<strong>' +
-        tr('controller.comportements_filtrants') +
-        '</strong>' +
-        rows
-          .map((x) => {
-            let reason = blockReason(x.id);
-            return (
-              '<button type="button" data-uncheck="' +
-              x.id +
-              '" aria-label="' +
-              tr('RoomDialog.retirer') +
-              ' ' +
-              escapeLabel(lessons.get(x.id).title) +
-              '"><span>' +
-              escapeLabel(lessons.get(x.id).title) +
-              '<small>' +
-              escapeLabel(reason ? tr('controller.en_pause') + ' ' + reason : signCaption(x)) +
-              ('</small></span><b aria-hidden="true">' + '×' + '</b></button>')
-            );
-          })
-          .join('')
-      : '';
+  function difficulty(check) {
+    return { expert: check.expert, filtering: decisive(check) || check.id === 'move' };
   }
-  $('signFilters').onclick = (e) => {
-    let btn = e.target.closest('[data-uncheck]');
-    if (!btn) return;
-    let id = btn.dataset.uncheck;
+  function renderSigns() {
+    view.signs = [...seen].map((id) => lookup.get(id)).filter(decisive).map((x) => {
+      const reason = blockReason(x.id);
+      return {
+        id: x.id,
+        title: lessons.get(x.id).title,
+        caption: reason ? tr('controller.en_pause') + ' ' + reason : signCaption(x),
+      };
+    });
+  }
+  function uncheck(id) {
     seen.delete(id);
     skip.delete('check:' + id);
     trail.length = 0;
     draw();
-    $('signFilters').querySelector?.('button')?.focus({ preventScroll: true });
-  };
-  function badge(x) {
-    return (
-      '<b class="difficulty' +
-      (x.expert ? ' ' + 'expert' : '') +
-      '">' +
-      (x.expert ? tr('Difficulty.expert') : tr('Difficulty.normal')) +
-      '</b>' +
-      (decisive(x) || x.id === 'move' ? '<b class="signTag">' + tr('Difficulty.filtrant') + '</b>' : '')
-    );
   }
-  const toggles = ['hideList', 'hideGuide', 'hideWiki'];
-  for (let id of toggles) {
-    $(id).checked = hideExpert;
-    $(id).onchange = () => {
-      hideExpert = $(id).checked;
-      for (let other of toggles) $(other).checked = hideExpert;
-      try {
-        localStorage.setItem('phasmo.hideExpert', hideExpert ? '1' : '0');
-      } catch {}
-      draw();
-      filter();
-      if (wiki.learn.open && !wiki.lessonId) wiki.lessonIndex();
-    };
+  function setExpertFilter(checked) {
+    view.hideExpert = checked;
+    try {
+      localStorage.setItem('phasmo.hideExpert', checked ? '1' : '0');
+    } catch {}
+    draw();
+    filter();
+    if (wiki.learn.open && !wiki.lessonId) wiki.lessonIndex();
   }
   function paintExclusions() {
-    let el = $('manualExclusions'),
-      n = dismissedGhosts.size;
-    el.hidden = !n;
-    el.innerHTML = n
-      ? '<strong>' +
-        tr('controller.exclusions_manuelles') +
-        ' ' +
-        n +
-        '</strong>' +
-        [...dismissedGhosts]
-          .map(
-            (name) =>
-              '<button type="button" data-restore="' +
-              name +
-              '" aria-label="' +
-              tr('restore') +
-              ' ' +
-              ghostName(name) +
-              '"><span aria-hidden="true">↶</span> ' +
-              ghostName(name) +
-              '</button>',
-          )
-          .join('') +
-        (n > 1 ? '<button type="button" data-all>' + tr('controller.tout_reintegrer') + '</button>' : '')
-      : '';
+    view.exclusions = [...dismissedGhosts];
   }
-  $('manualExclusions').onclick = (e) => {
-    let btn = e.target.closest('button');
-    if (!btn) return;
-    if (btn.dataset.restore) dismissedGhosts.delete(btn.dataset.restore);
+  function restore(name) {
+    if (name) dismissedGhosts.delete(name);
     else dismissedGhosts.clear();
     draw();
     moveFocus('result');
-  };
+  }
   function mindPercent(x) {
     return x === null ? '—' : Number(x.toFixed(2)).toLocaleString(locale()) + ' %';
   }
@@ -253,7 +184,7 @@ export function start(view) {
         checked,
         show,
         disabled: !checked && !!(blockReason(x.id) || (a.reason && !a.mimic)),
-        filtering: decisive(x) || x.id === 'move',
+        filtering: difficulty(x).filtering,
         detail:
           a.reason || checked || decisive(x)
             ? wiki.scopeText(x, a)
@@ -298,10 +229,7 @@ export function start(view) {
     draw();
   };
   $('proofResult').onclick = () => moveFocus('result');
-  $('toEntry').onclick = () => moveFocus('entryPanel');
-  $('toGuide').onclick = () => moveFocus('result');
-  $('jump').onclick = () => moveFocus($('cards').hidden ? 'result' : 'cards');
-  $('reset').onclick = () => {
+  function resetRound() {
     if (session.visiting) return;
     if (!confirm(tr('controller.commencer_une_nouvelle_enquete_les_indices'))) return;
     peerResetRound();
@@ -309,7 +237,7 @@ export function start(view) {
     rooms.resetRooms();
     journal.matchReset();
     resetGuide();
-    panel('proof');
+    view.panel = 'proof';
     states = {};
     held = {};
     contractSignature = '';
@@ -322,7 +250,7 @@ export function start(view) {
     $('groupCheck').value = '';
     filter();
     draw();
-  };
+  }
   const skip = new Set(),
     trail = [];
   function resetGuide() {
@@ -330,98 +258,28 @@ export function start(view) {
     trail.length = 0;
   }
   function hiddenNote() {
-    let n = hideExpert ? checks.filter((x) => x.expert && seen.has(x.id)).length : 0;
+    let n = view.hideExpert ? checks.filter((x) => x.expert && seen.has(x.id)).length : 0;
     return n ? ' · ' + tr('hiddenCount', { count: n }) : '';
   }
-  const guideIcon = (name) => {
-    const paths = {
-      skip: 'M5 12h14M13 6l6 6-6 6',
-      learn: 'M2 12Q12 -3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-      traits: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
-      retry: 'M3 12a9 9 0 1 0 2.4-6.2M3 4v6h6',
-      undo: 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 1 1 0 11H12',
-    };
-    return (
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
-      paths[name] +
-      '"/></svg>'
-    );
-  };
   function showGuide(r) {
     $('levelNote').textContent = hiddenNote().slice(3);
-    const q = rules.nextQuestionFor(r, { skip, rooms }),
-      c = r.length;
-    let html = '';
-    if (q) {
-      const [key, title, help, buttons] = q;
-      html =
-        '<h3>' +
-        (key.startsWith('check:')
-          ? '<span class="questionBadges">' + badge(lookup.get(key.slice(6))) + '</span>'
-          : '') +
-        title +
-        '</h3><p>' +
-        help +
-        '</p><div class="answers">' +
-        buttons
-          .map(
-            ([v, label, n]) =>
-              '<button data-q="' +
-              key +
-              '" data-a="' +
-              v +
-              '">' +
-              label +
-              (n === undefined ? '' : '<span>' + tr('removedCount', { count: n }) + '</span>') +
-              '</button>',
-          )
-          .join('') +
-        '</div><button class="link" data-q="' +
-        key +
-        '" data-a="skip">' +
-        guideIcon('skip') +
-        ('<span>' + tr('controller.passer_la_question') + '</span></button>');
-    } else if (c > 1)
-      html =
-        '<p>' +
-        tr('controller.aucune_autre_question_pour_departager_ces') +
-        (hideExpert ? ' ' + tr('controller.reaffiche_les_comportements_experts_pour_elargir') : '') +
-        '</p><button class="link" data-action="traits">' +
-        guideIcon('traits') +
-        ('<span>' + tr('controller.voir_les_comportements') + '</span></button>');
-    if (q && q[0].startsWith('check:'))
-      html +=
-        '<button class="link" data-action="learn" data-id="' +
-        q[0].slice(6) +
-        '">' +
-        guideIcon('learn') +
-        ('<span>' +
-          tr('controller.comment_le_detecter') +
-          '</span></button><button class="link" data-action="traits">') +
-        guideIcon('traits') +
-        ('<span>' + tr('controller.parcourir_les_observations') + '</span></button>');
-    if (skip.size && c > 1)
-      html +=
-        '<button class="link" data-action="retry">' +
-        guideIcon('retry') +
-        ('<span>' + tr('controller.revoir_les_questions_passees') + '</span></button>');
-    if (trail.length)
-      html +=
-        '<button class="link" data-action="undo">' +
-        guideIcon('undo') +
-        ('<span>' + tr('controller.annuler_la_derniere_reponse') + '</span></button>');
-    let toolsAt = html.indexOf('<button class="link"');
-    if (toolsAt >= 0)
-      html = html.slice(0, toolsAt) + '<div class="guideTools">' + html.slice(toolsAt) + '</div>';
-    $('guide').hidden = !html;
-    if ($('guide').innerHTML !== html) $('guide').innerHTML = html;
+    const q = rules.nextQuestionFor(r, { skip, rooms });
+    const lesson = q?.[0].startsWith('check:') ? q[0].slice(6) : null;
+    const check = lesson && lookup.get(lesson);
+    view.guide = {
+      question: q && {
+        key: q[0], title: q[1], help: q[2], buttons: q[3], lesson,
+        difficulty: check && difficulty(check),
+      },
+      showTraits: !q && r.length > 1,
+      hideExpert: view.hideExpert,
+      retry: skip.size > 0 && r.length > 1,
+      undo: trail.length > 0,
+    };
   }
-  $('guide').onclick = (e) => {
-    let btn = e.target.closest('button');
-    if (!btn) return;
-    let { q, a, action } = btn.dataset;
+  function answer({ q, a, action, id }) {
     if (action === 'learn') {
-      wiki.openLearn(btn.dataset.id);
+      wiki.openLearn(id);
       return;
     }
     if (action === 'traits') {
@@ -429,7 +287,8 @@ export function start(view) {
       $('groupCheck').value = '';
       $('search').value = '';
       filter();
-      panel('traits');
+      view.panel = 'traits';
+      flushSync();
       moveFocus('search');
       return;
     }
@@ -452,8 +311,9 @@ export function start(view) {
       trail.push(() => { $(q).value = old; });
     }
     draw();
+    flushSync();
     moveFocus($('guide').hidden ? 'result' : 'guide');
-  };
+  }
   let held = {},
     contractSignature = '';
   function syncEvidence() {
@@ -531,7 +391,7 @@ export function start(view) {
     );
     let hint = options.sort((a, b) => a.expert - b.expert || b.w - a.w)[0];
     return hint
-      ? { label: hint.label, expert: hint.expert, filtering: decisive(hint) || hint.id === 'move' }
+      ? { label: hint.label, ...difficulty(hint) }
       : null;
   }
   function draw() {
@@ -578,9 +438,6 @@ export function start(view) {
             : tr('controller.indices_incompatibles');
     $('proofResult').textContent = tr('controller.diagnostic') + ' ' + title;
     $('count').textContent = title;
-    $('jumpLabel').textContent = c ? tr('App.fiches') : tr('controller.conflit');
-    $('jumpCount').textContent = c || '';
-    $('jump').setAttribute('aria-label', c ? tr('controller.fiches') + c + ')' : tr('controller.conflit'));
     $('baseline').textContent =
       tr('controller.vitesse_standard_avant_detection') +
       ' ' +
@@ -676,7 +533,7 @@ export function start(view) {
     view.cards = r.map((g) => ({
       name: g.name,
       marked: marked(g.name),
-      info: isFriendly() ? '' : plainRead(g.info),
+      info: isFriendly() ? [] : plainRead(g.info),
       hint: liveHint(g),
       notes: g.notes.join(' · '),
       proofs: [...(g.code + (g.name === 'Le Mimic' ? 'o' : ''))]
@@ -836,8 +693,7 @@ export function start(view) {
     return hits;
   }
   function rewardCompare(r) {
-    $('rewardLeads').hidden = true;
-    $('rewardLeads').innerHTML = '';
+    view.rewardLeads = null;
     $('rewardSmall').textContent = r.zero.length
       ? tr('contracts.gain_nul')
       : r.missing.length
@@ -868,28 +724,11 @@ export function start(view) {
       : tr('controller.meme_multiplicateur');
     if (diff && !$('rewardPage').hidden && !r.missing.length) {
       const hits = singleLeads(capture(''), r.value + diff);
-      $('rewardLeads').hidden = false;
-      $('rewardLeads').innerHTML = hits.length
-        ? '<details open><summary>' +
-          tr('controller.ecart_possible_sur_un_seul_reglage') +
-          hits.length +
-          (')</summary><p>' + tr('controller.chaque_ligne_explique_a_elle_seule') + '</p>') +
-          hits
-            .map(
-              ([k, v]) =>
-                '<button class="costRow" data-edit="' +
-                k +
-                '"><span>' +
-                fieldName(k) +
-                '<small>' +
-                gameText(k, val(k)) +
-                ' → ' +
-                (k === 'chosen' && v !== 'Aléatoire' ? tr('contracts.entite_imposee') : gameText(k, v)) +
-                '</small></span><b>↗</b></button>',
-            )
-            .join('') +
-          '</details>'
-        : '<p>' + tr('controller.aucun_reglage_isole_ne_suffit_dans') + '</p>';
+      view.rewardLeads = hits.map(([k, v]) => ({
+        key: k, title: fieldName(k), effect: '↗',
+        detail: gameText(k, val(k)) + ' → ' +
+          (k === 'chosen' && v !== 'Aléatoire' ? tr('contracts.entite_imposee') : gameText(k, v)),
+      }));
     }
     out.textContent = diff
       ? tr('controller.ecart_de') +
@@ -942,18 +781,12 @@ export function start(view) {
               ? ' ' + tr('controller.minimum_0_00')
               : '');
     $('rewardExplain').textContent = note;
-    let html = '';
-    for (let row of r.rows) {
-      const { k, points, show, ratio, why, pending } = row;
-      if (['startSan', 'chosen', 'setup'].includes(k))
-        html +=
-          '<h3>' +
-          {
-            startSan: tr('ProfileDialog.joueur'),
-            chosen: tr('ProfileDialog.entite'),
-            setup: tr('ProfileDialog.lieu'),
-          }[k] +
-          '</h3>';
+    const headings = {
+      startSan: tr('ProfileDialog.joueur'),
+      chosen: tr('ProfileDialog.entite'),
+      setup: tr('ProfileDialog.lieu'),
+    };
+    view.rewardRows = r.rows.map(({ k, points, show, ratio, why, pending }) => {
       const effect = pending
         ? '?'
         : why === tr('contracts.gain_nul')
@@ -970,21 +803,11 @@ export function start(view) {
           : points > 0
             ? 'pos'
             : '';
-      html +=
-        '<button type="button" class="costRow" data-edit="' +
-        k +
-        '"><span>' +
-        fieldName(k) +
-        '<small>' +
-        escapeLabel(show && show !== p[k] ? show : gameText(k, p[k])) +
-        (why ? ' · ' + why : '') +
-        '</small></span><b class="' +
-        state +
-        '">' +
-        effect +
-        '</b></button>';
-    }
-    $('rewardRows').innerHTML = html;
+      return {
+        key: k, title: fieldName(k), heading: headings[k], effect, state,
+        detail: (show && show !== p[k] ? show : gameText(k, p[k])) + (why ? ' · ' + why : ''),
+      };
+    });
   }
   $('lobbyValue').oninput = () => rewardCompare(rewardFor(capture('')));
   $('rewardBtn').onclick = () => {
@@ -992,17 +815,14 @@ export function start(view) {
     refreshReward();
     moveFocus('rewardHead');
   };
-  $('rewardLeads').onclick = $('rewardRows').onclick = (e) => {
-    let btn = e.target.closest('[data-edit]');
-    if (!btn) return;
-    let k = btn.dataset.edit;
+  function editReward(k) {
     if (!+val('limit') && ['uvChance', 'uvTime'].includes(k)) k = 'limit';
     if (k === 'fusemap' && val('breaker') === 'Cassé') k = 'breaker';
     if (isFriendly() && ['factor', 'duration', 'grace', 'extend'].includes(k)) k = 'friendly';
     const el = $(k);
     chooseScreen(el.closest('.pPage').id);
     moveFocus(el.id);
-  };
+  }
   const profileSections = [
     [
       ['Tracker.sante_mentale', 'startSan meds drain'],
@@ -1350,13 +1170,14 @@ export function start(view) {
   }
 
   const wiki = setupWiki({
+    difficulty,
+    view,
     rules,
     $,
     val,
     plainRead,
     seen,
     dismissedGhosts,
-    badge,
     norm,
     updateGroups,
     skip,
@@ -1375,8 +1196,7 @@ export function start(view) {
       pending = '';
       info('');
     }
-    for (let b of profiles.querySelectorAll('[data-screen]'))
-      b.setAttribute('aria-pressed', String(b.dataset.screen === key));
+    view.screen = key;
     for (let screen of profiles.querySelectorAll('.pPage')) screen.hidden = screen.id !== key;
     $('pBody').scrollTop = 0;
     profiles.scrollTop = 0;
@@ -1386,20 +1206,18 @@ export function start(view) {
       current || $('mode').selectedOptions[0]?.textContent.trim() || tr('controller.personnalise');
     refreshReward();
   }
-  $('openProfiles').onclick = () => {
+  function openProfiles() {
     pending = '';
     $('lobbyValue').value = '';
     syncProfile();
     renderSaved();
     chooseScreen('base');
     profiles.showModal();
-  };
-  $('pClose').onclick = () => profiles.close();
+  }
   profiles.onclose = () => {
     pending = '';
     if (!temporary) info(dirty ? tr('controller.reglages_appliques_a_cette_enquete_profil') : '');
   };
-  for (let b of profiles.querySelectorAll('[data-screen]')) b.onclick = () => chooseScreen(b.dataset.screen);
   $('copyProfile').onclick = () => {
     pending = '';
     $('nickname').value = '';
@@ -1407,55 +1225,23 @@ export function start(view) {
     $('nickname').focus();
     info(tr('controller.choisis_un_nouveau_nom_pour_enregistrer'));
   };
-  const escapeLabel = (s) =>
-    String(s)
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;');
   function renderSaved() {
-    $('savedNumber').textContent = saved.length;
-    $('savedCards').innerHTML =
-      saved
-        .map(
-          (p, i) =>
-            '<div class="savedRow"><div><strong>' +
-            escapeLabel(p.name) +
-            '</strong>' +
-            (current === p.name
-              ? '<b> · ' + (dirty ? tr('controller.modifie') : tr('controller.actif')) + '</b>'
-              : '') +
-            '<p>' +
-            times(rewardFor(p).value) +
-            ' · ' +
-            tr('evidenceCount', { count: +p.limit }) +
-            ' · ' +
-            (p.friendly === 'Oui' ? tr('contracts.entite_amicale') : p.factor + ' %') +
-            (p.moon ? ' ' + tr('controller.lune_de_sang') : '') +
-            '</p></div><button data-action="load" data-index="' +
-            i +
-            '" aria-label="' +
-            tr('controller.charger') +
-            ' ' +
-            escapeLabel(p.name) +
-            ('">' + tr('controller.charger') + '</button><button data-action="remove" data-index="') +
-            i +
-            '" aria-label="' +
-            tr('Tracker.supprimer') +
-            ' ' +
-            escapeLabel(p.name) +
-            ('">' + tr('Tracker.supprimer') + '</button></div>'),
-        )
-        .join('') ||
-      '<div class="noProfiles">' + tr('controller.aucun_profil_enregistre_nomme_les_reglages') + '</div>';
+    view.profiles = saved.map((p) => ({
+      name: p.name,
+      active: current === p.name,
+      dirty,
+      summary: [
+        times(rewardFor(p).value),
+        tr('evidenceCount', { count: +p.limit }),
+        (p.friendly === 'Oui' ? tr('contracts.entite_amicale') : p.factor + ' %') +
+          (p.moon ? ' ' + tr('controller.lune_de_sang') : ''),
+      ].join(' · '),
+    }));
   }
-  $('savedCards').onclick = (e) => {
-    let b = e.target.closest('button[data-action]');
-    if (!b) return;
-    let p = saved[+b.dataset.index];
-    if (!p) return;
-    $('pick').value = p.name;
-    if (b.dataset.action === 'load') {
+  function profileAction(name, action) {
+    if (!saved.some((p) => p.name === name)) return;
+    $('pick').value = name;
+    if (action === 'load') {
       loadChosen();
       if (!pending) {
         chooseScreen('base');
@@ -1465,7 +1251,7 @@ export function start(view) {
       removeChosen();
       if (!pending) moveFocus('savedCards');
     }
-  };
+  }
 
   function moveFocus(id) {
     let el = $(id);
@@ -1476,23 +1262,14 @@ export function start(view) {
       });
     }
   }
-  if (typeof IntersectionObserver === 'function') {
-    const shortcuts = [...document.querySelectorAll('#mobileNav [data-target]')],
-      visible = new Map();
-    spy = new IntersectionObserver(
-      (entries) => {
-        for (let e of entries) visible.set(e.target.id, e.isIntersecting);
-        let on = shortcuts.find((b) => visible.get(b.dataset.target));
-        for (let b of shortcuts)
-          b === on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current');
-      },
-      { rootMargin: '-38% 0px -61% 0px' },
-    );
-    for (let b of shortcuts) spy.observe($(b.dataset.target));
+  function navigate(target) {
+    if (target === 'matchTracker') journal.matchOpen();
+    else moveFocus(target === 'cards' && $('cards').hidden ? 'result' : target);
   }
 
   // Recherche de la pièce favorite. Les notes locales ne pilotent jamais le solveur.
   const rooms = setupRooms({
+    view,
     rules,
     $,
     val,
@@ -1503,7 +1280,6 @@ export function start(view) {
     resetGuide,
     setProof,
     draw,
-    escapeLabel,
     moveFocus,
     peerChanged,
     get states() {
@@ -1541,7 +1317,7 @@ export function start(view) {
     matchSave: journal.matchSave,
     peerSetStatus,
     saveLocal() {
-      $('reset').disabled = true;
+      view.locked = true;
       return {
         state: peerSnapshot(),
         selected: rooms.roomSelected,
@@ -1556,7 +1332,7 @@ export function start(view) {
       rooms.roomSelected = local.selected;
       current = local.current;
       dirty = local.dirty;
-      $('reset').disabled = false;
+      view.locked = false;
       peerApply(local.state);
       rooms.roomSerial = local.roomSerial;
       refresh(current);
@@ -1665,11 +1441,10 @@ export function start(view) {
     $('peerStatus').textContent = message;
     $('peerStatus').toggleAttribute('data-error', error);
   }
-  $('peerOpen').onclick = () => {
+  function openTeam() {
     session.peerRender();
     $('peerDialog').showModal();
-  };
-  $('peerClose').onclick = () => $('peerDialog').close();
+  }
   $('peerInvite').onclick = session.invite;
   $('peerJoin').onclick = session.join;
   $('peerCancel').onclick = session.cancel;
@@ -1702,14 +1477,28 @@ export function start(view) {
     activeLanguage = code;
     queueMicrotask(() => {
       translateSettings();
-      rooms.translateSignals();
-      wiki.translateCategories();
       info('');
       updateBar();
       draw();
     });
   });
   return {
+    wiki,
+    answer,
+    navigate,
+    resetRound,
+    toggleClock: journal.toggleClock,
+    selectEvent: journal.selectEvent,
+    openProfiles,
+    openTeam,
+    uncheck,
+    restore,
+    setExpertFilter,
+    editReward,
+    removeRoom: rooms.removeRoom,
+    undoPass: rooms.undoPass,
+    profileAction,
+    chooseScreen,
     proof(k, v) {
       if (setProof(k, v)) {
         trail.length = 0;
@@ -1719,7 +1508,6 @@ export function start(view) {
     destroy() {
       unsubscribe();
       clearInterval(journal.clockTimer);
-      spy?.disconnect();
       session.destroy();
     },
   };

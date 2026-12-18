@@ -1,28 +1,19 @@
 <script>
+  import BehaviorFilters from './BehaviorFilters.svelte';
+  import ExpertFilter from './ui/ExpertFilter.svelte';
+  import Button from './ui/Button.svelte';
   import { translate as tr } from '../i18n/index.js';
   import { checks } from '../domain/catalog.js';
   import Difficulty from './Difficulty.svelte';
-  let { rows } = $props();
-  const groups = [...new Set(checks.map((x) => x.cat))];
+  let { rows, expertFilter, hidden } = $props();
 </script>
 
-<section hidden id="traits" tabindex="-1" aria-label={$tr("App.comportements")}>
-  <label class="levelFilter"><input type="checkbox" id="hideList" />{$tr("App.masquer_les_comportements_experts")}</label>
+<section {hidden} id="traits" tabindex="-1" aria-label={$tr("App.comportements")}>
+  <ExpertFilter id="hideList" {...expertFilter} />
   <p>
     <strong>{$tr("Difficulty.normal")}</strong> {$tr("TraitsPanel.tu_le_vois_ou_l_entends")}<br /><strong>{$tr("Difficulty.expert")}</strong> {$tr("TraitsPanel.il_faut_mesurer_chronometrer_ou_comparer")}
   </p>
-  <div class="grid grid-cols-2 gap-2 [&>select]:min-w-0 [&>select]:text-ellipsis">
-    <select id="scope" aria-label="{$tr("TraitsPanel.perimetre_des_tests")}">
-      <option value="">{$tr("BehaviorDialog.pistes_restantes")}</option><option value="all">{$tr("TraitsPanel.tous_les_tests")}</option><option
-        value="picked"
-      >
-        {$tr("BehaviorDialog.observations_cochees")}
-      </option>
-    </select>
-    <select id="groupCheck" aria-label="{$tr("TraitsPanel.categorie_de_comportement")}">
-      <option value="">{$tr("TraitsPanel.tous_les_themes")}</option>{#each groups as group}<option value={group}>{$tr('category.' + group)}</option>{/each}
-    </select>
-  </div>
+  <BehaviorFilters />
   <input
     type="search"
     id="search"
@@ -41,7 +32,7 @@
               {row.detail}
             </small>
           </span>
-        </label><button data-lesson={check.id} aria-label="{$tr("TraitsPanel.fiche")} {$tr('sign.' + check.id)}">{$tr("TraitsPanel.fiche_2")}</button>
+        </label><Button shape="compact" data-lesson={check.id} aria-label="{$tr("TraitsPanel.fiche")} {$tr('sign.' + check.id)}">{$tr("TraitsPanel.fiche_2")}</Button>
       </div>
     {/each}
   </div>

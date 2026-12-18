@@ -70,16 +70,6 @@ select:hover {
   outline: 2px solid var(--color-gold);
   outline-offset: 2px;
 }
-#reset {
-  @apply flex items-center gap-2;
-  padding: 5px 13px;
-  background: #13262a;
-  color: #cce9df;
-  border-color: #416061;
-}
-#reset span {
-  font-size: 1.1875rem;
-}
 section,
 .frame {
   @apply min-w-0 border border-line;
@@ -308,9 +298,6 @@ a {
   }
   select {
     @apply p-1.5;
-  }
-  #reset {
-    @apply text-body;
   }
   .row svg {
     @apply h-4.5;
@@ -938,11 +925,6 @@ body:has(#profiles[open]) {
     normal 1.875rem Georgia,
     serif;
   color: #fff4db;
-}
-#pClose {
-  font-size: 1.625rem;
-  line-height: 1;
-  @apply w-10.5 h-10.5 p-0;
 }
 .pTabs {
   @apply flex gap-1 pt-4;

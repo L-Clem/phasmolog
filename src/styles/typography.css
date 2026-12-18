@@ -2,7 +2,7 @@ body {
   @apply font-sans;
 }
 body
-  :is(small, footer, .tag, .num, .cam, #progress, #total, #list article p span, .wchips span, .difficulty) {
+  :is(small, footer, .tag, .num, .cam, #progress, #total, #list article p span, .wchips span) {
   @apply font-sans;
 }
 main section h2,
@@ -78,7 +78,7 @@ body :is(#wiki, #learn, #profiles) {
 body :is(button, select, input:not([type='checkbox']), textarea) {
   @apply rounded-control;
 }
-body :is(#list article p span, .wchips span, .difficulty) {
+body :is(#list article p span, .wchips span) {
   @apply rounded-tag;
 }
 #entryPanel > nav {

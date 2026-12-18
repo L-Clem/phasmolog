@@ -1,79 +1,28 @@
 <script>
+  import SessionToolbar from './SessionToolbar.svelte';
+  import Button from './ui/Button.svelte';
+  import Icon from './ui/Icon.svelte';
+  import RemoveButton from './ui/RemoveButton.svelte';
+  import Title from './ui/Title.svelte';
   import { translate as tr } from '../i18n/index.js';
   import { matchTime } from '../domain/journal.js';
   import HuntPanel from './HuntPanel.svelte';
-  let { rows } = $props();
+  let { rows, clock, locked, expanded = $bindable(), newEvent, onselect,
+    onteam, ontoggle, onsettings, onreset } = $props();
 </script>
 
 <div class="sessionBar">
   <div id="matchTracker">
-    <button type="button" id="matchJump" aria-expanded="false" aria-controls="matchBody">
+    <button type="button" id="matchJump" aria-expanded={expanded} aria-controls="matchBody" onclick={() => expanded = !expanded}>
       <span class="sessionTitle">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M9 2h6m-3 0v3m6 2 2-2M12 9v4l3 2M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0" />
-        </svg>{$tr("App.suivi_de_partie")}
+        <Icon name="clock" />{$tr("App.suivi_de_partie")}
       </span><time id="matchClock" datetime="PT0S">00:00</time><span id="matchState">{$tr("Tracker.pret")}</span><span
         class="matchChevron"
         aria-hidden="true"
       ></span>
     </button>
-    <div class="peerToolbar">
-      <button id="peerOpen" type="button" aria-haspopup="dialog" aria-controls="peerDialog"
-        aria-label="{$tr("TeamDialog.partie_en_equipe")}" title="{$tr("TeamDialog.partie_en_equipe")}">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path
-            d="M15 20v-2a6 5 0 0 0-12 0v2M12.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 7m1 3q4 1 4 5"
-          />
-        </svg>
-      </button>
-      <span id="peerBadge" role="status"></span>
-      <button id="matchToggle" type="button" aria-label="{$tr("Tracker.demarrer_le_chrono")}" title="{$tr("Tracker.demarrer_le_chrono")}">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
-          <path class="playIcon" d="M6 4.8a1.5 1.5 0 0 1 2.26-1.3l12 7.2a1.5 1.5 0 0 1 0 2.6l-12 7.2A1.5 1.5 0 0 1 6 19.2Z" />
-          <g class="pauseIcon">
-            <rect x="5" y="4" width="5" height="16" rx="1.25" />
-            <rect x="14" y="4" width="5" height="16" rx="1.25" />
-          </g>
-        </svg>
-      </button>
-      <button id="reset" type="button" aria-label="{$tr("Tracker.nouvelle_enquete")}" title="{$tr("Tracker.nouvelle_enquete")}">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linejoin="round"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <path d="M3 11a9 9 0 1 1 2 7M3 4v7h7" />
-        </svg>
-      </button>
-      <button id="openProfiles" type="button" aria-haspopup="dialog" aria-controls="profiles"
-        aria-label="{$tr("App.reglages_contrat")}" title="{$tr("App.reglages_contrat")}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-          <path d="M2 6h4m4 0h12M2 12h12m4 0h4M2 18h6m4 0h10" />
-          <circle cx="8" cy="6" r="2" /><circle cx="16" cy="12" r="2" /><circle cx="10" cy="18" r="2" />
-        </svg>
-      </button>
-    </div>
-    <div class="matchBody" id="matchBody" hidden>
+    <SessionToolbar {clock} {locked} {onteam} {ontoggle} {onsettings} {onreset} />
+    <div class="matchBody" id="matchBody" hidden={!expanded}>
       <div class="matchLayout">
         <div class="matchEntry">
           <div class="matchClockActions">
@@ -83,13 +32,15 @@
             {$tr("Tracker.chasse_en_cours")} <time id="matchHuntClock" datetime="PT0S">00:00</time>
           </p>
           <div class="matchQuick" role="group" aria-label="{$tr("Tracker.ajouter_au_journal")}">
-            <button type="button" data-match-new="sanity">{$tr("Tracker.sante_mentale")}</button>
-            <button type="button" data-match-new="sighting">{$tr("Tracker.apparition")}</button>
-            <button type="button" data-match-new="incense">{$tr("Tracker.encens")}</button>
-            <button type="button" data-match-new="hunt">{$tr("Tracker.chasse_passee")}</button>
+            {#each [['sanity', 'sante_mentale'], ['sighting', 'apparition'], ['incense', 'encens'], ['hunt', 'chasse_passee']] as [kind, key]}
+              <Button data-match-new={kind} tone={newEvent === kind ? 'active' : 'default'}
+                aria-pressed={newEvent === kind} onclick={(event) => onselect(kind, event.currentTarget)}>
+                {$tr('Tracker.' + key)}
+              </Button>
+            {/each}
           </div>
           <form id="matchForm" hidden>
-            <h2 id="matchFormTitle" tabindex="-1">{$tr("Tracker.ajouter_un_evenement")}</h2>
+            <Title id="matchFormTitle" tabindex="-1">{$tr("Tracker.ajouter_un_evenement")}</Title>
             <div class="matchFields">
               <label for="matchAt">
                 {$tr("Tracker.temps_ecoule_mm_ss")}<input
@@ -157,16 +108,16 @@
             </label>
             <p id="matchFormError" role="alert" hidden></p>
             <div class="matchFormActions">
-              <button type="submit" id="matchSave">{$tr("ProfileDialog.enregistrer")}</button><button type="button" id="matchCancel">
+              <Button tone="primary" type="submit" id="matchSave">{$tr("ProfileDialog.enregistrer")}</Button><Button id="matchCancel">
                 {$tr("Tracker.annuler")}
-              </button>
+              </Button>
             </div>
           </form>
           <p id="matchFeedback" role="status"></p>
         </div>
         <div class="matchJournal @container">
           <div class="matchJournalHead">
-            <h2>{$tr("Tracker.historique")}</h2>
+            <Title>{$tr("Tracker.historique")}</Title>
             <label for="matchCategory" class="matchCategory @max-[19rem]:w-full @max-[19rem]:[&_select]:w-full">
               <span class="sr-only">{$tr("Tracker.type_d_evenement_affiche")}</span><select id="matchCategory">
                 <option value="">{$tr("Tracker.tous_les_evenements")}</option><option value="hunt">{$tr("Tracker.chasses")}</option><option
@@ -200,22 +151,18 @@
                     </p>{/if}
                 </div>
                 <div class="matchRowActions flex justify-end gap-1.5 self-center @max-[43rem]:grid @max-[43rem]:grid-cols-[auto_auto] @max-[43rem]:justify-stretch @max-[31rem]:col-span-full @max-[31rem]:grid-cols-2">
-                  {#if labels.length || event.enabled}<button
-                      type="button"
+                  {#if labels.length || event.enabled}<Button shape="row" tone={event.enabled ? 'active' : 'default'}
                       class="@max-[43rem]:col-span-full" data-match-action="filter"
                       aria-pressed={event.enabled}
                     >
                       {event.enabled ? $tr("Tracker.retirer_le_filtre") : $tr("Tracker.utiliser_pour_filtrer")}
-                    </button>{/if}
-                  {#each [$tr("Tracker.modifier"), $tr("Tracker.supprimer")] as action, i}
-                    <button
-                      type="button"
-                      data-match-action={i ? 'delete' : 'edit'}
-                      aria-label="{action} {title.toLowerCase()} {$tr("Tracker.a")} {matchTime(event.at)}"
-                    >
-                      {action}
-                    </button>
-                  {/each}
+                    </Button>{/if}
+                  <Button shape="row" data-match-action="edit"
+                    aria-label="{$tr('Tracker.modifier')} {title.toLowerCase()} {$tr('Tracker.a')} {matchTime(event.at)}">
+                    {$tr('Tracker.modifier')}
+                  </Button>
+                  <RemoveButton shape="row" data-match-action="delete"
+                    label="{$tr('Tracker.supprimer')} {title.toLowerCase()} {$tr('Tracker.a')} {matchTime(event.at)}" />
                 </div>
               </li>
             {/each}

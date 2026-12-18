@@ -61,11 +61,6 @@ body #roomsDialog[open] {
   @apply mt-1;
   font: 700 1.65rem/1.2 var(--font-sans);
 }
-#roomsDialog #roomsClose {
-  @apply rounded-full w-11 h-11 p-0;
-  flex: none;
-  font-size: 1.5rem;
-}
 #roomScroll {
   @apply overflow-auto;
   overscroll-behavior: contain;
@@ -219,12 +214,6 @@ body #roomsDialog[open] {
 }
 #roomSignals label.roomPaused span:before {
   content: var(--paused-label, 'En pause · ');
-}
-#roomsDialog #roomDelete {
-  color: #ffbcb0;
-  @apply text-detail;
-  background: #2c2024;
-  border-color: #79534d;
 }
 #roomProof {
   @apply w-full mt-2.5;

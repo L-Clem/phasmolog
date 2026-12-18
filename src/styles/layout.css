@@ -252,13 +252,6 @@ body #cards {
   @apply block;
   margin: 5px 0 0;
 }
-.difficulty {
-  @apply text-label;
-  line-height: 1.45;
-  padding: 1px 7px;
-  letter-spacing: 0;
-  @apply rounded-md;
-}
 #guide .questionBadges {
   @apply flex items-center gap-1.5 mb-2;
 }
@@ -473,9 +466,6 @@ body #profiles .pTabs button:last-child {
 /* Tableau de bord (PC) et raccourcis (mobile) */
 #jumpCount:empty {
   @apply hidden;
-}
-#reset span {
-  font: inherit;
 }
 ::selection {
   background: #9ceacd55;

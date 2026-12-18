@@ -1,7 +1,7 @@
 import { tr, locale } from '../i18n/index.js';
 import { roomKinds } from '../domain/catalog.js';
 export function setupRooms(context) {
-  const { $, val, seen, norm, skip, trail, resetGuide, setProof, draw, escapeLabel, moveFocus, peerChanged } =
+  const { $, val, seen, norm, skip, trail, resetGuide, setProof, draw, moveFocus, peerChanged } =
     context;
   const {
     signPool,
@@ -17,8 +17,7 @@ export function setupRooms(context) {
   let roomBook = [],
     roomSelected = 0,
     roomSerial = 0,
-    roomPast = [],
-    roomRemoving = 0;
+    roomPast = [];
 
   let favoriteKnown = false,
     favoriteId = 0,
@@ -37,13 +36,10 @@ export function setupRooms(context) {
     $('favFound').checked = found;
     $('favOptions').hidden = !found;
     $('favWhere').hidden = !roomBook.length;
-    let options =
-      '<option value="0">' +
-      tr('rooms.nom_non_precise') +
-      '</option>' +
-      roomBook.map((x) => '<option value="' + x.id + '">' + escapeLabel(x.name) + '</option>').join('');
-    if ($('favRoom').innerHTML !== options) $('favRoom').innerHTML = options;
-    $('favRoom').value = String(current?.id || 0);
+    context.view.favorite = {
+      id: current?.id || 0,
+      choices: roomBook.map(({ id, name }) => ({ id, name })),
+    };
     $('favNatural').disabled = !mayMove;
     $('favNatural').hidden = !mayMove && !moved;
     $('favPaw').hidden = !paw && kind !== 'paw';
@@ -101,7 +97,6 @@ export function setupRooms(context) {
     else seen.delete('move');
     skip.delete('check:move');
     trail.length = 0;
-    roomRemoving = 0;
     draw();
   }
   $('favFound').onchange = () =>
@@ -127,7 +122,7 @@ export function setupRooms(context) {
     favoriteChange = 'unknown';
     seen.delete('move');
     roomBook = [];
-    roomSelected = roomSerial = roomRemoving = 0;
+    roomSelected = roomSerial = 0;
     roomPast = [];
     $('roomTemp').setCustomValidity('');
     $('roomName').value = $('roomTemp').value = $('roomFeedback').textContent = '';
@@ -283,24 +278,11 @@ export function setupRooms(context) {
     $('roomNext').textContent = tip;
     $('roomIntroLast').textContent = test;
     let selected = ranked.find((x) => x.id === roomSelected);
-    $('roomRanks').innerHTML = ranked
-      .map(
-        (x) =>
-          '<button type="button" data-place="' +
-          x.id +
-          '" aria-pressed="' +
-          (x.id === roomSelected) +
-          '"><strong>' +
-          (favoriteId === x.id ? '<span class="favTag">✓</span>' : '') +
-          escapeLabel(x.name) +
-          '</strong><span>' +
-          (x.temps.length ? roomNumber(x.temps.at(-1)) : '—') +
-          '</span><small>' +
-          roomLabel(x) +
-          (x.paused ? ' ' + tr('rooms.indice_en_pause') : '') +
-          '</small></button>',
-      )
-      .join('');
+    context.view.rooms = ranked.map((x) => ({
+      id: x.id, name: x.name, selected: x.id === roomSelected, favorite: x.id === favoriteId,
+      temperature: x.temps.length ? roomNumber(x.temps.at(-1)) : '—',
+      summary: roomLabel(x) + (x.paused ? ' ' + tr('rooms.indice_en_pause') : ''),
+    }));
     $('roomIntro').hidden = !!ranked.length || found;
     $('roomNext').hidden = !$('roomIntro').hidden;
     $('roomEditor').hidden = !selected;
@@ -337,66 +319,25 @@ export function setupRooms(context) {
       tr('rooms.un_nouveau_passage_archive_les_notes');
     $('roomPhase').hidden = !ranked.length && !roomPast.length;
     $('roomAgain').disabled = !ranked.some((x) => x.temps.length || x.checks.length);
-    $('roomPast').innerHTML =
-      roomPast
-        .map(
-          (a, i) =>
-            '<details><summary>' +
-            tr('rooms.passage') +
-            ' ' +
-            (i + 1) +
-            ' · ' +
-            escapeLabel(a.title) +
-            '</summary>' +
-            a.rooms
-              .map(
-                (x) => '<p><strong>' + escapeLabel(x.name) + '</strong> · ' + escapeLabel(x.summary) + '</p>',
-              )
-              .join('') +
-            '</details>',
-        )
-        .reverse()
-        .join('') +
-      (roomPast.length &&
+    context.view.history = roomPast.map(({ title, rooms }) => ({ title, rooms })).reverse();
+    context.view.canUndo = roomPast.length > 0 &&
       !ranked.some((x) => x.temps.length || x.checks.length) &&
       roomPast.at(-1).book.length === roomBook.length &&
-      roomBook.every((x, i) => x.id === roomPast.at(-1).book[i].id)
-        ? '<button id="roomUndoPass" type="button">' +
-          tr('rooms.restaurer_le_passage_precedent') +
-          '</button>'
-        : '');
+      roomBook.every((x, i) => x.id === roomPast.at(-1).book[i].id);
+    context.view.roomId = selected?.id;
     if (!selected) return;
     let x = selected;
     $('roomEditing').textContent = x.name;
-    $('roomDelete').textContent =
-      roomRemoving === x.id ? tr('rooms.confirmer_le_retrait') : tr('RoomDialog.retirer');
-    for (let [k] of roomKinds) {
-      let input = $('rs_' + k);
-      input.checked = x.checks.includes(k);
-      input.parentElement.hidden = r[k] === false && !input.checked;
-      input.parentElement.classList.toggle('roomPaused', r[k] === false);
-    }
+    context.view.signals = {
+      checked: [...x.checks],
+      paused: roomKinds.map(([key]) => key).filter((key) => r[key] === false),
+    };
     $('roomProof').hidden =
       conflict ||
       !x.direct.includes('orb') ||
       context.states.o === 1 ||
       !proofActions(+val('limit'), 'o').yes;
-    $('roomTemps').innerHTML = x.temps
-      .map(
-        (v, i) =>
-          '<button data-reading="' +
-          i +
-          '" type="button" aria-label="' +
-          tr('removeTemp') +
-          ' ' +
-          (i + 1) +
-          (' ' + tr('rooms.de') + ' ') +
-          roomNumber(v) +
-          '">' +
-          roomNumber(v) +
-          (' ' + '×' + '</button>'),
-      )
-      .join('');
+    context.view.readings = x.temps.map((v) => roomNumber(v));
     $('thermoTip').textContent =
       (val('breaker') === 'Cassé'
         ? tr('rooms.disjoncteur_casse') + ' '
@@ -407,33 +348,8 @@ export function setupRooms(context) {
       (x.temps.length ? ' ' + tr('rooms.touche_une_mesure_pour_la_retirer') : '');
   }
 
-  function translateSignals() {
-    $('roomSignals').innerHTML = roomKinds
-      .map(
-        ([k, label, help], i) =>
-          (i === 0
-            ? '<h4>' + tr('rooms.localisation_directe') + '</h4>'
-            : i === 2
-              ? '<h4>' + tr('rooms.indices_a_recouper') + '</h4>'
-              : i === 5
-                ? '<h4>' + tr('rooms.presence_uniquement') + '</h4>'
-                : '') +
-          '<label><input id="rs_' +
-          k +
-          '" type="checkbox" value="' +
-          k +
-          '"><span>' +
-          tr(label) +
-          '<small>' +
-          tr(help) +
-          '</small></span></label>',
-      )
-      .join('');
-  }
-  translateSignals();
   function roomFocus(id) {
     roomSelected = id;
-    roomRemoving = 0;
     $('roomTemp').value = '';
     $('roomTemp').setCustomValidity('');
     $('roomFeedback').textContent = '';
@@ -442,7 +358,6 @@ export function setupRooms(context) {
     else moveFocus('roomName');
   }
   $('findRoom').onclick = () => {
-    roomRemoving = 0;
     roomDisplay();
     $('roomsDialog').showModal();
     $('roomScroll').scrollTop = 0;
@@ -452,7 +367,6 @@ export function setupRooms(context) {
     $('roomScroll').scrollTop = 0;
     $('roomReport').focus({ preventScroll: true });
   };
-  $('roomsClose').onclick = () => $('roomsDialog').close();
   $('roomForm').onsubmit = (e) => {
     e.preventDefault();
     let name = val('roomName').trim().replace(/\s+/g, ' ');
@@ -472,24 +386,18 @@ export function setupRooms(context) {
     let b = e.target.closest('[data-place]');
     if (b) roomFocus(+b.dataset.place);
   };
-  $('roomDelete').onclick = () => {
-    if (!roomSelected) return;
-    if (roomRemoving !== roomSelected) {
-      roomRemoving = roomSelected;
-      roomDisplay();
-      return;
-    }
+  function removeRoom(id) {
+    if (!id || id !== roomSelected) return;
     if (roomSelected === favoriteId) favoriteId = 0;
     roomBook = roomBook.filter((x) => x.id !== roomSelected);
     roomFocus(roomBook[0]?.id || 0);
-  };
+  }
   $('roomSignals').onchange = (e) => {
     let x = currentRoom(),
       k = e.target.value;
     if (!x || !roomKinds.some((a) => a[0] === k)) return;
     x.checks = x.checks.filter((t) => t !== k);
     if (e.target.checked && roomRules()[k] !== false) x.checks.push(k);
-    roomRemoving = 0;
     roomDisplay();
   };
   $('roomProof').onclick = () => {
@@ -520,7 +428,6 @@ export function setupRooms(context) {
     }
     x.temps.push(v);
     $('roomTemp').value = '';
-    roomRemoving = 0;
     roomDisplay();
   };
   $('roomTemps').onclick = (e) => {
@@ -550,20 +457,17 @@ export function setupRooms(context) {
     roomFocus(roomSelected);
     $('roomScroll').scrollTop = 0;
   };
-  $('roomPast').onclick = (e) => {
-    if (
-      e.target.id !== 'roomUndoPass' ||
-      !roomPast.length ||
-      roomBook.some((x) => x.temps.length || x.checks.length)
-    )
-      return;
+  function undoPass() {
+    if (!context.view.canUndo || !roomPast.length) return;
     let a = roomPast.pop();
     roomBook = a.book;
     roomFocus(a.selected);
     $('roomScroll').scrollTop = 0;
-  };
+  }
 
   return {
+    removeRoom,
+    undoPass,
     get roomBook() {
       return roomBook;
     },
@@ -606,7 +510,6 @@ export function setupRooms(context) {
     set favoriteChange(value) {
       favoriteChange = value;
     },
-    translateSignals,
     resetRooms,
     roomDisplay,
   };
