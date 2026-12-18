@@ -2,8 +2,6 @@
   import Paragraphs from './ui/Paragraphs.svelte';
   import Tag from './ui/Tag.svelte';
   import Button from './ui/Button.svelte';
-  import Icon from './ui/Icon.svelte';
-  import RemoveButton from './ui/RemoveButton.svelte';
   import { translate as tr } from '../i18n/index.js';
   import Difficulty from './Difficulty.svelte';
   let { ghost } = $props();
@@ -29,22 +27,21 @@
     <p class="readPara meta">{$tr("GhostCard.aucun_test_precis_avec_ces_filtres")}</p>
   {/if}
   <div class="reason">{ghost.notes}</div>
-  <div class="entityActions @container grid grid-cols-[repeat(2,minmax(0,8rem))] justify-between gap-2 border-t border-line pt-2.5">
-    <Button shape="row"
+  <div class="entityActions @container flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+    <Button
       type="button"
-      tone="muted" class="readWiki whitespace-nowrap"
+      variant="link" icon="arrow" iconPosition="end" class="readWiki px-2.5 @max-[16rem]:[&_svg]:hidden"
       aria-label="{$tr('GhostCard.ouvrir_la_fiche')} · {$tr('ghost.' + ghost.name)}"
     >
       {$tr('GhostCard.ouvrir_la_fiche')}
-      <Icon name="arrow" size={16} class="@max-[16rem]:hidden" />
     </Button>
-    <RemoveButton dismiss shape="row"
+    <Button variant="exclude" icon="close"
       type="button"
-      class="dismissGhost justify-self-end"
+      class="dismissGhost px-2.5 @max-[16rem]:[&_svg]:hidden"
       data-dismiss={ghost.name}
       label="{$tr("GhostCard.exclure")} {$tr('ghost.' + ghost.name)} {$tr("GhostCard.du_diagnostic")}"
     >
       {$tr("GhostCard.exclure")}
-    </RemoveButton>
+    </Button>
   </div>
 </article>

@@ -6,4 +6,4 @@
   }
 </script>
 
-<Button {id} aria-label={label} title={label} icon="close" shape="round" tone="muted" onclick={close} />
+<Button {id} {label} icon="close" variant="ghost" onclick={close} />

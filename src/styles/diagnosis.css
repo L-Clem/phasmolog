@@ -1,12 +1,3 @@
-html:not(.highContrast) #ev .row button.out:enabled {
-  @apply bg-none bg-transparent;
-  color: var(--color-danger-ink);
-  border-color: #84585e;
-}
-html:not(.highContrast) #ev .row button.out:enabled:is(:hover, [aria-pressed='true']) {
-  background: #562e34;
-  border-color: var(--color-danger-line);
-}
 @media (pointer: coarse) {
   #list .entityActions button {
     @apply relative;

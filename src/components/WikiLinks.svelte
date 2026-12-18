@@ -14,9 +14,9 @@
     {$tr('Header.wiki')}
   </span>
   {#each links as link (link.id)}
-    <Button id={link.id} icon={link.icon} onclick={link.open} aria-haspopup="dialog" aria-controls={link.dialog}
+    <Button variant="link" id={link.id} icon={link.icon} onclick={link.open} aria-haspopup="dialog" aria-controls={link.dialog}
       aria-label="{link.label} {$tr('Header.wiki_2')}"
-      class="text-body [&_svg]:text-aux max-header:flex-auto max-header:p-1.5 max-header:text-sm max-compact:flex-col max-compact:gap-1 max-compact:text-xs">
+      class="px-3 max-header:flex-auto max-header:p-1.5 max-header:text-sm max-compact:flex-col max-compact:gap-1 max-compact:text-xs">
       {link.label}
     </Button>
   {/each}

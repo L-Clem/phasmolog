@@ -1,18 +1,19 @@
 <script>
   import { translate as tr } from '../i18n/index.js';
   import Difficulty from './Difficulty.svelte';
-  import Icon from './ui/Icon.svelte';
+  import Button from './ui/Button.svelte';
   let { guide, onanswer } = $props();
   const question = $derived(guide.question);
   const hasTools = $derived(question || guide.showTraits || guide.retry || guide.undo);
 </script>
 
 {#snippet tool(action, label)}
-  <button type="button" class="link inline-flex items-center gap-2" data-action={action}
+  <Button type="button" variant={action === 'learn' || action === 'traits' ? 'link' : 'ghost'}
+    icon={action} class="whitespace-normal px-2" data-action={action}
     data-id={action === 'learn' ? question?.lesson : undefined}
     onclick={() => onanswer({ action, id: question?.lesson })}>
-    <Icon name={action} /><span>{label}</span>
-  </button>
+    <span>{label}</span>
+  </Button>
 {/snippet}
 
 <div id="guide" tabindex="-1" role="group" aria-label={$tr('App.question_de_diagnostic')} hidden={!hasTools}>
@@ -24,11 +25,11 @@
     <p>{question.help}</p>
     <div class="answers">
       {#each question.buttons as [value, label, count]}
-        <button type="button" data-q={question.key} data-a={value}
+        <Button variant={value === 'yes' ? 'select' : 'neutral'} class="flex-col gap-1 px-2 whitespace-normal" data-q={question.key} data-a={value}
           onclick={() => onanswer({ q: question.key, a: String(value) })}>
           {label}
           {#if count !== undefined}<span>{$tr('removedCount', { count })}</span>{/if}
-        </button>
+        </Button>
       {/each}
     </div>
   {:else if guide.showTraits}
@@ -40,10 +41,10 @@
   {#if hasTools}
     <div class="guideTools">
       {#if question}
-        <button class="link" type="button" data-q={question.key} data-a="skip"
+        <Button variant="ghost" icon="arrow" class="whitespace-normal px-2" data-q={question.key} data-a="skip"
           onclick={() => onanswer({ q: question.key, a: 'skip' })}>
-          <Icon name="arrow" /><span>{$tr('controller.passer_la_question')}</span>
-        </button>
+          <span>{$tr('controller.passer_la_question')}</span>
+        </Button>
       {/if}
       {#if question?.lesson}
         {@render tool('learn', $tr('controller.comment_le_detecter'))}

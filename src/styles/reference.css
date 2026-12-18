@@ -214,11 +214,11 @@ body #wiki .whead .top:has(#wikiBack:not([hidden])) {
   #wiki .wchecks .lessonLink {
     @apply mb-2.5;
   }
-  #roomsDialog #roomPhase .top {
+  #roomsDialog :is(#roomPhase, #roomEditor) .top {
     @apply grid-cols-1;
   }
   #roomsDialog #roomEditor .top button {
-    max-width: 7rem;
+    @apply w-full;
   }
   body :is(#wiki, #learn, #roomsDialog) :is(#wikiTitle, #learnTitle, #roomHeading) {
     font-size: 1.18rem;

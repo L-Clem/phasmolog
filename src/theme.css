@@ -26,6 +26,11 @@
   --color-muted: #b7c8ce;
   --color-stroke: #506570;
   --color-line: #324650;
+  --color-option: #16252d;
+  --color-rejected: #562e34;
+  --spacing-action-sm: 2.25rem;
+  --spacing-action: 2.75rem;
+  --spacing-action-lg: 3.25rem;
   --color-button: #1a2931;
   --color-soft: #183630;
   --color-aux: #95e4cd;
@@ -81,6 +86,7 @@
     --color-stroke: #90acb8;
     --color-line: #455e69;
     --color-focus: #ffdc76;
+    --color-option: #152832;
     --color-button: #152832;
     --color-aux: #b3f5dd;
     --color-soft: #203b3d;

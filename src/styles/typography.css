@@ -94,12 +94,6 @@ main #notice {
 main #notice.warn {
   border-color: #80504a;
 }
-html:not(.highContrast) #guide .answers button:first-child:not(:hover) {
-  @apply bg-none bg-soft text-paper border-stroke;
-}
-html:not(.highContrast) #guide .answers button:first-child:not(:hover) span {
-  color: #eaf3f6;
-}
 @media (max-width: theme(--breakpoint-phone)) {
   main section h2 {
     font-size: 1.3125rem;
@@ -148,48 +142,9 @@ html:not(.highContrast) #guide .answers button:first-child:not(:hover) span {
 }
 /* Boutons du rail : icône et libellé centrés ensemble */
 /* Contrat : même carte que les autres panneaux */
-/* Outils du diagnostic : une couleur et une icône par action */
+/* Outils du diagnostic */
 #guide .guideTools {
   @apply gap-2;
   margin: 12px 0 0;
   @apply pt-3;
-}
-#guide .guideTools button.link {
-  @apply flex items-center justify-start gap-2;
-  min-height: 2.75rem;
-  @apply px-2.5 py-2 border border-line bg-none bg-ink text-paper;
-  text-decoration: none;
-  @apply font-semibold;
-  line-height: 1.25;
-}
-#guide .guideTools button.link svg {
-  @apply w-4.5 h-4.5;
-  flex: none;
-}
-#guide .guideTools button[data-a='skip'] {
-  @apply text-muted;
-}
-#guide .guideTools button[data-action='learn'] {
-  @apply text-aux;
-  border-color: #3d6a60;
-  background: #132824;
-}
-#guide .guideTools button[data-action='traits'] {
-  color: #d5e8f6;
-  border-color: #3c5c72;
-  background: #122028;
-}
-#guide .guideTools button[data-action='retry'] {
-  @apply text-gold;
-  border-color: #6e5634;
-  background: #241c12;
-}
-#guide .guideTools button.link[data-action='undo'] {
-  @apply col-span-full justify-center text-center;
-  color: #ffc7bb;
-  border-color: #80504a;
-  background: #2a1818;
-}
-#guide .guideTools button.link:hover {
-  border-color: currentColor;
 }

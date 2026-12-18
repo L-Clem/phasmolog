@@ -139,20 +139,15 @@ nav button:hover {
 .row button {
   @apply p-2;
 }
-.row .ok[aria-pressed='true'],
 .yes {
   background: #1b433a;
   color: #a1f7cf;
   border-color: #51b892;
 }
-.row .out[aria-pressed='true'],
 .no {
   background: #462728;
   color: #ffaea1;
   border-color: #b56154;
-}
-.out:hover {
-  border-color: #f39686;
 }
 .fields {
   @apply grid;
@@ -312,33 +307,12 @@ a {
 .answers {
   @apply flex gap-2;
 }
-.answers button {
-  background: #1f423e;
-  color: #b8f5da;
-  border-color: #427266;
-  padding: 9px 3px;
-}
-.answers button:hover {
-  @apply border-mint;
-  background: #28544e;
-}
 .answers span {
   @apply block;
   font:
     0.9375rem/1.5 'Segoe UI',
     sans-serif;
   @apply pointer-events-none;
-}
-.answers [data-a='-1'] {
-  background: #382a29;
-  border-color: #79514b;
-  color: #ffbaaa;
-}
-#guide .link {
-  background: none;
-  border: 0;
-  padding: 9px 0;
-  text-underline-offset: 3px;
 }
 #notice:empty {
   @apply hidden;
@@ -734,9 +708,6 @@ input:disabled {
 [hidden] {
   display: none !important;
 }
-#ev button:disabled {
-  @apply pointer-events-none;
-}
 #clearPaused {
   @apply mb-2.5 text-body;
 }
@@ -774,9 +745,6 @@ input:focus-visible {
 button:disabled {
   @apply cursor-default;
 }
-#ev button:disabled {
-  opacity: 0.52;
-}
 nav button {
   padding: 14px 5px;
 }
@@ -797,12 +765,6 @@ h2 {
 .row button[aria-pressed='true'] {
   @apply font-bold;
 }
-.row .ok[aria-pressed='true']:before {
-  content: '✓ ';
-}
-.row .out[aria-pressed='true']:before {
-  content: '× ';
-}
 #proofHelp,
 #baseline {
   @apply text-body;
@@ -817,21 +779,9 @@ h2 {
 #guide p {
   @apply text-body;
 }
-.answers button {
-  @apply text-control min-h-11.5;
-}
 .answers span {
   @apply text-body;
   color: #d1e6e2;
-}
-#guide .link {
-  @apply text-body;
-  text-decoration: none;
-  color: #bce6da;
-  @apply me-3.5;
-}
-#guide .link:hover {
-  text-decoration: underline;
 }
 #notice {
   line-height: 1.55;

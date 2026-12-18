@@ -133,11 +133,6 @@ body #roomsDialog[open] {
 #roomsDialog form input {
   @apply m-0 min-w-0;
 }
-#roomsDialog button[type='submit'],
-#roomsDialog #roomProof {
-  @apply bg-none bg-chosen text-on border border-chosen;
-  font-weight: 650;
-}
 #roomsDialog #roomFeedback:empty {
   @apply hidden;
 }
@@ -160,11 +155,6 @@ body #roomsDialog[open] {
   padding: 11px 12px;
   gap: 4px 10px;
   border-color: #405964;
-}
-#roomRanks button[aria-pressed='true'] {
-  background: #1b3c37;
-  border-color: var(--color-chosen) !important;
-  @apply text-chosen;
 }
 #roomRanks button span {
   font: 600 0.94rem var(--font-mono);
@@ -316,16 +306,6 @@ body #roomsDialog[open] {
 }
 #roomsDialog #favExplanation[data-effect='warn'] {
   @apply text-gold;
-}
-#roomsDialog #favConfirm {
-  @apply w-full;
-  margin: 12px 0 0;
-  @apply text-chosen;
-  background: #173932;
-  border: 1px solid #55887b;
-}
-#roomsDialog #favConfirm[aria-pressed='true'] {
-  @apply text-on bg-none bg-chosen;
 }
 #roomRanks .favTag {
   @apply text-gold text-label me-1.5;

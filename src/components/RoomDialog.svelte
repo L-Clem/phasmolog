@@ -60,17 +60,17 @@
                 <option>Zone {i + 1}</option>
               {/each}
             </select>
-            <Button type="submit">{$tr("RoomDialog.ajouter")}</Button>
+            <Button variant="primary" type="submit">{$tr("RoomDialog.ajouter")}</Button>
           </div>
         </form>
         <p id="roomFeedback" role="status"></p>
         <div id="roomRanks">
           {#each rooms as room (room.id)}
-            <button type="button" data-place={room.id} aria-pressed={room.selected}>
+            <Button type="button" structured variant="neutral" data-place={room.id} aria-pressed={room.selected}>
               <strong>{#if room.favorite}<span class="favTag">✓</span>{/if}{room.name}</strong>
               <span>{room.temperature}</span>
               <small>{room.summary}</small>
-            </button>
+            </Button>
           {/each}
         </div>
         <p class="roomFine">
@@ -87,9 +87,9 @@
             </RemoveButton>
           {/key}
         </div>
-        <Button type="button" id="favConfirm" aria-pressed="false">{$tr("RoomDialog.confirmer_comme_piece_favorite")}</Button>
+        <Button type="button" variant="confirm" fullWidth class="mt-3 whitespace-normal" id="favConfirm" aria-pressed="false">{$tr("RoomDialog.confirmer_comme_piece_favorite")}</Button>
         <RoomSignals {signals} />
-        <Button id="roomProof" hidden>{$tr("RoomDialog.confirmer_les_orbes_dans_les_preuves")}</Button>
+        <Button variant="confirm" class="whitespace-normal" id="roomProof" hidden>{$tr("RoomDialog.confirmer_les_orbes_dans_les_preuves")}</Button>
         <form id="roomTempForm">
           <label for="roomTemp">{$tr("RoomDialog.temperature_mesuree_en_c")}</label>
           <div>
@@ -101,24 +101,24 @@
               maxlength="7"
               placeholder="{$tr("RoomDialog.ex_4_5_ou_2")}"
               required
-            /><Button type="submit">{$tr("RoomDialog.relever")}</Button>
+            /><Button variant="primary" type="submit">{$tr("RoomDialog.relever")}</Button>
           </div>
         </form>
         <div id="roomTemps">
           {#each readings as reading, index}
-            <RemoveButton dismiss shape="compact" data-reading={index}
+            <RemoveButton dismiss size="sm" data-reading={index}
               label="{$tr('removeTemp')} {index + 1} {$tr('rooms.de')} {reading}">{reading}</RemoveButton>
           {/each}
         </div>
         <p class="roomFine" id="thermoTip"></p>
-        <Button id="roomReview" type="button">{$tr("RoomDialog.voir_le_diagnostic_des_pieces")}</Button>
+        <Button variant="link" class="whitespace-normal" id="roomReview" type="button">{$tr("RoomDialog.voir_le_diagnostic_des_pieces")}</Button>
       </div>
     </div>
     <div id="roomContext"></div>
     <div id="roomPhase">
       <div class="top">
         <h3>{$tr("RoomDialog.nouvelle_verification")}</h3>
-        <Button id="roomAgain">{$tr("RoomDialog.nouveau_passage")}</Button>
+        <Button icon="plus" id="roomAgain">{$tr("RoomDialog.nouveau_passage")}</Button>
       </div>
       <p id="roomMobility"></p>
       <RoomHistory {history} {canUndo} {onundo} />

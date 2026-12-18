@@ -1,5 +1,10 @@
 <script module>
   const paths = {
+    back: 'M20 12H4m7-7-7 7 7 7',
+    check: 'M4 12l5 5L20 6',
+    plus: 'M5 12h14M12 5v14',
+    edit: 'M4 16 16 4l4 4L8 20H4zM14 6l4 4',
+    spinner: 'M21 12a9 9 0 1 1-9-9',
     clipboard: 'M8 4H5v17h14V4h-3M8 3h8v4H8zM9 12h6m-6 4h4',
     player: 'M16 7a4 4 0 1 0-8 0 4 4 0 1 0 8 0M4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2',
     ghost: 'M4 21V10a8 8 0 0 1 16 0v11l-4-3-4 3-4-3-4 3ZM9 9v2m6-2v2',

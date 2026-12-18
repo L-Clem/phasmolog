@@ -1,4 +1,5 @@
 <script>
+  import Button from './ui/Button.svelte';
   import { translate as tr, language, changeLanguage } from '../i18n/index.js';
   import RewardRows from './RewardRows.svelte';
   import Icon from './ui/Icon.svelte';
@@ -38,7 +39,7 @@
       <small><i aria-hidden="true" class="inline-block size-2 rounded-full bg-mint"></i> {$tr("ProfileDialog.carnet_d_enquete")}</small>
       <Title id="profileTitle">{$tr("App.reglages_contrat")}</Title>
     </div>
-    <button type="button" id="rewardBtn" aria-controls="rewardPage" aria-pressed="false">
+    <Button type="button" structured variant="link" id="rewardBtn" aria-controls="rewardPage" aria-pressed="false">
       <span id="rewardSmall">{$tr("ProfileDialog.multiplicateur_estime")}</span><strong aria-live="polite" id="liveReward"
       ></strong><svg
         viewBox="0 0 24 24"
@@ -51,19 +52,19 @@
       >
         <path d="M9 5l7 7-7 7" />
       </svg>
-    </button>
+    </Button>
     <CloseButton id="pClose" label={$tr('ProfileDialog.fermer_reglages')} />
   </div>
   <div class="pTabs" role="group" aria-label="{$tr("ProfileDialog.sections_du_profil")}">
     {#each tabs as [id, icon, key]}
-      <button type="button" data-screen={id} aria-controls={id} aria-pressed={screen === id} onclick={() => onselect(id)}>
+      <Button type="button" structured variant="neutral" data-screen={id} aria-controls={id} aria-pressed={screen === id} onclick={() => onselect(id)}>
         <Icon name={icon} />
         <span>
           {#if id === 'saved'}<span class="myPrefix">{$tr('ProfileDialog.mes')}{' '}</span>{/if}
           {$tr('ProfileDialog.' + key)}
         </span>
         {#if id === 'saved'}<span id="savedNumber">{profiles.length}</span>{/if}
-      </button>
+      </Button>
     {/each}
     <div class="pContext">
       <small>{$tr("ProfileDialog.profil_en_cours")}</small><strong id="pCurrent"></strong><span id="pState"></span>
@@ -157,14 +158,14 @@
       <RewardRows rows={rewardRows} {onedit} />
     </div>
     <div id="saved" class="pPage" hidden>
-      <button id="copyProfile">{$tr("ProfileDialog.creer_une_copie")}</button>
+      <Button icon="plus" id="copyProfile">{$tr("ProfileDialog.creer_une_copie")}</Button>
       <p id="storageHelp">
         {$tr("ProfileDialog.le_dernier_profil_utilise_se_recharge")}
       </p>
       <input type="hidden" hidden id="pick" />
       <SavedProfiles {profiles} {onaction} />
       <div class="actions">
-        <button id="backup">{$tr("ProfileDialog.exporter_en_json")}</button><button id="restore">{$tr("ProfileDialog.importer_un_json")}</button><input
+        <Button class="px-2" id="backup">{$tr("ProfileDialog.exporter_en_json")}</Button><Button class="px-2" id="restore">{$tr("ProfileDialog.importer_un_json")}</Button><input
           id="upload"
           type="file"
           accept=".json,application/json"
@@ -186,18 +187,8 @@
     <div class="pSave">
       <label>
         {$tr("ProfileDialog.nom_du_profil")}<select id="nickname"></select>
-      </label><button id="save">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M4 3h12l5 5v13H3V3zM8 3v6h8V3M7 21v-8h10v8z" />
-        </svg>{$tr("ProfileDialog.enregistrer")}
-      </button>
+      </label><Button variant="confirm" icon="check" id="save">{$tr("ProfileDialog.enregistrer")}
+      </Button>
     </div>
   </div>
 </dialog>

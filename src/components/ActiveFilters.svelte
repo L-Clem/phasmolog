@@ -1,4 +1,5 @@
 <script>
+  import ButtonGroup from './ui/ButtonGroup.svelte';
   import { tick } from 'svelte';
   import { translate as tr } from '../i18n/index.js';
   import Button from './ui/Button.svelte';
@@ -13,17 +14,17 @@
   }
 </script>
 
-<div id="manualExclusions" class="flex flex-wrap items-center gap-2 py-3" role="group" aria-label={$tr('App.entites_exclues_manuellement')} hidden={!exclusions.length}>
+<ButtonGroup id="manualExclusions" class="py-3" aria-label={$tr('App.entites_exclues_manuellement')} hidden={!exclusions.length}>
   <strong class="basis-full">{$tr('controller.exclusions_manuelles')} {exclusions.length}</strong>
   {#each exclusions as name (name)}
-    <Button tone="active" icon="undo" data-restore={name} aria-label="{$tr('restore')} {$tr('ghost.' + name)}" onclick={() => onrestore(name)}>
+    <Button variant="exclude" icon="undo" data-restore={name} aria-label="{$tr('restore')} {$tr('ghost.' + name)}" onclick={() => onrestore(name)}>
       {$tr('ghost.' + name)}
     </Button>
   {/each}
   {#if exclusions.length > 1}
-    <Button tone="primary" data-all onclick={() => onrestore()}>{$tr('controller.tout_reintegrer')}</Button>
+    <Button variant="confirm" data-all onclick={() => onrestore()}>{$tr('controller.tout_reintegrer')}</Button>
   {/if}
-</div>
+</ButtonGroup>
 <div id="signFilters" class="my-3 grid gap-2" bind:this={filters} hidden={!signs.length}>
   <strong class="text-body text-aux">{$tr('controller.comportements_filtrants')}</strong>
   {#each signs as sign (sign.id)}

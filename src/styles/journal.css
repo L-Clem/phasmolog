@@ -71,15 +71,6 @@
 #matchTracker button {
   @apply min-h-11 m-0;
 }
-#matchTracker #matchSave {
-  @apply text-on bg-none bg-chosen border-chosen;
-}
-#matchTracker #matchSave:hover {
-  @apply bg-none bg-paper border-paper;
-}
-#matchTracker[data-hunting] #matchHunt {
-  @apply bg-none bg-amber border-amber;
-}
 #matchHuntLive {
   @apply flex justify-between gap-2.5;
   margin: 9px 0 0;
@@ -222,21 +213,6 @@
 }
 #peerDialog::backdrop {
   background: #070e15cc;
-}
-#peerDialog button {
-  @apply min-h-11 m-0;
-}
-#peerInvite,
-#peerSubmit {
-  @apply bg-none bg-chosen text-on border-chosen;
-}
-#peerInvite:not(:disabled):hover,
-#peerSubmit:not(:disabled):hover {
-  @apply bg-none bg-paper border-paper;
-}
-#peerDialog button:disabled {
-  opacity: 0.65;
-  @apply cursor-default;
 }
 #peerDialog p {
   @apply mx-0 my-2.5 text-muted;

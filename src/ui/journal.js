@@ -108,6 +108,7 @@ export function setupJournal(context) {
     view.clock = running ? 'running'
       : seconds || match.events.some((event) => event.kind !== 'note') ? 'paused' : 'ready';
     $('matchHunt').textContent = hunt ? tr('journal.fin_de_chasse') : tr('Tracker.debut_de_chasse');
+    $('matchHunt').setAttribute('aria-pressed', String(!!hunt));
     $('matchHunt').disabled = isFriendly() && !hunt;
     $('matchHuntLive').hidden = !hunt;
     if (hunt) matchTimeElement($('matchHuntClock'), Math.max(0, seconds - hunt.at));

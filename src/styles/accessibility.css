@@ -121,35 +121,6 @@ body footer,
   line-height: 1.55;
   letter-spacing: 0.045em;
 }
-body button:not(.link, .lessonLink),
-#learnHeader,
-#learnToggle,
-.row button,
-.traitRow button,
-#profiles .pSave button,
-#directory button,
-.learnGrid button,
-.pitfalls button {
-  border: 1.5px solid var(--color-stroke);
-  @apply text-paper bg-none bg-button;
-  min-height: 2.75rem;
-  @apply text-control;
-  line-height: 1.4;
-  @apply box-border;
-}
-body button:not(:disabled):hover,
-#directory button:hover,
-.learnGrid button:hover,
-#profiles .pSave button:hover {
-  @apply border-chosen text-paper;
-  background: #29464c;
-}
-body button.link,
-.wchecks .lessonLink {
-  min-height: 2.75rem;
-  padding-inline: 0.35rem;
-  @apply text-aux;
-}
 body nav,
 body .pTabs {
   @apply gap-1;
@@ -163,48 +134,11 @@ body nav button,
   padding: 0.65rem 0.5rem;
   @apply whitespace-normal;
 }
-body nav button[aria-pressed='true'],
-body .pTabs button[aria-pressed='true'],
-body #profiles .pTabs button[aria-pressed='true'],
-#ev .row button.ok[aria-pressed='true'],
-#list article p span.yes,
-body .wchecks button[aria-pressed='true'],
-body #profiles #save,
-body #mobileNav #jump {
+#list article p span.yes {
   @apply bg-none bg-chosen text-on;
   border: 2px solid var(--color-chosen);
   font-weight: 750;
   box-shadow: none;
-}
-body nav button[aria-pressed='true'],
-#profiles .pTabs button[aria-pressed='true'] {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-  text-decoration-thickness: 2px;
-}
-#ev .row button.out[aria-pressed='true'] {
-  @apply bg-none bg-denied;
-  border: 2px solid var(--color-denied);
-  @apply text-on;
-  font-weight: 750;
-}
-body .wchecks button[aria-pressed='true'] small {
-  @apply text-on;
-}
-#guide .answers button {
-  @apply bg-none bg-soft;
-  border: 1.5px solid var(--color-stroke);
-  @apply text-paper;
-  line-height: 1.4;
-}
-#guide .answers button[data-a='-1'] {
-  background: #402b2c;
-  color: #fff4f1;
-  border-color: #e7a599;
-}
-#guide .answers button:hover {
-  @apply border-chosen;
-  background: #28484a;
 }
 #guide .answers span {
   color: #eaf3f6;
@@ -213,11 +147,6 @@ body .wchecks button[aria-pressed='true'] small {
 #profiles .savedRow [data-action='remove'] {
   color: #ffcabd;
 }
-#ev .row button:disabled,
-body button:disabled,
-#profiles button:disabled,
-#learn #learnToggle:disabled,
-#wiki .wchecks button:disabled,
 body select:disabled,
 body input:disabled,
 .obs label:has(:disabled) {
@@ -225,10 +154,6 @@ body input:disabled,
   @apply cursor-not-allowed;
   color: var(--color-off) !important;
 }
-body button:disabled,
-#ev .row button:disabled,
-#learn #learnToggle:disabled,
-#wiki .wchecks button:disabled,
 body select:disabled {
   background: var(--color-offbg) !important;
   border: 2px dashed var(--color-stroke) !important;
@@ -505,12 +430,6 @@ body .moon {
   html {
     scroll-padding-top: 1rem;
   }
-}
-#ev .row button[aria-pressed='true']:focus-visible,
-#profiles button:focus-visible,
-body button:focus-visible {
-  outline: 3px solid var(--color-focus) !important;
-  box-shadow: 0 0 0 2px #030607 !important;
 }
 @media (forced-colors: active) {
   body,

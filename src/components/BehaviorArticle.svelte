@@ -23,16 +23,16 @@
 <h3>{$tr('wiki.dans_ton_enquete')}</h3>
 <Paragraphs lines={lesson.scope} />
 {#if lesson.mimic}<p class="readPara">{$tr('wiki.le_mimic_peut_imiter_ce_signe')}</p>{/if}
-<Button id="learnToggle" tone={lesson.checked ? 'danger' : 'primary'} disabled={lesson.disabled}>
+<Button id="learnToggle" variant={lesson.checked ? "exclude" : "confirm"} icon={lesson.checked ? "close" : "plus"} class="whitespace-normal" disabled={lesson.disabled}>
   {lesson.checked ? $tr('wiki.retirer_cette_observation') : $tr('wiki.ajouter_aux_observations')}
 </Button>
 <h3>{$tr('wiki.entites_liees')}</h3>
 <div class="wtools">
-  {#each lesson.types as name}<Button data-open={name}>{$tr('ghost.' + name)} ↗</Button>{/each}
+  {#each lesson.types as name}<Button variant="link" icon="arrow" iconPosition="end" data-open={name}>{$tr('ghost.' + name)}</Button>{/each}
 </div>
 {#if lesson.related.length}
   <h3>{$tr('wiki.tests_proches')}</h3>
   <div class="wtools">
-    {#each lesson.related as link}<Button data-lesson={link.id}>{link.title}</Button>{/each}
+    {#each lesson.related as link}<Button variant="link" class="whitespace-normal" data-lesson={link.id}>{link.title}</Button>{/each}
   </div>
 {/if}

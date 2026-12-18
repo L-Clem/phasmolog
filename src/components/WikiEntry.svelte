@@ -4,7 +4,7 @@
   let { entry, ...attributes } = $props();
 </script>
 
-<Button {...attributes} stacked class="h-full w-full">
+<Button {...attributes} variant="neutral" stacked class="h-full w-full">
   <strong>
     {#if entry.difficulty}<Difficulty {...entry.difficulty} />{/if}
     {entry.checked ? '✓ ' : ''}{entry.title}

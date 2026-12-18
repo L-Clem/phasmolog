@@ -102,29 +102,10 @@ body main :is(#proofHelp, #baseline, #huntHelp, #obsHint, #guide p, #notice) {
 #ev .row span {
   letter-spacing: -0.01em;
 }
-#ev .row button {
-  @apply text-body;
-}
-html:not(.highContrast) #ev .row button.ok:enabled[aria-pressed='false'] {
-  background: #16252d;
-  border: 1px solid #425966;
-  color: #d4dfe3;
-}
-html:not(.highContrast) #ev .row button.ok:enabled[aria-pressed='false']:hover {
-  background: #223640;
-  @apply border-muted text-paper;
-}
-#ev .row button[aria-pressed='true']:before {
-  content: '✓ ';
-  @apply font-extrabold;
-}
-#ev .row button.out[aria-pressed='true']:before {
-  content: '× ';
-}
-#ev .row:has(.ok[aria-pressed='true']) span {
+#ev .row:has([data-v="1"][aria-pressed='true']) span {
   @apply text-chosen;
 }
-#ev .row:has(.out[aria-pressed='true']) span {
+#ev .row:has([data-v="-1"][aria-pressed='true']) span {
   @apply text-denied;
   text-decoration: line-through;
 }
@@ -143,27 +124,6 @@ main #guide h3 {
   line-height: 1.36;
   letter-spacing: -0.018em;
   font-size: 1.135rem;
-}
-body #guide .guideTools button.link {
-  @apply text-detail min-h-11;
-  line-height: 1.3;
-  padding: 7px;
-}
-html:not(.highContrast) main #guide .answers button:not(:disabled):not(:hover) {
-  background: #213e3c;
-  color: #e3fff5;
-  border: 1px solid #55887b;
-}
-html:not(.highContrast) main #guide .answers button[data-a='-1']:not(:hover) {
-  background: #39282a;
-  border-color: #a66a63;
-  color: #ffcec4;
-}
-html:not(.highContrast) main #guide .answers button:not(:disabled):hover {
-  @apply bg-none bg-chosen text-on;
-}
-html:not(.highContrast) main #guide .answers button:not(:disabled):hover span {
-  @apply text-on bg-none bg-transparent;
 }
 #guide .answers button span {
   @apply text-label;

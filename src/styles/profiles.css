@@ -290,18 +290,6 @@ body #profiles .savedRow {
 #profiles .savedRow:has(b) {
   border-color: #65a38f;
 }
-#profiles .savedRow button[data-action='remove'] {
-  background: #2c2024;
-  color: #ffbcb0;
-  border: 1px solid #82584f;
-}
-#profiles .savedRow button[data-action='load'] {
-  @apply text-chosen;
-  border-color: #508576;
-}
-#profiles .savedRow button:hover {
-  border-color: currentColor;
-}
 #profiles #saved .actions {
   @apply grid grid-cols-2 gap-2.5;
   border-top: 1px solid var(--hair);
@@ -340,20 +328,6 @@ body #profiles .pSave {
 body #profiles .pSave label {
   grid-column: auto;
   @apply text-body text-muted;
-}
-body #profiles .pSave button {
-  @apply min-h-11.5;
-  padding: 9px 17px;
-  line-height: 1.25;
-  font-size: 0.96rem;
-  @apply m-0 flex justify-center items-center;
-  gap: 9px;
-}
-body #profiles .pSave #save {
-  @apply bg-none bg-chosen text-on border border-chosen font-bold;
-}
-body #profiles .pSave #save:hover {
-  background: #cdfce8;
 }
 #profiles #status {
   font-size: 0.91rem;

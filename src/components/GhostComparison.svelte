@@ -29,6 +29,6 @@
       </div>
     {/each}
     <p>{$tr('wiki.les_preuves_exclusives_distinguent_ces_deux')}</p>
-    <Button data-entity={selected}>{$tr('wiki.ouvrir_la_fiche')} {$tr('ghost.' + selected)}</Button>
+    <Button variant="link" class="whitespace-normal" data-entity={selected}>{$tr('wiki.ouvrir_la_fiche')} {$tr('ghost.' + selected)}</Button>
   </div>
 </details>

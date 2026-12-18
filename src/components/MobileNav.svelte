@@ -1,4 +1,5 @@
 <script>
+  import Button from './ui/Button.svelte';
   import { onMount } from 'svelte';
   import { translate as tr } from '../i18n/index.js';
   import Icon from './ui/Icon.svelte';
@@ -29,13 +30,13 @@
 <div id="mobileNav" role="navigation" aria-label={$tr('App.raccourcis')}>
   {#each links as link (link.id)}
     {@const cards = link.target === 'cards'}
-    <button id={link.id} type="button" data-target={link.target} aria-controls={link.target}
+    <Button structured variant="ghost" id={link.id} type="button" data-target={link.target} aria-controls={link.target}
       aria-current={active === link.target ? 'true' : undefined}
       aria-label={cards && count ? $tr('controller.fiches') + count + ')' : undefined}
       onclick={() => onnavigate(link.target)}>
       <Icon name={link.icon} />
       <span id={cards ? 'jumpLabel' : undefined}>{$tr(cards && !count ? 'controller.conflit' : link.label)}</span>
       {#if cards}<b id="jumpCount">{count || ''}</b>{/if}
-    </button>
+    </Button>
   {/each}
 </div>

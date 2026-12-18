@@ -13,27 +13,27 @@
 
 <div class="sessionBar">
   <div id="matchTracker">
-    <button type="button" id="matchJump" aria-expanded={expanded} aria-controls="matchBody" onclick={() => expanded = !expanded}>
+    <Button type="button" structured variant="ghost" id="matchJump" aria-expanded={expanded} aria-controls="matchBody" onclick={() => expanded = !expanded}>
       <span class="sessionTitle">
         <Icon name="clock" />{$tr("App.suivi_de_partie")}
       </span><time id="matchClock" datetime="PT0S">00:00</time><span id="matchState">{$tr("Tracker.pret")}</span><span
         class="matchChevron"
         aria-hidden="true"
       ></span>
-    </button>
+    </Button>
     <SessionToolbar {clock} {locked} {onteam} {ontoggle} {onsettings} {onreset} />
     <div class="matchBody" id="matchBody" hidden={!expanded}>
       <div class="matchLayout">
         <div class="matchEntry">
           <div class="matchClockActions">
-            <button id="matchHunt" type="button" aria-describedby="matchHuntLive">{$tr("Tracker.debut_de_chasse")}</button>
+            <Button variant="warning" id="matchHunt" type="button" aria-describedby="matchHuntLive">{$tr("Tracker.debut_de_chasse")}</Button>
           </div>
           <p id="matchHuntLive" hidden>
             {$tr("Tracker.chasse_en_cours")} <time id="matchHuntClock" datetime="PT0S">00:00</time>
           </p>
           <div class="matchQuick" role="group" aria-label="{$tr("Tracker.ajouter_au_journal")}">
             {#each [['sanity', 'sante_mentale'], ['sighting', 'apparition'], ['incense', 'encens'], ['hunt', 'chasse_passee']] as [kind, key]}
-              <Button data-match-new={kind} tone={newEvent === kind ? 'active' : 'default'}
+              <Button data-match-new={kind} variant="neutral" class="px-2 whitespace-normal"
                 aria-pressed={newEvent === kind} onclick={(event) => onselect(kind, event.currentTarget)}>
                 {$tr('Tracker.' + key)}
               </Button>
@@ -108,7 +108,8 @@
             </label>
             <p id="matchFormError" role="alert" hidden></p>
             <div class="matchFormActions">
-              <Button tone="primary" type="submit" id="matchSave">{$tr("ProfileDialog.enregistrer")}</Button><Button id="matchCancel">
+              <Button variant="confirm" icon="check" type="submit" id="matchSave">{$tr("ProfileDialog.enregistrer")}</Button>
+              <Button variant="ghost" id="matchCancel">
                 {$tr("Tracker.annuler")}
               </Button>
             </div>
@@ -132,7 +133,7 @@
           </div>
           <div id="matchFilterSummary" hidden>
             <p id="matchFilterStatus"></p>
-            <button id="matchSeeResult" type="button" aria-controls="result">{$tr("App.diagnostic")}</button>
+            <Button variant="link" class="whitespace-normal" id="matchSeeResult" type="button" aria-controls="result">{$tr("App.diagnostic")}</Button>
           </div>
           <p id="matchEmpty">
             {$tr("Tracker.demarre_le_chrono_puis_note_ta")}
@@ -150,18 +151,18 @@
                       {$tr("Tracker.filtre_en_pause_contexte_insuffisant")}
                     </p>{/if}
                 </div>
-                <div class="matchRowActions flex justify-end gap-1.5 self-center @max-[43rem]:grid @max-[43rem]:grid-cols-[auto_auto] @max-[43rem]:justify-stretch @max-[31rem]:col-span-full @max-[31rem]:grid-cols-2">
-                  {#if labels.length || event.enabled}<Button shape="row" tone={event.enabled ? 'active' : 'default'}
-                      class="@max-[43rem]:col-span-full" data-match-action="filter"
+                <div class="matchRowActions flex @max-[18rem]:justify-items-center justify-end gap-1.5 self-center @max-[43rem]:grid @max-[43rem]:grid-cols-[auto_auto] @max-[43rem]:justify-stretch @max-[31rem]:col-span-full @max-[31rem]:grid-cols-2">
+                  {#if labels.length || event.enabled}<Button variant="neutral"
+                      class="px-2 @max-[43rem]:col-span-full whitespace-normal" data-match-action="filter"
                       aria-pressed={event.enabled}
                     >
                       {event.enabled ? $tr("Tracker.retirer_le_filtre") : $tr("Tracker.utiliser_pour_filtrer")}
                     </Button>{/if}
-                  <Button shape="row" data-match-action="edit"
+                  <Button icon="edit" adaptive data-match-action="edit"
                     aria-label="{$tr('Tracker.modifier')} {title.toLowerCase()} {$tr('Tracker.a')} {matchTime(event.at)}">
                     {$tr('Tracker.modifier')}
                   </Button>
-                  <RemoveButton shape="row" data-match-action="delete"
+                  <RemoveButton adaptive data-match-action="delete"
                     label="{$tr('Tracker.supprimer')} {title.toLowerCase()} {$tr('Tracker.a')} {matchTime(event.at)}" />
                 </div>
               </li>

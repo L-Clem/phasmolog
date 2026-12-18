@@ -1,4 +1,5 @@
 <script>
+  import Button from './components/ui/Button.svelte';
   import Guide from './components/Guide.svelte';
   import MobileNav from './components/MobileNav.svelte';
   import Title from './components/ui/Title.svelte';
@@ -59,16 +60,16 @@
       </Title>
       <nav class="mx-(--pad) grid grid-cols-2 gap-2 border-0 bg-surface p-0 shadow-none" aria-label="{$tr("App.observations")}">
         {#each [['proof', 'App.preuves'], ['traits', 'App.comportements']] as [id, label]}
-          <button type="button" aria-pressed={view.panel === id} data-panel={id} aria-controls={id}
-            onclick={() => view.panel = id}>{$tr(label)}</button>
+          <Button variant="neutral" class="px-1" selected={view.panel === id} data-panel={id} aria-controls={id}
+            onclick={() => view.panel = id}>{$tr(label)}</Button>
         {/each}
       </nav>
       <section id="proof" hidden={view.panel !== 'proof'} aria-label={$tr("App.preuves")}>
         <p id="proofHelp"></p>
-        <button id="clearPaused" hidden>{$tr("App.oublier_les_choix_en_pause")}</button><Evidence
+        <Button variant="warning" id="clearPaused" hidden>{$tr("App.oublier_les_choix_en_pause")}</Button><Evidence
           rows={view.evidence}
           onproof={(k, v) => controller.proof(k, v)}
-        /><button id="proofResult" type="button" aria-controls="result">{$tr("App.diagnostic")}</button>
+        /><Button structured variant="link" id="proofResult" type="button" aria-controls="result">{$tr("App.diagnostic")}</Button>
       </section>
       <TraitsPanel hidden={view.panel !== 'traits'} rows={view.traits} {expertFilter} />
     </div>
@@ -82,10 +83,10 @@
         <Guide guide={view.guide} onanswer={(action) => controller.answer(action)} />
         <p id="notice" role="status"></p>
         <div class="diagnosticTools">
-          <button id="matchDiagnostic" type="button" aria-controls="matchTracker" hidden>
+          <Button variant="link" id="matchDiagnostic" type="button" aria-controls="matchTracker" hidden>
             {$tr("App.suivi_de_partie")}
-          </button>
-          <button id="findRoom" type="button" aria-haspopup="dialog" aria-controls="roomsDialog">
+          </Button>
+          <Button structured variant="link" id="findRoom" type="button" aria-haspopup="dialog" aria-controls="roomsDialog">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -101,7 +102,7 @@
             >
               ›
             </b>
-          </button>
+          </Button>
           <ExpertFilter id="hideGuide" {...expertFilter} />
           <p id="levelNote" role="status"></p>
         </div>

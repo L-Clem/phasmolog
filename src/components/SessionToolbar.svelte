@@ -8,13 +8,13 @@
 </script>
 
 <div class="peerToolbar">
-  <Button id="peerOpen" shape="square" icon="team" aria-haspopup="dialog" aria-controls="peerDialog"
-    aria-label={$tr('TeamDialog.partie_en_equipe')} title={$tr('TeamDialog.partie_en_equipe')} onclick={onteam} />
+  <Button id="peerOpen" icon="team" aria-haspopup="dialog" aria-controls="peerDialog"
+    label={$tr('TeamDialog.partie_en_equipe')} onclick={onteam} />
   <span id="peerBadge" role="status"></span>
-  <Button id="matchToggle" shape="square" tone={running ? 'active' : 'primary'} icon={running ? 'pause' : 'play'}
-    aria-label={label} title={label} onclick={ontoggle} />
-  <Button id="reset" shape="square" icon="undo" tone="warning" disabled={locked}
-    aria-label={$tr('Tracker.nouvelle_enquete')} title={$tr('Tracker.nouvelle_enquete')} onclick={onreset} />
-  <Button id="openProfiles" shape="square" icon="settings" aria-haspopup="dialog" aria-controls="profiles"
-    aria-label={$tr('App.reglages_contrat')} title={$tr('App.reglages_contrat')} onclick={onsettings} />
+  <Button id="matchToggle" variant={running ? 'confirm' : 'primary'} icon={running ? 'pause' : 'play'}
+    label={label} onclick={ontoggle} />
+  <Button id="reset" icon="undo" variant="warning" disabled={locked}
+    label={$tr('Tracker.nouvelle_enquete')} onclick={onreset} />
+  <Button id="openProfiles" icon="settings" aria-haspopup="dialog" aria-controls="profiles"
+    label={$tr('App.reglages_contrat')} onclick={onsettings} />
 </div>

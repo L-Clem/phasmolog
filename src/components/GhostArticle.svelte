@@ -34,7 +34,7 @@
   <p>{page.trap}</p>
   <div class="relatedEntities">
     {#each page.related as name}
-      <Button data-entity={name}>{$tr('ghost.' + name)} ↗</Button>
+      <Button variant="link" icon="arrow" iconPosition="end" data-entity={name}>{$tr('ghost.' + name)}</Button>
     {/each}
   </div>
 </div>
@@ -42,12 +42,12 @@
   <summary>{$tr('wiki.tests_du_carnet')} ({page.tests.length})</summary>
   <div class="wchecks">
     {#each page.tests as test (test.id)}
-      <Button stacked class="aria-pressed:bg-soft aria-pressed:text-chosen"
+      <Button stacked variant="neutral"
         data-mark={test.id} aria-pressed={test.checked} disabled={test.disabled}>
         {test.checked ? '✓ ' : ''}{test.label}
         <small><Difficulty {...test.difficulty} />{test.scope}</small>
       </Button>
-      <Button class="lessonLink" data-read={test.id}>{$tr('wiki.guide_pas_a_pas')}</Button>
+      <Button variant="link" class="lessonLink whitespace-normal" data-read={test.id}>{$tr('wiki.guide_pas_a_pas')}</Button>
     {:else}
       <p class="readPara">{$tr('wiki.aucun_test_disponible_avec_ces_filtres')}</p>
     {/each}

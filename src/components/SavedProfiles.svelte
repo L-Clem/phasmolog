@@ -13,7 +13,7 @@
         {#if profile.active}<b> · {profile.dirty ? $tr('controller.modifie') : $tr('controller.actif')}</b>{/if}
         <p>{profile.summary}</p>
       </div>
-      <Button data-action="load" data-index={index} aria-label="{$tr('controller.charger')} {profile.name}"
+      <Button variant="confirm" data-action="load" data-index={index} aria-label="{$tr('controller.charger')} {profile.name}"
         onclick={() => onaction(profile.name, 'load')}>{$tr('controller.charger')}</Button>
       <RemoveButton label="{$tr('Tracker.supprimer')} {profile.name}" data-action="remove" data-index={index}
         onclick={() => onaction(profile.name, 'remove')} />

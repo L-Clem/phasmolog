@@ -32,7 +32,7 @@
               {row.detail}
             </small>
           </span>
-        </label><Button shape="compact" data-lesson={check.id} aria-label="{$tr("TraitsPanel.fiche")} {$tr('sign.' + check.id)}">{$tr("TraitsPanel.fiche_2")}</Button>
+        </label><Button size="sm" variant="link" class="px-1" data-lesson={check.id} aria-label="{$tr("TraitsPanel.fiche")} {$tr('sign.' + check.id)}">{$tr("TraitsPanel.fiche_2")}</Button>
       </div>
     {/each}
   </div>

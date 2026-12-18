@@ -1,4 +1,5 @@
 <script>
+  import Button from './ui/Button.svelte';
   import { translate as tr } from '../i18n/index.js';
   let { rows, suggestions = false, onedit } = $props();
 </script>
@@ -6,11 +7,11 @@
 {#snippet entries()}
   {#each rows as row}
     {#if row.heading}<h3>{row.heading}</h3>{/if}
-    <button type="button" class="costRow flex w-full items-center justify-between gap-3 text-start"
+    <Button type="button" structured variant="ghost" class="costRow flex w-full items-center justify-between gap-3 text-start"
       data-edit={row.key} onclick={() => onedit(row.key)}>
       <span>{row.title}<small>{row.detail}</small></span>
       <b class={row.state}>{row.effect}</b>
-    </button>
+    </Button>
   {/each}
 {/snippet}
 

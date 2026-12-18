@@ -63,20 +63,6 @@ body main {
 #matchTracker .matchQuick button {
   line-height: 1.25;
 }
-#matchTracker #matchHunt {
-  border-color: #9e794e;
-  @apply text-amber;
-}
-#matchTracker[data-hunting] #matchHunt {
-  color: #20170d;
-}
-#matchTracker [data-match-action='delete'] {
-  @apply text-denied bg-none bg-transparent;
-  border-color: transparent;
-}
-#matchTracker [data-match-action='delete']:hover {
-  border-color: currentColor;
-}
 .matchJournalHead .matchCategory select {
   @apply m-0;
 }
@@ -121,21 +107,6 @@ body main :is(#entryPanel, #result, #cards) {
 body main #entryPanel > section {
   @apply pt-3;
 }
-html:not(.highContrast) body main #entryPanel > nav button[aria-pressed='true'] {
-  @apply bg-none bg-soft border-aux text-chosen;
-}
-html:not(.highContrast) body main #entryPanel > nav button[aria-pressed='false']:not(:hover) {
-  background: #16272f;
-  border: 1px solid #39505b;
-  @apply text-muted;
-}
-html body main #entryPanel > nav button {
-  @apply rounded-control text-body;
-  box-shadow: none;
-}
-body main #entryPanel > nav button[aria-pressed='false']:hover {
-  @apply text-paper bg-none bg-button;
-}
 body main :is(#entryPanel, #result, #cards) > h2 {
   font-size: 1.22rem;
   letter-spacing: -0.02em;
@@ -179,11 +150,6 @@ body main #guide .guideTools {
   margin-top: 9px;
   @apply pt-2;
 }
-body main #guide .guideTools button.link {
-  @apply bg-none bg-transparent;
-  border-color: transparent;
-  @apply text-muted m-0 text-balance;
-}
 body main #guide .answers {
   @apply items-stretch;
   grid-auto-rows: 1fr;
@@ -192,9 +158,6 @@ body main #guide .answers button {
   @apply flex flex-col justify-center items-center m-0;
   line-height: 1.3;
   @apply text-balance;
-}
-body main #guide .guideTools button.link:hover {
-  @apply bg-none bg-button text-chosen;
 }
 .diagnosticTools {
   @apply mt-4.5 pt-4;
@@ -313,7 +276,7 @@ body main #proofHelp {
     border: 0;
   }
   .sessionBar .peerToolbar {
-    @apply grid grid-cols-4;
+    @apply grid grid-cols-4 justify-items-center;
     padding: 0 var(--pad) 12px;
     @apply gap-2;
   }
@@ -333,9 +296,6 @@ body main #proofHelp {
   }
   .sessionTitle {
     @apply gap-1.5;
-  }
-  html body main #entryPanel > nav button {
-    @apply text-detail;
   }
   body main #entryPanel #ev .row {
     @apply gap-1.5;
@@ -372,15 +332,8 @@ body main #proofHelp {
   .sessionTitle svg {
     @apply hidden;
   }
-  html body main #entryPanel > nav button {
-    font-size: 0.78rem;
-  }
   html body main #entryPanel > nav:not(:has([hidden])) {
     @apply gap-1;
-  }
-  html body main #entryPanel > nav button {
-    @apply min-w-0;
-    padding-inline: 1px;
   }
   html body #mobileNav :is(button, #jump) {
     font-size: 0.65rem;

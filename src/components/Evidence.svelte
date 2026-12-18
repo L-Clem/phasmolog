@@ -1,4 +1,5 @@
 <script>
+  import ToggleButton from './ui/ToggleButton.svelte';
   import { translate as tr } from '../i18n/index.js';
   let { rows, onproof } = $props();
   const icons = {
@@ -31,20 +32,19 @@
       {#each [1, -1] as v}
         {@const label = v === 1 ? $tr("Evidence.vue") : $tr("Evidence.exclue")}
         {@const disabled = !row.show || !(v === 1 ? row.yes : row.no)}
-        <button
-          class="m-0 min-h-11 self-stretch whitespace-nowrap px-2 py-1 text-detail"
-          class:ok={v === 1}
-          class:out={v === -1}
+        <ToggleButton
+          variant={v === 1 ? "select" : "exclude"}
+          class="w-full gap-1 self-stretch px-0.5"
           aria-label={label + ' · ' + $tr('evidence.' + k)}
           data-k={k}
           data-v={v}
-          aria-pressed={row.selected === v}
+          selected={row.selected === v}
           {disabled}
           title={disabled ? $tr("Evidence.ce_choix_ne_laisserait_aucune_combinaison") : ''}
-          onclick={() => onproof(k, v)}
+          onchange={() => onproof(k, v)}
         >
-          {label}
-        </button>
+          {#if row.selected === v}{v === 1 ? '✓' : '×'}{/if} {label}
+        </ToggleButton>
       {/each}
     </div>
   {/each}
