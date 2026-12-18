@@ -295,11 +295,6 @@ nav button:hover {
 .obs label:has(:checked) {
   color: var(--mint);
 }
-#count {
-  font-size: clamp(22px, 2.4vw, 30px);
-  margin: 3px 0 12px;
-  color: #f7f4e9;
-}
 #notice {
   border-left: 3px solid #dfa354;
   background: #302a22;
@@ -2507,15 +2502,6 @@ body .answers button span {
   background: #392712;
   border-style: dashed;
 }
-#behaviorMode {
-  width: 100%;
-  white-space: normal;
-  height: auto;
-  min-height: 44px;
-}
-#behaviorMode[aria-pressed='true'] {
-  border: 2px solid currentColor;
-}
 #levelNote:empty {
   display: none;
 } /* Carnet • mise en page */
@@ -2736,12 +2722,6 @@ body #result {
   border-radius: var(--radius);
   border: 1px solid var(--line);
 }
-#count {
-  margin: 5px 0 10px;
-  line-height: 1.2;
-  letter-spacing: -0.035em;
-  font-weight: 650;
-}
 label.levelFilter,
 body .obs .traitRow label {
   display: grid;
@@ -2753,13 +2733,6 @@ body .obs .traitRow label {
   margin: 0;
   font-weight: 500;
   line-height: 1.45;
-}
-#behaviorMode {
-  display: block;
-  width: 100%;
-  margin: 6px 0 14px;
-  color: var(--aux);
-  min-height: var(--control);
 }
 #guide {
   background: linear-gradient(130deg, #173636, #11292e);
@@ -3120,9 +3093,6 @@ body #profiles .pTabs button:last-child {
   }
   #list article p span {
     font-size: 0.875rem;
-  }
-  #count {
-    font-size: 1.45rem;
   }
   #profiles .pSave button {
     width: 100%;
@@ -3545,11 +3515,6 @@ header .copy h1 {
 main section h2 {
   font-size: 1.5rem;
 }
-main #count {
-  font-size: clamp(1.625rem, 1.1rem + 1vw, 2rem);
-  font-weight: 400;
-  margin: 0 0 12px;
-}
 #list article strong {
   font-size: 1.3125rem;
 }
@@ -3662,9 +3627,6 @@ html:not(.highContrast) #guide .answers button:first-child:not(:hover) span {
 @media (max-width: 36rem) {
   main section h2 {
     font-size: 1.3125rem;
-  }
-  main #count {
-    font-size: 1.5rem;
   }
   body :is(#wikiTitle, #learnTitle, #profileTitle) {
     font-size: 1.375rem;
@@ -3949,10 +3911,6 @@ body #list article strong {
 body main section h2 {
   font-size: 1.35rem;
 }
-body main #count {
-  font-size: clamp(1.42rem, 1.8vw, 1.85rem);
-  margin: 0 0 6px;
-}
 .kicker {
   display: flex;
   align-items: center;
@@ -4002,16 +3960,6 @@ body :is(.fields, dialog) :is(input:not([type='checkbox']), select, textarea) {
 }
 body :is(.fields, dialog) :is(input, select, textarea):not(:disabled):hover {
   border-color: var(--aux);
-}
-body main #behaviorMode[aria-pressed='false'] {
-  background: #162e2c;
-  color: #aff2dc;
-  border: 1px solid #41695f;
-}
-html body main #behaviorMode[aria-pressed='true'] {
-  background: var(--chosen);
-  border: 1px solid var(--chosen);
-  color: var(--on);
 }
 html body input[type='checkbox'] {
   accent-color: var(--chosen);
@@ -4357,9 +4305,6 @@ body button {
   }
   main #result #guide {
     padding: 12px;
-  }
-  body main #count {
-    font-size: 1.48rem;
   }
 }
 @media (max-width: 30rem) {
@@ -4748,6 +4693,9 @@ body #profiles #pBody {
   border: 1px solid var(--hair);
   border-radius: 12px;
 }
+#profiles #base > .profileGroup:first-child {
+  margin-top: 0;
+}
 #profiles #pBody :is(.profileGroup h4, .noteTitle, #rewardRows h3) {
   display: flex;
   align-items: center;
@@ -4933,7 +4881,24 @@ body #profiles .pBottom {
   grid-column: 1/-1;
   background: #14232b;
   border-top: 1px solid var(--hair);
-  padding: 14px var(--inner) 17px;
+  padding: 0 var(--inner) 17px;
+}
+#profiles .pNotice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--inner)) 12px;
+  padding: 9px var(--inner);
+  background: #132f30;
+  color: #b7f4df;
+  border-bottom: 1px solid var(--hair);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+#profiles .pNotice svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
 }
 body #profiles .pSave {
   display: grid;
@@ -5074,7 +5039,7 @@ body #profiles .pSave #save:hover {
     grid-column: 1/-1;
   }
   body #profiles .pBottom {
-    padding-block: 10px max(10px, env(safe-area-inset-bottom));
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
   body #profiles .pSave {
     grid-template-columns: minmax(0, 1fr);
@@ -5644,6 +5609,11 @@ body .signTag {
   color: var(--aux);
   font-size: 1.48rem;
 }
+main {
+  --exclude-bg: #321f25;
+  --exclude-border: #986769;
+  --exclude-text: #ffd2ce;
+}
 #list article .dismissGhost,
 #manualExclusions button {
   display: inline-flex;
@@ -5652,10 +5622,10 @@ body .signTag {
   gap: 7px;
   min-height: 44px;
   padding: 8px 12px;
-  border: 1px solid #986769;
+  border: 1px solid var(--exclude-border);
   border-radius: 10px;
-  color: #ffd2ce;
-  background: #321f25;
+  color: var(--exclude-text);
+  background: var(--exclude-bg);
   font-size: 0.94rem;
   line-height: 1.35;
 }
@@ -6353,11 +6323,12 @@ body main #entryPanel.frame > h2 {
 #entryPanel:has(> #traits[hidden]) #total {
   display: none;
 }
-body main #entryPanel > h2 {
+body main :is(#entryPanel, #result) > h2 {
   flex-wrap: wrap;
   row-gap: 6px;
 }
-#entryPanel :is(#progress, #total) {
+#entryPanel :is(#progress, #total),
+#result #count {
   margin-inline-start: auto;
   padding: 5px 11px;
   border-radius: 999px;
@@ -6368,18 +6339,6 @@ body main #entryPanel > h2 {
   line-height: 1.4;
   letter-spacing: normal;
   font-variant-numeric: tabular-nums;
-}
-body main #count {
-  margin: 0 0 12px;
-  padding: 13px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: var(--soft);
-  color: var(--chosen);
-  font-size: 1.075rem;
-  line-height: 1.35;
-  letter-spacing: normal;
-  text-align: center;
 }
 body main :is(#guide, #list article) {
   background: #16272f;
@@ -6447,8 +6406,13 @@ body main #guide .guideTools button.link:hover {
   background: var(--btn);
   color: var(--chosen);
 }
+.diagnosticTools {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
 body main #result #findRoom {
-  margin: 12px 0 4px;
+  margin: 0 0 4px;
   background: #15292d;
   padding: 9px 13px;
 }
@@ -6465,9 +6429,6 @@ body main #result #roomLine {
 body main #result .levelFilter {
   margin: 0;
   min-height: 44px;
-}
-body main #result #behaviorMode {
-  margin: 2px 0 12px;
 }
 body main #result #notice:not(:empty) {
   margin: 12px 0 0;

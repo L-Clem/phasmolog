@@ -127,7 +127,6 @@
   </div>
   <div id="pBody" class="locker">
     <div id="base" class="pPage">
-      <p>{$tr("ProfileDialog.les_changements_s_appliquent_immediatement_a")}</p>
       <div class="profileGroup">
         <div class="fields">
           <label>
@@ -246,6 +245,13 @@
     </div>
   </div>
   <div class="pBottom">
+    <p class="pNotice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v6M12 7v2" />
+      </svg>
+      {$tr("ProfileDialog.les_changements_s_appliquent_immediatement_a")}
+    </p>
     <div role="status" id="status"></div>
     <div class="pSave">
       <label>
