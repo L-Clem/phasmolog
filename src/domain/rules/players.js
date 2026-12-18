@@ -55,6 +55,7 @@ export function playerState(log) {
     const victim = members[target];
     hunts[e.id] = {
       members: structuredClone(members), target,
+      living: roster?.filter(id => !['dead','disconnected'].includes(members[id]?.status)).length ?? null,
       targetSanity: e.observation?.target ?? (victim?.measuredAt === e.at ? victim.sanity : null),
       players: e.observation?.players ?? [],
     };

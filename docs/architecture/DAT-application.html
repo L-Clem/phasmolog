@@ -31,9 +31,9 @@
 <a href="#p6">Livraison et diagnostic<span>06</span></a>
 <a href="#p7">Faits partagés<span>07</span></a>
 </nav>
-<aside><b>Lecture complémentaire.</b> Le DAT du moteur détaille les règles, les conflits métier et les interfaces de calcul. La phase 2 associe les mesures des joueurs et les positions à chaque chasse.</aside>
+<aside><b>Lecture complémentaire.</b> Le DAT du moteur détaille les règles, les conflits métier et les interfaces de calcul. La phase 3 inclut l’audit des 30 entités et les contrôles de non-régression.</aside>
 </main>
-<footer><span>APP · Phase 2</span><a href="#p1">Sommaire</a><span>01 / 07</span></footer>
+<footer><span>APP · Phase 3</span><a href="#p1">Sommaire</a><span>01 / 07</span></footer>
 </section>
 
 <section id="p2">
@@ -55,7 +55,7 @@
 <h3>Arrêt et changement de langue</h3>
 <p>Le démontage annule l’abonnement linguistique, le minuteur et les connexions. Un changement de langue recharge les libellés, reconstruit le moteur et réapplique les choix. Les valeurs internes des options restent stables pour les profils et les pairs.</p>
 </main>
-<footer><span>APP · Phase 2</span><a href="#p1">Sommaire</a><span>02 / 07</span></footer>
+<footer><span>APP · Phase 3</span><a href="#p1">Sommaire</a><span>02 / 07</span></footer>
 </section>
 
 <section id="p3">
@@ -83,7 +83,7 @@
 <p>Un changement de portée appelle <code>setScope</code>. La recherche textuelle et la catégorie restreignent ensuite la liste dans la vue. Un relevé de pièce appelle <code>replaceRooms</code> puis relit le classement des pièces.</p>
 <aside><b>Diagnostic d’un écart.</b> Vérifier successivement <code>seen</code>, le nœud <code>observation.Goryo.active</code>, sa visibilité et le filtre textuel. Effacer une recherche ne doit jamais décocher une observation.</aside>
 </main>
-<footer><span>APP · Phase 2</span><a href="#p1">Sommaire</a><span>03 / 07</span></footer>
+<footer><span>APP · Phase 3</span><a href="#p1">Sommaire</a><span>03 / 07</span></footer>
 </section>
 
 <section id="p4">
@@ -105,7 +105,7 @@
 <ul><li><b>Rechargement.</b> Le dernier profil enregistré et les événements locaux peuvent revenir. Les preuves et observations en mémoire repartent à zéro.</li><li><b>Départ d’un invité.</b> L’application restaure l’instantané local conservé en mémoire à l’entrée dans la session, tant que l’onglet existe.</li><li><b>Nouvelle enquête.</b> L’hôte réinitialise les choix, les pièces, le guide et le journal. Le contrat courant reste la base des réglages.</li></ul>
 <aside><b>Quand le stockage échoue.</b> Les choix restent utilisables en mémoire. Contrôler les avertissements de l’interface avant de compter sur une restauration après fermeture.</aside>
 </main>
-<footer><span>APP · Phase 2</span><a href="#p1">Sommaire</a><span>04 / 07</span></footer>
+<footer><span>APP · Phase 3</span><a href="#p1">Sommaire</a><span>04 / 07</span></footer>
 </section>
 
 <section id="p5">
@@ -134,7 +134,7 @@
 <p>Le transport découpe le JSON en fragments de 12 000 unités UTF-16 au maximum, avec une limite de 2 000 000 par message. Les codes sont limités à 64 000 caractères. Un canal interrompu peut faire perdre les changements en attente. Il n’existe pas de transfert automatique du rôle d’hôte.</p>
 <p class="small">Références internes · src/rtc/transport.js · src/rtc/session.js · src/rtc/protocol.js</p>
 </main>
-<footer><span>APP · Phase 2</span><a href="#p1">Sommaire</a><span>05 / 07</span></footer>
+<footer><span>APP · Phase 3</span><a href="#p1">Sommaire</a><span>05 / 07</span></footer>
 </section>
 
 <section id="p6">
@@ -161,7 +161,7 @@ npm run preview</pre>
 <p>Les codes contiennent une description réseau. Les réserver aux participants et retirer des rapports partagés les codes, journaux et instantanés bruts.</p>
 <aside><b>Maintenance.</b> Le contrôleur lit encore certains champs directement dans le DOM. Lors d’un changement de composant, vérifier ses identifiants, les rappels Svelte et la forme de l’instantané transmis au moteur.</aside>
 </main>
-<footer><span>APP · Phase 2</span><a href="#p1">Sommaire</a><span>06 / 07</span></footer>
+<footer><span>APP · Phase 3</span><a href="#p1">Sommaire</a><span>06 / 07</span></footer>
 </section>
 <section id="p7">
 <header><b>Phasmolog</b> DAT · Application web</header>
@@ -184,10 +184,10 @@ guest.merge(changes, engine.round)</pre>
 <tr><td>Ancien client</td><td>Les anciens clients peuvent conserver la note sans interpréter le fait. Comparer les diagnostics à version identique.</td></tr>
 </table>
 <h3>Recette à deux navigateurs</h3>
-<p>Charger une scène avec un joueur dans la pièce de l’entité au départ d’une chasse naturelle activée. En Professionnel, vérifier 29 pistes sur les deux postes. Confirmer EMF 5 chez l’invité puis annuler. Vérifier 12 puis 29 pistes chez l’hôte.</p>
-<aside><b>Périmètre.</b> Les formulaires dédiés restent à créer. Le journal visible conserve ses lignes de chasse et de mesure habituelles.</aside>
+<p>En Professionnel, charger un crucifix brûlé à 10 s puis une chasse naturelle filtrante à 32 s. Vérifier le Démon et le Mimic. Chez l’invité, confirmer les orbes. Seul le Mimic reste sur les deux postes. Annuler et vérifier le retour des deux pistes.</p>
+<aside><b>Périmètre.</b> Le format WebRTC reste inchangé. Pour les anciennes observations de flamme rallumée, décocher le signe si la poupée vaudou a pu intervenir. Les formulaires de faits restent à créer.</aside>
 </main>
-<footer><span>APP · Phase 2</span><a href="#p1">Sommaire</a><span>07 / 07</span></footer>
+<footer><span>APP · Phase 3</span><a href="#p1">Sommaire</a><span>07 / 07</span></footer>
 </section>
 </body>
 </html>

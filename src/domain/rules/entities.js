@@ -16,7 +16,7 @@ function galluMachine() {
       due = null;
     }
   }
-  function apply(e) {
+  function apply(e, hunting) {
     advance(e.at);
     const f = e.fact;
     if (f?.type === 'gallu') {
@@ -26,7 +26,7 @@ function galluMachine() {
     } else if (e.kind === 'huntEnd' && mode === 'enraged') {
       mode = 'weakened';
     } else {
-      const item = e.kind === 'incense' && e.confirmed ? 'incense' : f?.item;
+      const item = e.kind === 'incense' && e.confirmed ? (hunting ? 'blind' : 'incense') : f?.item;
       if (!item) return;
       if (item === 'blind') lastBlind = galluModes[mode].blind;
       if (due !== null || mode === 'enraged') return;
@@ -41,7 +41,7 @@ function galluMachine() {
 
 function flameMachine() {
   let count = 0, protectedUntil = 0, outcome = null, otherFlame = null;
-  function apply(e, hunting) {
+  function apply(e, hunting, cooldownFrom) {
     if (e.kind === 'incense' && e.confirmed && e.at >= protectedUntil) protectedUntil = e.at + 90;
     if (e.fact?.type === 'blowout') {
       otherFlame = e.fact.otherFlame ?? null;
@@ -53,8 +53,10 @@ function flameMachine() {
       }
     }
     // La sortie de l'état inactif est un fait distinct du troisième souffle.
-    if (e.fact?.type === 'flameAttempt' && count >= 3 && !hunting && e.at >= protectedUntil) {
-      count = 0;
+    if (e.fact?.type === 'flameAttempt' && count >= 3 && !hunting && e.at >= protectedUntil &&
+        (cooldownFrom === null || e.at - cooldownFrom >= 25)) {
+      // La flamme qui a bloqué la tentative ouvre le cycle suivant.
+      count = otherFlame ? 1 : 0;
       outcome = otherFlame ? 'protected' : 'attempt';
     }
   }
@@ -93,7 +95,8 @@ function mimicMachine(options) {
 // Les hypothèses non observées ne doivent pas devenir des exclusions certaines.
 export function ghostStates(log, players, spatial, options) {
   const gallu = galluMachine(), flames = flameMachine(), mimic = mimicMachine(options);
-  const hunts = {}, objects = new Set();
+  const hunts = {}, objects = new Set(), incenseModels = {};
+  let cooldownFrom = null;
   let active = null, door = null, age = null, pendingAge = null, objectTracking = false;
   function sample(at, target) {
     const sinceDoor = door === null ? null : at - door;
@@ -112,6 +115,7 @@ export function ghostStates(log, players, spatial, options) {
     if (e.kind === 'huntEnd') {
       if (active !== e.id) continue;
       active = null;
+      cooldownFrom = e.at;
       objects.clear();
       if (pendingAge !== null) {
         age = pendingAge;
@@ -127,10 +131,19 @@ export function ghostStates(log, players, spatial, options) {
       objectTracking = true;
       objects.add(f.object);
     }
-    if (f?.item === 'crucifix') objects.clear();
-    gallu.apply(e);
-    flames.apply(e, active !== null);
+    if (f?.item === 'crucifix') {
+      cooldownFrom = e.at;
+      objects.clear();
+    }
+    gallu.apply(e, active !== null);
+    flames.apply(e, active !== null, cooldownFrom);
     mimic.apply(e, active !== null, door);
+    // Une imitation observée est certaine jusqu'au premier changement possible.
+    // Pendant une chasse, le modèle reste celui du départ.
+    const imitation = mimic.read(e.at, active !== null);
+    const model = active !== null ? hunts[active].model :
+      e.at < imitation.earliest ? imitation.last : null;
+    if (e.kind === 'incense' && e.confirmed && model) incenseModels[e.id] = model;
     if (e.kind !== 'hunt') continue;
     active = e.tracked ? e.id : null;
     const player = players.hunts[e.id];
@@ -144,11 +157,17 @@ export function ghostStates(log, players, spatial, options) {
     if (state.Obambo) context.Obambo = state.Obambo;
     if (age !== null) context.Thayé = state.Thayé;
     if (objectTracking) context.Deildegast = state.Deildegast;
-    hunts[e.id] = { state, context, targetSanity: player.targetSanity };
+    if (player.living) context.Banshee = { living: player.living };
+    if (model) {
+      // Ne pas reprendre l’âge ou l’état de rage calculé pour une autre hypothèse.
+      const inherited = ['Dayan','Raiju','Ombre','Banshee'].includes(model) ? context[model] : null;
+      context['Le Mimic'] = { model, ...inherited };
+    }
+    hunts[e.id] = { state, context, model, cooldownFrom, targetSanity: player.targetSanity };
   }
   gallu.advance(log.at);
   return {
     at: log.at, active, hunts, current: sample(log.at, players.target),
-    imitations: mimic.history,
+    imitations: mimic.history, incenseModels,
   };
 }

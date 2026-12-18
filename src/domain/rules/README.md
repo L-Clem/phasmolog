@@ -111,6 +111,12 @@ console.log(e.replayAt(60).ghostStates.current.Obambo)
 
 La scène est ponctuelle. En cas de scènes concurrentes à la même seconde, aucune n’est choisie pour filtrer. `device` mesure le plus proche appareil actif du même étage (null pour une absence confirmée). Les relevés influencent les profils du [Raiju](https://phasmophobia.wattle.wiki/wiki/Raiju), du [Djinn](https://phasmophobia.wattle.wiki/wiki/Jinn), du [Deogen](https://phasmophobia.wattle.wiki/wiki/Deogen), du Dayan et de l’Ombre. La durée estimée utilise les décès enregistrés après le début et jusqu’à la fin incluse. Une chasse sans fin renseignée est suivie uniquement si elle est active.
 
+## Audit des 30 entités
+
+Les [trois tableaux du DAT](../../../docs/architecture/DAT-moteur.html#p8) relient chaque entité à sa fiche wiki. Les tests de `test/audit.test.js` fixent les profils de référence indépendamment du catalogue. Les seuils de filtrage conservent une marge de deux points. Les pouvoirs du Démon et de l’Onryo peuvent dépasser leur seuil ordinaire.
+
+Le délai après un crucifix consommé suit celui d’une fin de chasse. Une flamme qui protège de la tentative de l’Onryo compte dans le cycle suivant. L’observation `lit` désigne un allumage spontané, hors poupée vaudou. Les anciennes parties ne précisent pas cette cause. En cas de doute, retirer le signe. La structure des messages reste identique.
+
 ## Sources et limites
 
 Révision documentaire du 18 décembre 2026. La [mise à jour officielle 0.21.0.0](https://kineticgames.co.uk/news/phasmophobia-v02100-december-update-patch-notes) sert de repère de version. Les règles documentées du jeu priment sur les raccourcis du site.

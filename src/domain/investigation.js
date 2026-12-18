@@ -12,7 +12,7 @@ import {
   keys,
 } from './catalog.js';
 import { matchTime } from './journal.js';
-import { compareHunts, moroiSpeed as speedAt } from './hunts.js';
+import { chaseMaximum, compareHunts, moroiSpeed as speedAt } from './hunts.js';
 export function createInvestigation(state, tr = translate) {
   const ghostName = id => tr('ghost.' + id);
   const { val, checked, seen, dismissedGhosts } = state;
@@ -279,7 +279,7 @@ export function createInvestigation(state, tr = translate) {
       if (direct) {
         score += range || a.length > 4 ? 2 : 4;
         notes.push(tr('investigation.vitesse_compatible'));
-      } else if (accel && bases.some((x) => fits(x, x * 1.65))) {
+      } else if (accel && bases.some((x) => fits(x, chaseMaximum(t, x)))) {
         score++;
         notes.push(tr('investigation.possible_avec_acceleration'));
       } else {
@@ -318,7 +318,19 @@ export function createInvestigation(state, tr = translate) {
     return (limits[t] || [50])[0];
   }
   function mindAllowed(t, m, context = {}, profile) {
-    if (t === 'Banshee' && m.victim === null) return m.avg <= 89.5; // (100 + 100 + 100 + 50) / 4, puis marge du moniteur
+    if (t === 'Le Mimic' && profile?.model) {
+      t = profile.model;
+      // Une Banshee imitée choisit sa propre cible à la première tentative.
+      // Seules les mesures de cette chasse permettent de borner sa santé.
+      if (t === 'Banshee') {
+        const victim = context.target ?? (context.players?.length ? Math.min(...context.players) : null);
+        m = { ...m, victim };
+      }
+    }
+    if (t === 'Banshee' && m.victim === null) {
+      // Même si tous les autres sont à 100 %, la cible doit être à 50 % ou moins.
+      return m.avg === null || m.avg <= 100 - 50 / (profile?.living || 4) + 2;
+    }
     let x = t === 'Banshee' ? m.victim : m.avg;
     return x === null || x <= (profile?.threshold ?? mindCap(t, context)) + 2;
   }
@@ -400,7 +412,9 @@ export function createInvestigation(state, tr = translate) {
     return { ranked, tops, conflict, winner: tops.length === 1 ? first : null };
   }
   function matchOrdered() {
-    return state.match.events.filter((event) => event.kind !== 'note').sort((a, b) => a.at - b.at);
+    // Comme dans eventLog, une fumigation à la seconde du départ précède la chasse.
+    return state.match.events.filter(event => event.kind !== 'note').sort((a, b) =>
+      a.at - b.at || Number(a.kind === 'hunt') - Number(b.kind === 'hunt') || a.id - b.id);
   }
   function matchCriteria(ordered = matchOrdered(), timing = null) {
     const criteria = new Map();
@@ -413,12 +427,13 @@ export function createInvestigation(state, tr = translate) {
       const sample = timing?.states?.[event.id];
       const context = sample?.context;
       if (event.kind === 'hunt') {
-        if (priorHunt?.end != null && priorHunt.end <= event.at) spacing = event.at - priorHunt.end;
+        if (sample?.cooldownFrom != null) spacing = event.at - sample.cooldownFrom;
+        else if (priorHunt?.end != null && priorHunt.end <= event.at) spacing = event.at - priorHunt.end;
         if (!isFriendly() && (event.observation?.pace || event.observation?.los))
           labels.push(tr('investigation.vitesse_et_comportement'));
         if (event.trigger === 'natural' && !isFriendly()) {
           if (context?.Ombre?.blocked) labels.push(tr('journal.spatialContext'));
-          if ((event.sanity !== null || sample?.targetSanity != null) && mindEnabled()) {
+          if ((event.sanity !== null || sample?.targetSanity != null || event.observation?.target != null || event.observation?.players.length) && mindEnabled()) {
             const o = event.observation;
             const victim = sample?.targetSanity ?? o?.target ?? (o?.players.length ? Math.min(...o.players) : null);
             health = { avg: event.sanity, victim };

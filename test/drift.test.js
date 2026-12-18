@@ -5,6 +5,26 @@ import { createEngine, newRound, factEvent } from '../src/domain/rules/engine.js
 
 const names = engine => engine.read('candidates').map(g => g.name).sort();
 
+test('audit coop, crucifix et ouverture saisis par des pairs distincts puis corrigés', () => {
+  const s = newRound();
+  s.journal[1] = event(1, 32, 'hunt');
+  const host = createEngine(s), guest = createEngine(s);
+  host.recordFact(2, 0, { type: 'door' }, 1);
+  guest.recordFact(3, 10, { type: 'protection', item: 'crucifix' }, 2);
+  const a = host.diff(s), b = guest.diff(s);
+  assert.equal(host.merge(JSON.parse(JSON.stringify(b))).conflict, false);
+  assert.equal(guest.merge(JSON.parse(JSON.stringify(a))).conflict, false);
+  compareNodes(host, guest, 'convergence des profils');
+  assert.deepEqual(names(host), ['Démon']);
+  const before = guest.snapshot();
+  const after = guest.snapshot();
+  delete after.journal[2];
+  guest.replace(after);
+  host.merge(guest.diff(before));
+  assert.deepEqual(names(host), ['Démon', 'Le Mimic']);
+  compareNodes(host, createEngine(after), 'suppression de l’ouverture');
+});
+
 test('rejeu de faits rétroactifs, convergence WebRTC, annulation et changement de manche', () => {
   const start = newRound();
   start.journal[1] = { ...event(1, 80, 'hunt'), end: 100, sanity: 55 };

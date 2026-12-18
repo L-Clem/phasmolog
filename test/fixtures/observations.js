@@ -20,7 +20,7 @@ const scores = {
 
 const exclusions = {
   hidekill: ['Aswang'], salt: ['Spectre'], blackout: ['Djinn'], powerOn: ['Hantu'],
-  switch: ['Cauchemar'], early: ['Esprit'], lit: ['Onryo'], mist: ['Kormos', 'Oni'],
+  switch: ['Cauchemar'], early: ['Esprit'], lit: ['Onryo', 'Poltergeist'], mist: ['Kormos', 'Oni'],
   move: ['Goryo'], shade: ['Ombre'],
 };
 

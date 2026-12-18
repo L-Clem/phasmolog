@@ -42,5 +42,9 @@ aside b {color:var(--accent)}
 .flow b {display:block; color:var(--accent); font-size:10.6pt}
 .flow i {align-self:center; font-style:normal; color:var(--accent); font-size:14pt}
 .small {font-size:9.5pt; color:var(--muted)}
+section .audit td {line-height:1.28; padding-block:1.55mm; font-size:9.6pt}
+.audit th:first-child {width:21%}
+.audit th:nth-child(2) {width:18%}
+.audit td:first-child a {text-decoration:underline}
 @media print {body {background:white} section {margin:0}}
 @media screen and (max-width:800px) {section {width:100%; min-height:auto; padding:5vw; margin:1em 0} .flow {flex-direction:column} .flow i {transform:rotate(90deg)} pre {overflow-wrap:anywhere}}

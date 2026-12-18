@@ -42,4 +42,11 @@ export function compareHunts(hunts, factor, monitor, tr = translate) {
   return { trends, allows };
 }
 
-export const moroiSpeed = (x) => 1.5 + Math.max(0, 9 - Math.floor(Math.max(0, x) / 5)) / 12;
+// Paliers publiés, indexés par tranche de 5 % de santé moyenne.
+const moroiSteps = [2.25, 2.164, 2.081, 1.998, 1.915, 1.832, 1.749, 1.66, 1.583, 1.5];
+export const moroiSpeed = x => moroiSteps[Math.min(9, Math.floor(Math.max(0, x) / 5))];
+
+// Chez les Jumeaux le décalage de ±0,2 est ajouté après accélération.
+export function chaseMaximum(name, base) {
+  return name === 'Les Jumeaux' ? base + 1.7 * 0.65 : base * 1.65;
+}

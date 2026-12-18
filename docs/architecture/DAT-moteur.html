@@ -30,10 +30,13 @@
 <a href="#p5">Temps, conflits et coopération<span>05</span></a>
 <a href="#p6">Vérification et extension<span>06</span></a>
 <a href="#p7">Machines à états<span>07</span></a>
+<a href="#p8">Audit · Aswang à Fantôme<span>08</span></a>
+<a href="#p9">Audit · Gallu à Obambo<span>09</span></a>
+<a href="#p10">Audit · Ombre à Yurei<span>10</span></a>
 </nav>
-<aside><b>Référence.</b> Topologie mesurée sur la branche <code>migration</code> en phase 2. Ce dossier décrit le comportement implémenté. L’audit exhaustif des entités reste une étape distincte.</aside>
+<aside><b>Référence.</b> La phase 3 couvre les 30 entités. Les trois pages d’audit relient les règles vérifiées aux fiches du wiki et précisent les limites du diagnostic.</aside>
 </main>
-<footer><span>MOT · Phase 2</span><a href="#p1">Sommaire</a><span>01 / 07</span></footer>
+<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>01 / 10</span></footer>
 </section>
 
 <section id="p2">
@@ -57,7 +60,7 @@
 <p><code>replace</code> reçoit un état complet. <code>preferences</code> accepte une modification locale partielle. Chaque opération renvoie les identifiants recalculés. <code>read(id)</code> renvoie une copie de la valeur. <code>snapshot()</code> restitue les sept groupes partagés.</p>
 <aside><b>Manches.</b> Une manche supérieure vide les questions ignorées. L’instance refuse tout retour à une manche antérieure. L’adaptateur recrée une instance pour restaurer une session locale plus ancienne.</aside>
 </main>
-<footer><span>MOT · Phase 2</span><a href="#p1">Sommaire</a><span>02 / 07</span></footer>
+<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>02 / 10</span></footer>
 </section>
 
 <section id="p3">
@@ -79,7 +82,7 @@
 <aside><b>Coût réel.</b> La compilation est linéaire en nœuds et arêtes. Chaque mise à jour parcourt encore l’ordre complet. Une primitive inchangée arrête la propagation via <code>Object.is</code>. Un objet recalculé est considéré comme nouveau. Les copies et le coût métier s’ajoutent au parcours.</aside>
 <p class="small">Exemple de contrôle · Modifier uniquement <code>clock.since</code> actualise l’instantané et renvoie une liste vide de calculs métier.</p>
 </main>
-<footer><span>MOT · Phase 2</span><a href="#p1">Sommaire</a><span>03 / 07</span></footer>
+<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>03 / 10</span></footer>
 </section>
 
 <section id="p4">
@@ -109,7 +112,7 @@
 <p><code>ghost.Goryo</code> désigne la première étape où l’entité disparaît. <code>wikiProofs</code> fournit aussi les combinaisons théoriques du quota. Le wiki peut donc comparer une entité déjà éliminée.</p>
 <aside><b>Interprétation.</b> Un résultat unique après exclusions manuelles indique la dernière piste conservée. Il ne démontre pas à lui seul que toutes les observations la confirment.</aside>
 </main>
-<footer><span>MOT · Phase 2</span><a href="#p1">Sommaire</a><span>04 / 07</span></footer>
+<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>04 / 10</span></footer>
 </section>
 
 <section id="p5">
@@ -118,22 +121,22 @@
 <h2>Temps, conflits et coopération</h2>
 <p class="lead">Le moteur distingue un désaccord entre règles de visibilité, une contradiction dans les observations et une modification concurrente du carnet.</p>
 <h3>Chronologie des chasses</h3>
-<p>Les événements sont ordonnés par seconde puis par identifiant. <code>timeline.js</code> conserve les échéances de l’encens confirmé. Une nouvelle application pendant une protection active ne la prolonge pas. Pour le Mimic, plusieurs durées restent possibles.</p>
+<p>La fumigation précède une chasse enregistrée à la même seconde. Une nouvelle application pendant la protection ne la prolonge pas. Pour le Mimic, le modèle connu lors de la fumigation fixe la durée. Sinon, le moteur conserve plusieurs échéances.</p>
 <table>
-<tr><th>Chasse naturelle filtrante</th><th>Effet calculé après un seul encens confirmé, sans autre filtre</th></tr>
+<tr><th>Chasse naturelle filtrante</th><th>Effet calculé après un encens confirmé, imitation inconnue</th></tr>
 <tr><td>Avant 60 s</td><td>Aucune durée possible. Le journal signale un conflit et rend les pistes antérieures.</td></tr>
 <tr><td>De 60 à moins de 90 s</td><td>Le Démon et le Mimic restent possibles.</td></tr>
 <tr><td>De 90 à moins de 180 s</td><td>L’Esprit reste bloqué. Les autres pistes sont admissibles au regard de ce seul critère.</td></tr>
 <tr><td>À partir de 180 s</td><td>L’encens ne bloque plus aucune piste.</td></tr>
 </table>
-<p>Le délai entre la fin d’une chasse et le début naturel suivant est distinct. En dessous de 20 s, le journal signale une contradiction si des pistes existaient. De 20 à moins de 25 s, il conserve le Démon et le Mimic. Une chasse déclenchée par un objet maudit échappe à ces contrôles de départ naturel.</p>
+<p>Après une fin de chasse ou un crucifix brûlé, une chasse naturelle avant 20 s crée un conflit. Entre 20 et 25 s, le Démon et le Mimic peuvent rester, sauf Mimic encore sans pouvoir avant 60 s. Une chasse maudite ignore le délai.</p>
 <h3>Priorité d’affichage</h3>
 <p><code>resolve</code> retient les décisions actives de priorité maximale. La portée <code>picked</code> ou <code>all</code> a priorité 10. Masquer un comportement expert a priorité 20. Si les décisions gagnantes se contredisent, la valeur de repli s’applique et <code>conflict</code> vaut vrai. La case conserve son intention.</p>
 <h3>Arbitrage entre pairs</h3>
 <p><code>diff(before)</code> produit des changements de la forme <code>[groupe, clé, avant, après]</code>. <code>merge(changes, round)</code> écarte une autre manche. Pour la manche courante, le protocole vérifie la valeur précédente et conserve les modifications compatibles. L’application utilise directement ce même protocole dans <code>rtc/session.js</code>.</p>
 <aside><b>Invariant.</b> Les scores, décisions de visibilité et traductions sont recalculés localement. Un changement de langue ne doit jamais provoquer une édition réseau des choix métier.</aside>
 </main>
-<footer><span>MOT · Phase 2</span><a href="#p1">Sommaire</a><span>05 / 07</span></footer>
+<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>05 / 10</span></footer>
 </section>
 
 <section id="p6">
@@ -157,7 +160,7 @@
 <p><code>replay.test.js</code> fixe les bornes temporelles et spatiales. La suite de dérive compare chaque nœud à un moteur neuf après fusion, correction et retrait. Elle teste les six permutations de trois ajouts concurrents.</p>
 <p class="small">Lancer <code>npm test</code>. Toute modification des attentes de <code>test/fixtures/observations.js</code> demande une justification métier indépendante du moteur testé.</p>
 </main>
-<footer><span>MOT · Phase 2</span><a href="#p1">Sommaire</a><span>06 / 07</span></footer>
+<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>06 / 10</span></footer>
 </section>
 <section id="p7">
 <header><b>Phasmolog</b> DAT · Moteur de règles</header>
@@ -171,7 +174,7 @@
 <tr><th>Hypothèse</th><th>Transition et résultat observable dans ghostStates</th></tr>
 <tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Banshee">Banshee</a></td><td>Une cible morte ou déconnectée est retirée. Après 2 s, le premier vivant selon l’ordre fourni devient la cible si les statuts précédents sont connus.</td></tr>
 <tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Gallu">Gallu</a></td><td>Sel, crucifix et aveuglement changent le mode. Après une chasse en rage, le Gallu faiblit. Filtrage après état explicite.</td></tr>
-<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Onryo">Onryo</a></td><td>Le troisième souffle arme une tentative ou annule le cycle en chasse ou sous encens. Le fait flameAttempt permet de résoudre l’attente.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Onryo">Onryo</a></td><td>Le troisième souffle arme la tentative hors chasse et encens. Elle attend la récupération. Une flamme protectrice lance le cycle suivant.</td></tr>
 <tr><td><a href="https://phasmophobia.wattle.wiki/wiki/The_Mimic">Le Mimic</a></td><td>Première échéance à 60 s puis fenêtre de 30 à 120 s. L’historique explique les refus liés au délai, à la chasse, à une manifestation ou au sexe.</td></tr>
 <tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Obambo">Obambo</a></td><td>Premier changement à 60 s, puis toutes les 120 s. Le mode au départ fixe le facteur de durée de la chasse.</td></tr>
 <tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Thaye">Thayé</a></td><td>L’âge observé varie de 0 à 10. Un changement pendant une chasse attend sa fin.</td></tr>
@@ -181,7 +184,76 @@
 <p><code>huntConditions</code> combine taille de carte, morts observées et durée. Le filtrage naturel consulte les seuils contextualisés avec la marge du moniteur. Le classement compare les vitesses. Un profil de départ ne décrit pas les déplacements ultérieurs.</p>
 <aside><b>Limite.</b> Les transitions aléatoires non observées restent incertaines. Aucun pair ne tire un résultat local. Les états explicatifs ne déclenchent pas tous une exclusion.</aside>
 </main>
-<footer><span>MOT · Phase 2</span><a href="#p1">Sommaire</a><span>07 / 07</span></footer>
+<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>07 / 10</span></footer>
+</section>
+<section id="p8">
+<header><b>Phasmolog</b> DAT · Audit des entités · 1 / 3</header>
+<main>
+<h2>Aswang à Fantôme</h2>
+<p class="lead">Les noms renvoient aux fiches du wiki. Les valeurs sont données pour un contrat à vitesse normale, avant la marge de lecture de deux points de santé.</p>
+<table class="audit">
+<tr><th>Entité et preuves</th><th>Seuil (%)<br>Base (m/s)</th><th>Résultat du contrôle</th></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Aswang">Aswang</a><br><code>DFW</code></td><td>50<br>1,53</td><td>La cachette officielle disponible peut arrêter la chasse. Le retour vers ce joueur est un signe. L’accélération plus rapide reste qualitative.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Banshee">Banshee</a><br><code>DOU</code></td><td>50 cible<br>1,70</td><td>Corrigé. La cible compte même dehors. Sans mesure individuelle, le plafond de moyenne dépend de l’effectif vivant connu. Seule la poursuite dépend de sa présence.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Mare">Cauchemar</a><br><code>OSW</code></td><td>40 / 60<br>1,70</td><td>La lumière de la pièce abaisse le seuil à 40 %. Un allumage direct au mur écarte cette piste. Une extinction rapide donne seulement du poids.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Dayan">Dayan</a><br><code>EOS</code></td><td>45 / 50 / 65<br>1,20 à 2,25</td><td>Jusqu’à 10 m, le joueur le plus proche détermine le profil. Au-delà, retour à 1,70. Si deux joueurs à égalité bougent différemment, le profil reste ouvert.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Deildegast">Deildegast</a><br><code>DEW</code></td><td>50<br>0,40 à 3</td><td>Fiche précisée. Compter hors chasse les objets distincts, même manipulés par un mort. Exclure portes, objets maudits et matériel lors de la saisie.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Demon">Démon</a><br><code>FUW</code></td><td>70 ou pouvoir<br>1,70</td><td>Corrigé. Après une chasse ou un crucifix brûlé, attendre 20 s. L’encens protège 60 s. Une santé élevée seule ne suffit pas à l’écarter.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Deogen">Deogen</a><br><code>DS*W</code></td><td>40<br>0,40 à 3</td><td>La vitesse fixe dépend de la longueur du trajet vers la victime. La respiration spéciale exige la Spirit Box. Le trajet ne se déduit pas de la distance directe.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Jinn">Djinn</a><br><code>EFU</code></td><td>50<br>1,70 / 2,50</td><td>L’accélération spéciale requiert courant, visibilité et distance supérieure à 3 m. Distinguer une surcharge d’une coupure directe.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Spirit">Esprit</a><br><code>ESW</code></td><td>50<br>1,70</td><td>Protection de 180 s après encens efficace, même en chasse. Une chasse maudite peut l’ignorer. Attendre 180 s sans chasse reste un indice.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Phantom">Fantôme</a><br><code>DSU</code></td><td>50<br>1,70</td><td>Disparition lors d’une photo validée avec manifestation toujours audible. Les longues périodes invisibles en chasse renforcent seulement la piste.</td></tr>
+</table>
+<p class="small">D · DOTS &nbsp; E · EMF 5 &nbsp; F · Gel &nbsp; O · Orbes &nbsp; S · Spirit Box &nbsp; U · UV &nbsp; W · Écriture &nbsp; * · Preuve forcée si quota positif</p>
+<aside><b>Références.</b> La <a href="https://kineticgames.co.uk/news/phasmophobia-v02100-december-update-patch-notes">mise à jour de décembre</a> situe la version. Le tableau des <a href="https://phasmophobia.wattle.wiki/wiki/Evidence">preuves</a> est complété par la fiche du Deildegast. Les délais suivent les règles de <a href="https://phasmophobia.wattle.wiki/wiki/Hunt">chasse</a>.</aside>
+</main>
+<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>08 / 10</span></footer>
+</section>
+<section id="p9">
+<header><b>Phasmolog</b> DAT · Audit des entités · 2 / 3</header>
+<main>
+<h2>Gallu à Obambo</h2>
+<p class="lead">Une vitesse de départ décrit un instant. Les accélérations en poursuite et les changements de contexte sont traités séparément.</p>
+<table class="audit">
+<tr><th>Entité et preuves</th><th>Seuil (%)<br>Base (m/s)</th><th>Résultat du contrôle</th></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Gallu">Gallu</a><br><code>ESU</code></td><td>40 / 50 / 60<br>1,36 à 1,955</td><td>Corrigé. En chasse, l’encens attend la fin de l’aveuglement. Hors chasse, le dernier délai est réutilisé. En rage, il ne perturbe pas le sel.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Goryo">Goryo</a><br><code>D*EU</code></td><td>50<br>1,70</td><td>Les DOTS vus uniquement à la caméra exigent une pièce vide au déclenchement. Un changement spontané de pièce favorite écarte cette entité.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Hantu">Hantu</a><br><code>F*OU</code></td><td>50<br>1,40 à 2,70</td><td>Sept paliers de température sans accélération à vue. Le gel est forcé. La buée de chasse sans courant reste exploitable à zéro preuve.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Kormos">Kormos</a><br><code>OSU</code></td><td>50 / 70<br>1,70 / 2,21</td><td>Sprint dans la même pièce pour 70 %. Le bonus de vitesse dépend de la poursuite d’un son sans visibilité. Les impulsions sonores ne sont pas simulées.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/The_Twins">Les Jumeaux</a><br><code>EFS</code></td><td>50<br>1,50 / 1,90</td><td>Corrigé. Le décalage de ±0,20 s’ajoute à la vitesse accélérée. Plafonds de 2,605 et 3,005. Les interactions éloignées restent indicatives.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/The_Mimic">Le Mimic</a><br><code>FSU + O</code></td><td>Variable<br>Variable</td><td>Corrigé. Modèle ordinaire les 60 premières secondes après ouverture. Une Banshee imitée choisit sa cible. L’encens garde la durée du modèle connu à l’application.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Moroi">Moroï</a><br><code>FS*W</code></td><td>50<br>1,50 à 2,25</td><td>Corrigé. Dix paliers de santé moyenne remplacent l’interpolation. Une mesure pendant la chasse prime pour la vitesse. La malédiction reste un indice.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Myling">Myling</a><br><code>EUW</code></td><td>50<br>1,70</td><td>Les pas deviennent audibles vers 12 m contre 10 m pour les interférences ordinaires. L’acoustique dépend du lieu, le test reste indicatif.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Obake">Obake</a><br><code>EOU*</code></td><td>50<br>1,70</td><td>Les traces spéciales exigent les UV. Une interaction sans trace est possible. Le changement de modèle en chasse reste exploitable à zéro preuve.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Obambo">Obambo</a><br><code>DUW</code></td><td>10 / 65<br>1,445 / 1,955</td><td>Alternance après 60 s puis toutes les 120 s. Seul le mode au départ réduit la durée de 20 %. La cadence peut changer pendant la chasse.</td></tr>
+</table>
+<p class="small">D · DOTS &nbsp; E · EMF 5 &nbsp; F · Gel &nbsp; O · Orbes &nbsp; S · Spirit Box &nbsp; U · UV &nbsp; W · Écriture &nbsp; * · Preuve forcée si quota positif</p>
+<aside><b>Contrôles.</b> Les tests de <code>audit.test.js</code> vérifient les profils et les limites. <code>engine.test.js</code> couvre les quotas. <code>replay.test.js</code> vérifie les transitions et <code>drift.test.js</code> la convergence.</aside>
+</main>
+<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>09 / 10</span></footer>
+</section>
+<section id="p10">
+<header><b>Phasmolog</b> DAT · Audit des entités · 3 / 3</header>
+<main>
+<h2>Ombre à Yurei</h2>
+<p class="lead">Les exclusions concernent les conditions précisées. Une observation indicative modifie le classement sans éliminer les autres pistes.</p>
+<table class="audit">
+<tr><th>Entité et preuves</th><th>Seuil (%)<br>Base (m/s)</th><th>Résultat du contrôle</th></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Shade">Ombre</a><br><code>EFW</code></td><td>35<br>1,70</td><td>Une présence dans la même pièce au départ naturel écarte cette piste. Un relevé antérieur ou deux scènes concurrentes ne suffisent pas.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Oni">Oni</a><br><code>DEF</code></td><td>50<br>1,70</td><td>La boule de brume sans corps écarte l’Oni et le Kormos. La visibilité prolongée et la chute de santé pendant une manifestation restent indicatives.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Onryo">Onryo</a><br><code>FOS</code></td><td>40 / 60 ou pouvoir<br>1,70</td><td>Corrigé. Le délai de récupération suspend la tentative. La flamme qui la bloque compte pour le cycle suivant. La poupée peut forcer un allumage.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Poltergeist">Poltergeist</a><br><code>SUW</code></td><td>50<br>1,70</td><td>Corrigé. Un allumage spontané l’écarte aussi. Les lancers simultanés hors chasse sont distincts des jets répétés toutes les 0,5 s en chasse.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Raiju">Raiju</a><br><code>DEO</code></td><td>50 / 65<br>1,70 / 2,50</td><td>Rayon des appareils actifs du même étage de 6, 8 ou 10 m selon la carte. Les interférences à 15 m ne déterminent pas le rayon de vitesse.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Revenant">Revenant</a><br><code>FOW</code></td><td>50<br>1 / 3</td><td>Patrouille lente, sprint dès détection, maintien jusqu’à la dernière position connue. La décélération ultérieure reste une observation.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Wraith">Spectre</a><br><code>DES</code></td><td>50<br>1,70</td><td>Un tas de sel perturbé l’écarte. Le sel intact peut aussi correspondre au Gallu en rage. La téléportation ne provoque pas automatiquement une chasse.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Thaye">Thayé</a><br><code>DOW</code></td><td>15 à 75<br>1 à 2,75</td><td>Un niveau retire 6 points de seuil et 0,175 m/s, jusqu’au niveau 10. Les hausses de niveau observées en chasse attendent sa fin.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Yokai">Yokaï</a><br><code>DOS</code></td><td>50 / 80<br>1,70</td><td>La voix dans la pièce porte le seuil à 80 %. La faible détection sonore en chasse ne supprime pas sa vision. Le moteur ne simule pas le microphone.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Yurei">Yurei</a><br><code>DFO</code></td><td>50<br>1,70</td><td>Fermeture de porte et perte simultanée de 15 points à proximité. Distinguer la porte de sortie hors manifestation et le confinement après encens.</td></tr>
+</table>
+<p class="small">D · DOTS &nbsp; E · EMF 5 &nbsp; F · Gel &nbsp; O · Orbes &nbsp; S · Spirit Box &nbsp; U · UV &nbsp; W · Écriture &nbsp; * · Preuve forcée si quota positif</p>
+<aside><b>Portée.</b> Audit documentaire et tests du moteur sur les données du carnet. La position réelle, les tirages internes et les événements absents du journal restent inconnus. Les poids de classement sont propres au site.</aside>
+</main>
+<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>10 / 10</span></footer>
 </section>
 </body>
 </html>

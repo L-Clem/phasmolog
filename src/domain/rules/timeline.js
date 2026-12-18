@@ -1,18 +1,21 @@
 // Une seconde fumigation pendant la protection ne décale pas sa fin.
 // Le Mimic peut changer de modèle. On conserve les fins possibles, sans
 // supposer que le modèle au début de la chasse était celui de l'encens.
-export function incenseWindows(events) {
+export function incenseWindows(events, models = {}) {
   const windows = { demon: [60], normal: [90], spirit: [180], mimic: [60, 90, 180] };
   const deadlines = Object.fromEntries(Object.keys(windows).map(k => [k, new Set([0])]));
   const tests = [];
   for (const e of events) {
     if (e.kind === 'incense' && e.confirmed) {
       for (const [kind, durations] of Object.entries(windows)) {
+        const model = models[e.id];
+        const protection = kind === 'mimic' && model
+          ? [model === 'Démon' ? 60 : model === 'Esprit' ? 180 : 90] : durations;
         const times = deadlines[kind];
         for (const end of [...times]) {
           if (end > e.at) continue;
           times.delete(end);
-          for (const seconds of durations) times.add(e.at + seconds);
+          for (const seconds of protection) times.add(e.at + seconds);
         }
       }
     }
@@ -29,7 +32,7 @@ export function incenseWindows(events) {
 
 export function timeline(rules, pool, states) {
   const events = rules.matchOrdered();
-  const tests = rules.isFriendly() ? [] : incenseWindows(events);
+  const tests = rules.isFriendly() ? [] : incenseWindows(events, states?.incenseModels);
   const criteria = rules.matchCriteria(events, { states: states?.hunts, incense: new Set(tests.map(t => t.id)) });
   // Le délai de récupération s'applique aussi après une chasse maudite.
   // Seul le déclenchement de la chasse suivante doit être naturel.
@@ -42,7 +45,8 @@ export function timeline(rules, pool, states) {
   const kind = name => ({ 'Démon': 'demon', Esprit: 'spirit', 'Le Mimic': 'mimic' })[name] ?? 'normal';
   const allowed = pool.filter(g =>
     tests.every(t => !t.blocked.includes(kind(g.name))) &&
-    cooldowns.every(t => t.spacing >= 20 && ['demon','mimic'].includes(kind(g.name))));
+    cooldowns.every(t => t.spacing >= 20 && (g.name === 'Démon' ||
+      (g.name === 'Le Mimic' && states?.hunts[t.id]?.model !== 'blank'))));
   const result = rules.matchFilterPool(allowed, criteria);
   const conflict = result.conflict || (pool.length > 0 && !allowed.length);
   return {

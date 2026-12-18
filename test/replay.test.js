@@ -125,7 +125,10 @@ test('Onryo, attente puis protection, troisième souffle annulé en chasse ou so
     ...blows(6), hunt(21, 21, null, { kind: 'incense', confirmed: true }), ...blows(22)));
   assert.equal(current(e, 3).Onryo.pending, true);
   assert.equal(current(e, 4).Onryo.outcome, 'protected');
-  for (const t of [8,24]) assert.equal(current(e, t).Onryo.outcome, 'cancelled');
+  // La flamme qui a bloqué la tentative est déjà le premier souffle du cycle suivant.
+  assert.equal(current(e, 4).Onryo.count, 1);
+  for (const t of [7,23]) assert.equal(current(e, t).Onryo.outcome, 'cancelled');
+  assert.equal(current(e, 24).Onryo.count, 1);
 });
 
 test('Mimic, fenêtre sans tirage, manifestation et chasse active ou fin inconnue', () => {

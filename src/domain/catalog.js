@@ -146,7 +146,7 @@ fastHunt|Électricité et froid|hn|4|Raiju
 quick|Encens et flammes|hn|9|Démon
 early|Encens et flammes|hn|-9|Esprit
 candle|Encens et flammes|hn|7|Onryo
-lit|Encens et flammes||-6|Onryo
+lit|Encens et flammes||-6|Onryo,Poltergeist
 curse|Voix et sons||6|Moroï
 quiet|Voix et sons||3|Myling
 voice|Voix et sons|hn|5|Yokaï
