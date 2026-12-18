@@ -5210,7 +5210,9 @@ body #roomsDialog[open] {
   top: 0;
   min-width: 0;
 }
-#roomIntro,
+.roomDirectory:has(+ #roomEditor[hidden]) {
+  grid-column: 1 / -1;
+}
 #roomEditor {
   min-width: 0;
   padding: 16px;
@@ -5218,13 +5220,14 @@ body #roomsDialog[open] {
   border: 1px solid var(--line);
   border-radius: 12px;
 }
-#roomIntro ol {
+#roomIntro {
   padding-left: 1.35rem;
-  margin: 12px 0 0;
+  margin: 10px 0 0;
 }
 #roomIntro li {
+  color: #d4ede6;
+  margin: 6px 0 0;
   padding-left: 5px;
-  margin-bottom: 12px;
 }
 #roomIntro li::marker {
   font-weight: bold;
@@ -5256,6 +5259,9 @@ body #roomsDialog[open] {
 }
 #roomsDialog #roomFeedback {
   color: var(--gold);
+}
+#roomRanks:empty {
+  display: none;
 }
 #roomRanks {
   display: grid;
@@ -5352,8 +5358,7 @@ body #roomsDialog[open] {
   padding: 6px 9px;
 }
 #roomPhase,
-#roomContext,
-.roomMethod {
+#roomContext {
   margin-top: 16px;
   padding: 15px 16px;
   border: 1px solid var(--line);
@@ -5404,7 +5409,6 @@ body #roomsDialog[open] {
     max-height: 30dvh;
   }
   #roomsDialog .roomReport,
-  #roomIntro,
   #roomEditor {
     padding: 13px;
   }
@@ -6264,7 +6268,7 @@ body dialog :is(#directory, .learnGrid) button {
   padding: 14px;
   text-align: left;
 }
-body dialog :is(.readPara, .whero p, .roomMethod p) {
+body dialog :is(.readPara, .whero p) {
   line-height: 1.6;
 }
 body main :is(#entryPanel, #result, #cards) {

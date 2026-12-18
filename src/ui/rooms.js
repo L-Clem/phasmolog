@@ -166,11 +166,7 @@ export function setupRooms(context) {
     let test =
       camera ||
       (r.mirror ? tr('rooms.si_le_miroir_hante_est_present') : tr('rooms.place_un_capteur_sur_chaque_acces'));
-    let answer = [
-      tr('RoomDialog.recherche'),
-      tr('rooms.ou_commencer'),
-      tr('rooms.ajoute_une_zone_active_et_sa') + ' ' + test,
-    ];
+    let answer = [tr('RoomDialog.premier_passage'), tr('rooms.ou_commencer'), ''];
     if (conflict)
       answer = [
         tr('rooms.a_reverifier'),
@@ -305,7 +301,8 @@ export function setupRooms(context) {
           '</small></button>',
       )
       .join('');
-    $('roomIntro').hidden = !!selected || found;
+    $('roomIntro').hidden = !!ranked.length || found;
+    $('roomNext').hidden = !$('roomIntro').hidden;
     $('roomEditor').hidden = !selected;
     let notes = [];
     if (ranked.some((x) => x.paused)) notes.push(tr('rooms.les_indices_incompatibles_avec_les_reglages'));

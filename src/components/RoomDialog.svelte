@@ -20,6 +20,16 @@
     </button>
   </div>
   <div class="roomScroll" id="roomScroll">
+    <div class="roomReport" id="roomReport" tabindex="-1" role="status">
+      <small id="roomQuality">{$tr("RoomDialog.premier_passage")}</small>
+      <h3 id="roomWinner">{$tr("App.piece_favorite")}</h3>
+      <ol id="roomIntro">
+        <li>{$tr("RoomDialog.ecoute_les_portes_et_les_objets")}</li>
+        <li>{$tr("RoomDialog.ajoute_cette_piece_et_une_piece")}</li>
+        <li id="roomIntroLast"></li>
+      </ol>
+      <p id="roomNext" hidden></p>
+    </div>
     <div class="favStatus">
       <label class="levelFilter">
         <input id="favFound" type="checkbox" aria-controls="favOptions" />{$tr("RoomDialog.j_ai_trouve_la_piece_favorite")}
@@ -37,11 +47,6 @@
         </label>
       </div>
       <p role="status" id="favExplanation"></p>
-    </div>
-    <div class="roomReport" id="roomReport" tabindex="-1" role="status">
-      <small id="roomQuality">{$tr("RoomDialog.recherche")}</small>
-      <h3 id="roomWinner">{$tr("App.piece_favorite")}</h3>
-      <p id="roomNext"></p>
     </div>
     <div class="roomLayout">
       <div class="roomDirectory">
@@ -93,14 +98,6 @@
         <p class="roomFine" id="thermoTip"></p>
         <button id="roomReview" type="button">{$tr("RoomDialog.voir_le_diagnostic_des_pieces")}</button>
       </div>
-      <div id="roomIntro">
-        <h3>{$tr("RoomDialog.premier_passage")}</h3>
-        <ol>
-          <li>{$tr("RoomDialog.ecoute_les_portes_et_les_objets")}</li>
-          <li>{$tr("RoomDialog.ajoute_cette_piece_et_une_piece")}</li>
-          <li id="roomIntroLast"></li>
-        </ol>
-      </div>
     </div>
     <div id="roomContext"></div>
     <div id="roomPhase">
@@ -111,20 +108,5 @@
       <p id="roomMobility"></p>
       <div id="roomPast"></div>
     </div>
-    <details class="roomMethod">
-      <summary>{$tr("RoomDialog.comment_lire_les_indices")}</summary>
-      <p>
-        {$tr("RoomDialog.un_miroir_reconnu_ou_des_orbes")}
-      </p>
-      <p>
-        {$tr("RoomDialog.sans_indice_direct_compare_les_mesures")}
-      </p>
-      <p>
-        {$tr("RoomDialog.un_changement_spontane_confirme_ecarte_le")}
-      </p>
-      <a href="https://phasmophobia.wattle.wiki/wiki/Ghost_Room" target="_blank" rel="noopener">
-        {$tr("RoomDialog.mecaniques_de_la_piece_favorite")}
-      </a>
-    </details>
   </div>
 </dialog>
