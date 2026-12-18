@@ -86,17 +86,28 @@
   </div>
   <div class="grid">
     <div class="frame" id="entryPanel" tabindex="-1" role="region" aria-label="{$tr("App.saisie_des_indices")}">
+      <h2>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 4h18l-7 8v6l-4 2v-8z" />
+        </svg>{$tr("App.filtres")}
+        <span id="progress" role="status"></span>
+        <span id="total" role="status"></span>
+      </h2>
       <nav aria-label="{$tr("App.observations")}">
         <button aria-pressed="true" data-panel="proof" aria-controls="proof">{$tr("App.preuves")}</button>
         <button aria-pressed="false" data-panel="traits" aria-controls="traits">
           {$tr("App.comportements")}
         </button>
       </nav>
-      <section id="proof">
-        <div class="top">
-          <h2>{$tr("App.preuves")}</h2>
-          <b id="progress"></b>
-        </div>
+      <section id="proof" aria-label={$tr("App.preuves")}>
         <p id="proofHelp"></p>
         <button id="clearPaused" hidden>{$tr("App.oublier_les_choix_en_pause")}</button><Evidence
           rows={view.evidence}

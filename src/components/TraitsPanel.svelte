@@ -6,11 +6,7 @@
   const groups = [...new Set(checks.map((x) => x.cat))];
 </script>
 
-<section hidden id="traits" tabindex="-1">
-  <div class="top">
-    <h2>{$tr("App.comportements")}</h2>
-    <b id="total"></b>
-  </div>
+<section hidden id="traits" tabindex="-1" aria-label={$tr("App.comportements")}>
   <label class="levelFilter"><input type="checkbox" id="hideList" />{$tr("App.masquer_les_comportements_experts")}</label>
   <p>
     <strong>{$tr("Difficulty.normal")}</strong> {$tr("TraitsPanel.tu_le_vois_ou_l_entends")}<br /><strong>{$tr("Difficulty.expert")}</strong> {$tr("TraitsPanel.il_faut_mesurer_chronometrer_ou_comparer")}

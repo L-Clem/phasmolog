@@ -1561,10 +1561,6 @@ body:has(#profiles[open]) {
     min-width: 58px;
     padding: 6px 4px;
   }
-  #proof .top {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
   .answers button {
     font-size: 0.9375rem;
   }
@@ -2670,18 +2666,13 @@ body #profiles .pTabs button {
   box-shadow: none;
   text-decoration: none;
 }
-html:not(.highContrast) :is(#entryPanel nav, #profiles .pTabs) button[aria-pressed='false']:not(:hover) {
+html:not(.highContrast) #profiles .pTabs button[aria-pressed='false']:not(:hover) {
   background: transparent;
   color: var(--muted);
   border-color: transparent;
 }
 #entryPanel section {
   border-radius: 0;
-}
-#proof .top,
-#traits .top {
-  align-items: center;
-  gap: 8px;
 }
 #progress,
 #total {
@@ -3946,7 +3937,7 @@ body main #cards,
     0 8px 26px #0002;
   border-color: var(--line);
 }
-body main :is(section h2, #count),
+body main :is(#entryPanel > h2, section h2),
 body :is(#wikiTitle, #learnTitle, #profileTitle, .whero h2),
 body #list article strong {
   font-family: var(--sans);
@@ -3982,13 +3973,13 @@ body main #count {
   width: 18px;
   height: 18px;
 }
-main :is(#result, #cards) > h2 {
+main :is(#entryPanel, #result, #cards) > h2 {
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: 1.18rem;
 }
-:is(#result, #cards) > h2 svg {
+:is(#entryPanel, #result, #cards) > h2 svg {
   color: var(--aux);
   width: 21px;
   height: 21px;
@@ -4086,20 +4077,15 @@ body main :is(#proofHelp, #baseline, #huntHelp, #obsHint, #guide p, #notice) {
 #ev .row button {
   font-size: 0.92rem;
 }
-html:not(.highContrast) #ev .row button:not(:disabled)[aria-pressed='false'] {
+html:not(.highContrast) #ev .row button:enabled[aria-pressed='false'] {
   background: #16252d;
   border: 1px solid #425966;
   color: #d4dfe3;
 }
-html:not(.highContrast) #ev .row button.ok[aria-pressed='false']:hover {
-  background: #183c34;
-  border-color: var(--chosen);
-  color: var(--chosen);
-}
-html:not(.highContrast) #ev .row button.out[aria-pressed='false']:hover {
-  background: #3a2326;
-  border-color: var(--denied);
-  color: var(--denied);
+html:not(.highContrast) #ev .row button:enabled[aria-pressed='false']:hover {
+  background: #223640;
+  border-color: var(--muted);
+  color: var(--paper);
 }
 #ev .row button[aria-pressed='true']:before {
   content: '✓ ';
@@ -6322,8 +6308,27 @@ body main :is(#entryPanel, #result, #cards) {
   box-shadow: none;
 }
 body main #entryPanel > nav {
+  margin-inline: var(--pad);
+  padding: 0;
+  gap: 8px;
+  background: var(--surface);
+  border: 0;
+  box-shadow: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+body main #entryPanel > section {
+  padding-top: 12px;
+}
+html:not(.highContrast) body main #entryPanel > nav button[aria-pressed='true'] {
+  background: var(--soft);
+  border-color: var(--aux);
+  color: var(--chosen);
+}
+html:not(.highContrast) body main #entryPanel > nav button[aria-pressed='false']:not(:hover) {
+  background: #16272f;
+  border: 1px solid #39505b;
+  color: var(--muted);
 }
 html body main #entryPanel > nav button {
   border-radius: 8px;
@@ -6334,19 +6339,35 @@ body main #entryPanel > nav button[aria-pressed='false']:hover {
   color: var(--paper);
   background: var(--btn);
 }
-body main :is(#entryPanel .top > h2, #result > h2, #cards > h2) {
+body main :is(#entryPanel, #result, #cards) > h2 {
   font-size: 1.22rem;
   letter-spacing: -0.02em;
-  margin: 0;
-}
-body main :is(#entryPanel section > .top, #result > h2, #cards > h2) {
-  display: flex;
-  align-items: center;
   min-height: 1.75rem;
   margin: 0 0 12px;
 }
-body main #traits > .top + p {
-  margin-top: 0;
+body main #entryPanel.frame > h2 {
+  margin-top: var(--pad);
+  margin-inline: var(--pad);
+}
+#entryPanel:has(> #proof[hidden]) #progress,
+#entryPanel:has(> #traits[hidden]) #total {
+  display: none;
+}
+body main #entryPanel > h2 {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+#entryPanel :is(#progress, #total) {
+  margin-inline-start: auto;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--aux);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
 }
 body main #count {
   margin: 0 0 12px;
@@ -6464,6 +6485,9 @@ body main #entryPanel #ev .row {
 }
 body main #entryPanel #ev .row button {
   min-height: 44px;
+}
+body main #proofHelp:empty {
+  display: none;
 }
 body main #proofHelp {
   margin: 0 0 12px;
@@ -6645,8 +6669,7 @@ body main #proofHelp {
     font-size: 0.78rem;
   }
   html body main #entryPanel > nav:not(:has([hidden])) {
-    padding: 4px;
-    gap: 1px;
+    gap: 4px;
   }
   html body main #entryPanel > nav button {
     min-width: 0;
