@@ -1,0 +1,23 @@
+export const endpoint = '/api/room';
+export const version = 'phasmo.v1';
+export const maxBytes = 2_000_000;
+const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+export function makeCode() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(8)), n => alphabet[n % 32]).join('');
+}
+
+export function validCode(code) {
+  return typeof code === 'string' && /^[A-HJ-NP-Z2-9]{8}$/.test(code);
+}
+
+export function decode(text, limit = maxBytes) {
+  if (typeof text !== 'string' || text.length > limit || new TextEncoder().encode(text).length > limit)
+    return null;
+  try {
+    const packet = JSON.parse(text);
+    return packet && typeof packet.kind === 'string' ? packet : null;
+  } catch {
+    return null;
+  }
+}
