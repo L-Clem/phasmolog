@@ -4001,12 +4001,12 @@ body main :is(#proofHelp, #baseline, #huntHelp, #obsHint, #guide p, #notice) {
 #ev .row button {
   font-size: 0.92rem;
 }
-html:not(.highContrast) #ev .row button:enabled[aria-pressed='false'] {
+html:not(.highContrast) #ev .row button.ok:enabled[aria-pressed='false'] {
   background: #16252d;
   border: 1px solid #425966;
   color: #d4dfe3;
 }
-html:not(.highContrast) #ev .row button:enabled[aria-pressed='false']:hover {
+html:not(.highContrast) #ev .row button.ok:enabled[aria-pressed='false']:hover {
   background: #223640;
   border-color: var(--muted);
   color: var(--paper);
@@ -5586,10 +5586,15 @@ body .signTag {
 #list .entityActions .dismissGhost {
   justify-self: end;
   padding-inline: 14px;
+}
+#list .entityActions .dismissGhost,
+html:not(.highContrast) #ev .row button.out:enabled {
+  background: transparent;
   color: var(--exclude-text);
   border-color: #84585e;
 }
-#list .entityActions .dismissGhost:hover {
+#list .entityActions .dismissGhost:hover,
+html:not(.highContrast) #ev .row button.out:enabled:is(:hover, [aria-pressed='true']) {
   background: #562e34;
   border-color: var(--exclude-border);
 }
