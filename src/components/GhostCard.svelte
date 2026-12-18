@@ -30,15 +30,15 @@
   {/if}
   <div class="reason">{ghost.notes}</div>
   <div class="entityActions @container grid grid-cols-[repeat(2,minmax(0,8rem))] justify-between gap-2 border-t border-line pt-2.5">
-    <Button shape="compact"
+    <Button shape="row"
       type="button"
-      tone="muted" class="readWiki"
+      tone="muted" class="readWiki whitespace-nowrap"
       aria-label="{$tr('GhostCard.ouvrir_la_fiche')} · {$tr('ghost.' + ghost.name)}"
     >
       {$tr('GhostCard.ouvrir_la_fiche')}
       <Icon name="arrow" size={16} class="@max-[16rem]:hidden" />
     </Button>
-    <RemoveButton dismiss shape="compact"
+    <RemoveButton dismiss shape="row"
       type="button"
       class="dismissGhost justify-self-end"
       data-dismiss={ghost.name}

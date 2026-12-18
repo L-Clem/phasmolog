@@ -32,7 +32,7 @@
         {@const label = v === 1 ? $tr("Evidence.vue") : $tr("Evidence.exclue")}
         {@const disabled = !row.show || !(v === 1 ? row.yes : row.no)}
         <button
-          class="m-0 min-h-11 self-stretch px-[3px] aria-pressed:whitespace-nowrap aria-pressed:before:me-0 max-sm:text-detail"
+          class="m-0 min-h-11 self-stretch whitespace-nowrap px-2 py-1 text-detail"
           class:ok={v === 1}
           class:out={v === -1}
           aria-label={label + ' · ' + $tr('evidence.' + k)}
