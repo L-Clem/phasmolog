@@ -213,10 +213,7 @@
       <div id="rewardRows"></div>
     </div>
     <div id="saved" class="pPage" hidden>
-      <div class="top">
-        <h3>{$tr("ProfileDialog.profils_enregistres")}</h3>
-        <button id="copyProfile">{$tr("ProfileDialog.creer_une_copie")}</button>
-      </div>
+      <button id="copyProfile">{$tr("ProfileDialog.creer_une_copie")}</button>
       <p id="storageHelp">
         {$tr("ProfileDialog.le_dernier_profil_utilise_se_recharge")}
       </p>

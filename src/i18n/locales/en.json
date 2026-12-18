@@ -659,7 +659,6 @@
   "ProfileDialog.bareme_communautaire": "Community scale",
   "ProfileDialog.les_centiemes_sont_tronques_l_ordre": ". The hundredths are truncated. The order of penalties and rounding may differ depending on the version of the game.",
   "ProfileDialog.choisis_une_ligne_pour_modifier_le": "Choose a line to change the setting. A dash indicates a zero direct effect.",
-  "ProfileDialog.profils_enregistres": "Saved profiles",
   "ProfileDialog.creer_une_copie": "Create a copy",
   "ProfileDialog.le_dernier_profil_utilise_se_recharge": "The last profile used is recharged when you open it. Changing profile keeps the observations.",
   "ProfileDialog.exporter_en_json": "Export to JSON",

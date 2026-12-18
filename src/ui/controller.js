@@ -1022,22 +1022,16 @@ export function start(view) {
   ];
   // The option values are shared by saved profiles and WebRTC peers.
   // Change only the text when switching languages.
-  const profileTitles = ['ProfileDialog.joueur', 'ProfileDialog.entite', 'ProfileDialog.lieu'];
   const profileLabels = [];
   for (const [i, sections] of profileSections.entries()) {
     const page = document.createElement('div');
     page.id = 'p' + i;
     page.className = 'pPage';
     page.hidden = true;
-    const heading = document.createElement('h3');
-    page.append(heading);
-    profileLabels.push(() => {
-      heading.textContent = tr(profileTitles[i]);
-    });
     for (const [title, keys] of sections) {
       const group = document.createElement('div');
       group.className = 'profileGroup';
-      const subtitle = document.createElement('h4');
+      const subtitle = document.createElement('h3');
       const fields = document.createElement('div');
       fields.className = 'fields';
       group.append(subtitle, fields);

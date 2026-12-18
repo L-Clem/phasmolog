@@ -659,7 +659,6 @@
   "ProfileDialog.bareme_communautaire": "barème communautaire",
   "ProfileDialog.les_centiemes_sont_tronques_l_ordre": ". Les centièmes sont tronqués. L’ordre des pénalités et les arrondis peuvent différer selon la version du jeu.",
   "ProfileDialog.choisis_une_ligne_pour_modifier_le": "Choisis une ligne pour modifier le réglage. Un tiret indique un effet direct nul.",
-  "ProfileDialog.profils_enregistres": "Profils enregistrés",
   "ProfileDialog.creer_une_copie": "Créer une copie",
   "ProfileDialog.le_dernier_profil_utilise_se_recharge": "Le dernier profil utilisé se recharge à l’ouverture. Changer de profil conserve les observations.",
   "ProfileDialog.exporter_en_json": "Exporter en JSON",
