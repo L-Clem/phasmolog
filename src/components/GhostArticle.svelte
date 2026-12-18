@@ -2,7 +2,7 @@
   import { translate as tr } from '../i18n/index.js';
   import Button from './ui/Button.svelte';
   import Tag from './ui/Tag.svelte';
-  import Difficulty from './Difficulty.svelte';
+  import ObservationTags from './ObservationTags.svelte';
   import GhostComparison from './GhostComparison.svelte';
   let { page, compare } = $props();
 </script>
@@ -44,8 +44,11 @@
     {#each page.tests as test (test.id)}
       <Button stacked variant="neutral"
         data-mark={test.id} aria-pressed={test.checked} disabled={test.disabled}>
-        {test.checked ? '✓ ' : ''}{test.label}
-        <small><Difficulty {...test.difficulty} />{test.scope}</small>
+        <ObservationTags {...test.difficulty} />
+        <span>
+          {test.checked ? '✓ ' : ''}{test.label}
+          <small class="font-medium">{test.scope}</small>
+        </span>
       </Button>
       <Button variant="link" class="lessonLink whitespace-normal" data-read={test.id}>{$tr('wiki.guide_pas_a_pas')}</Button>
     {:else}

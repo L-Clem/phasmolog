@@ -1,12 +1,12 @@
 <script>
   import Button from './ui/Button.svelte';
-  import Difficulty from './Difficulty.svelte';
+  import ObservationTags from './ObservationTags.svelte';
   let { entry, ...attributes } = $props();
 </script>
 
 <Button {...attributes} variant="neutral" stacked class="h-full w-full">
+  {#if entry.difficulty}<ObservationTags {...entry.difficulty} />{/if}
   <strong>
-    {#if entry.difficulty}<Difficulty {...entry.difficulty} />{/if}
     {entry.checked ? '✓ ' : ''}{entry.title}
   </strong>
   <span>{entry.description}</span>

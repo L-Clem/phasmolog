@@ -4,7 +4,7 @@
   import Button from './ui/Button.svelte';
   import { translate as tr } from '../i18n/index.js';
   import { checks } from '../domain/catalog.js';
-  import Difficulty from './Difficulty.svelte';
+  import ObservationTags from './ObservationTags.svelte';
   let { rows, expertFilter, hidden } = $props();
 </script>
 
@@ -28,7 +28,9 @@
       <div class="traitRow" hidden={!row.show}>
         <label>
           <input type="checkbox" value={i} checked={row.checked} disabled={row.disabled} /><span>
-            <Difficulty expert={check.expert} filtering={row.filtering} />{$tr('sign.' + check.id)}<small>
+            <ObservationTags expert={check.expert} filtering={row.filtering} />
+            <span class="mt-1.5 block">{$tr('sign.' + check.id)}</span>
+            <small>
               {row.detail}
             </small>
           </span>
