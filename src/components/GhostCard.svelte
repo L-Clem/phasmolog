@@ -27,7 +27,17 @@
   {/if}
   <div class="reason">{ghost.notes}</div>
   <div class="entityActions">
-    <button class="readWiki" aria-label="{$tr("GhostCard.fiche_wiki_de")} {$tr('ghost.' + ghost.name)}">{$tr("GhostCard.ouvrir_la_fiche")}</button><button
+    <button
+      type="button"
+      class="readWiki"
+      aria-label="{$tr('GhostCard.ouvrir_la_fiche')} · {$tr('ghost.' + ghost.name)}"
+    >
+      {$tr('GhostCard.ouvrir_la_fiche')}
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 8h10m-5-5 5 5-5 5" />
+      </svg>
+    </button>
+    <button
       type="button"
       class="dismissGhost"
       data-dismiss={ghost.name}
@@ -40,11 +50,11 @@
 
 <style>
   .ghostHint {
-    margin: 0.5rem 0 0;
-    padding-inline-start: 0.5rem;
-    border-inline-start: 2px solid #52767a;
+    margin: 0;
+    padding-inline-start: 0.625rem;
+    border-inline-start: 2px solid #538d83;
     font-size: 0.875rem;
-    line-height: 1.35;
+    line-height: 1.45;
   }
   dt {
     display: flex;
@@ -61,7 +71,7 @@
     line-height: 1.35;
   }
   dd {
-    margin: 1px 0 0;
+    margin: 0.2rem 0 0;
     color: var(--muted);
   }
 </style>

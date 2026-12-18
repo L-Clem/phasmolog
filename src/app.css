@@ -679,13 +679,6 @@ textarea {
 #list article:focus-within {
   border-color: var(--mint);
 }
-.readWiki {
-  background: none;
-  color: var(--mint);
-  padding: 8px 0 0;
-  border: 0;
-  font-size: 0.9375rem;
-}
 :is(#wiki, #learn) {
   width: min(780px, 96vw);
   max-width: 96vw;
@@ -1201,11 +1194,6 @@ article p span.yes {
   background: #183c32;
   color: #9beaca;
   border-color: #387e64;
-}
-article .readWiki {
-  font-size: 0.9375rem;
-  padding: 4px 0;
-  min-height: 34px;
 }
 .obs label {
   font-size: 0.9375rem;
@@ -1831,7 +1819,6 @@ body summary,
 .reason,
 #status,
 .savedRow p,
-.readWiki,
 #list .meta,
 #list article p span,
 .wchips span,
@@ -1842,7 +1829,6 @@ body summary,
 }
 body a,
 body summary,
-.readWiki,
 #guide .link,
 .wchecks .lessonLink {
   text-decoration: underline;
@@ -1851,7 +1837,6 @@ body summary,
 }
 body a,
 body summary,
-.readWiki,
 #guide .link,
 .wchecks .lessonLink,
 .meta {
@@ -1890,7 +1875,7 @@ body footer,
 .copy #reset,
 .copy #openWiki,
 .copy #learnHeader,
-body button:not(.link, .lessonLink, .readWiki),
+body button:not(.link, .lessonLink),
 #learnHeader,
 #learnToggle,
 .row button,
@@ -1917,8 +1902,7 @@ body button:not(:disabled):hover,
   background: #29464c;
 }
 body button.link,
-.wchecks .lessonLink,
-body button.readWiki {
+.wchecks .lessonLink {
   min-height: 2.75rem;
   padding-inline: 0.35rem;
   color: var(--aux);
@@ -2862,14 +2846,6 @@ body #cards {
   font-size: 0.9375rem;
   line-height: 1.45;
   letter-spacing: 0;
-}
-#list article .readWiki {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 10px 0 0;
-  margin-top: 12px;
-  border-top: 1px solid var(--line);
 }
 #obs {
   padding: 0 4px 0 0;
@@ -4110,6 +4086,9 @@ main #notice.warn {
   counter-reset: unit;
 }
 body #list article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
   position: relative;
   counter-increment: unit;
   overflow: hidden;
@@ -4160,18 +4139,14 @@ body .wchips span {
 body #list article p span.yes {
   font-size: 0.84rem;
 }
-#list article .readWiki {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  text-decoration: none;
-  padding-top: 7px;
-  font-size: 0.93rem;
-  color: var(--aux);
+body #list article > :is(p, .meta, .reason) {
+  margin: 0;
 }
-#list article .readWiki:after {
-  content: '→';
-  font-size: 1.3rem;
+#list article .meta > .readPara:last-child {
+  margin-bottom: 0;
+}
+body #list article > p {
+  gap: 6px;
 }
 body #list article:has(.top b),
 body #list article:hover {
@@ -4334,9 +4309,7 @@ body button {
 }
 @media (prefers-reduced-motion: reduce) {
   body button,
-  #guide .answers button span,
-  #list article .entityActions .readWiki,
-  #list article .entityActions .readWiki:after {
+  #guide .answers button span {
     transition: none;
   }
 }
@@ -4696,7 +4669,7 @@ body #profiles #pBody {
 #profiles #base > .profileGroup:first-child {
   margin-top: 0;
 }
-#profiles #pBody :is(.profileGroup h4, .noteTitle, #rewardRows h3) {
+#profiles #pBody :is(.profileGroup h3, .noteTitle, #rewardRows h3) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -4704,7 +4677,7 @@ body #profiles #pBody {
   font: 650 1rem/1.35 var(--sans);
   color: var(--aux);
 }
-#profiles #pBody .profileGroup h4:after,
+#profiles #pBody .profileGroup h3:after,
 #profiles #rewardRows h3:after {
   content: '';
   flex: 1;
@@ -5573,48 +5546,73 @@ body .signTag {
 }
 
 #list article .entityActions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 8rem));
+  justify-content: space-between;
+  container-type: inline-size;
   gap: 8px;
-  align-items: center;
   border-top: 1px solid var(--line);
-  margin-top: 12px;
   padding-top: 10px;
 }
-#list article .entityActions .readWiki {
-  flex: 1 1 9rem;
-  width: auto;
-  gap: 6px;
-  border: 0;
+#list .entityActions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 2.125rem;
   margin: 0;
-  padding: 4px 0;
-  min-height: 44px;
-  border-radius: 10px;
-}
-#list article .entityActions .readWiki,
-#list article .entityActions .readWiki:after {
-  transition:
-    background-color 0.15s,
-    color 0.15s,
-    border-color 0.15s,
-    font-size 0.15s;
-}
-#list article .entityActions .readWiki:hover {
+  padding: 4px 8px;
   background: transparent;
-  color: var(--aux);
-  font-size: 1.06rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
 }
-#list article .entityActions .readWiki:hover:after {
-  background: transparent;
+#list .entityActions .readWiki {
   color: var(--aux);
-  font-size: 1.48rem;
+  border-color: #48786f;
+}
+#list .readWiki svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+@container (width < 16rem) {
+  #list .readWiki svg {
+    display: none;
+  }
+}
+#list .entityActions .readWiki:hover {
+  background: #20413c;
+  border-color: var(--aux);
+}
+#list .entityActions .dismissGhost {
+  justify-self: end;
+  padding-inline: 14px;
+  color: var(--exclude-text);
+  border-color: #84585e;
+}
+#list .entityActions .dismissGhost:hover {
+  background: #562e34;
+  border-color: var(--exclude-border);
+}
+@media (pointer: coarse) {
+  #list .entityActions button {
+    position: relative;
+  }
+  #list .entityActions button::before {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+  }
 }
 main {
   --exclude-bg: #321f25;
   --exclude-border: #986769;
   --exclude-text: #ffd2ce;
 }
-#list article .dismissGhost,
 #manualExclusions button {
   display: inline-flex;
   align-items: center;
@@ -5628,9 +5626,6 @@ main {
   background: var(--exclude-bg);
   font-size: 0.94rem;
   line-height: 1.35;
-}
-#list article .dismissGhost:hover {
-  background: #562e34;
 }
 #manualExclusions:not([hidden]) {
   display: flex;
@@ -6374,19 +6369,6 @@ body main #guide .answers button {
   margin: 0;
   line-height: 1.3;
   text-wrap: balance;
-}
-#list article .entityActions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: stretch;
-}
-#list article .entityActions button {
-  min-width: 0;
-  margin: 0;
-}
-#list article .entityActions .readWiki {
-  justify-content: flex-start;
-  text-align: left;
 }
 body main #entryPanel #ev .row button {
   align-self: stretch;
