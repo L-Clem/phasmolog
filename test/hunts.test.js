@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInvestigation } from '../src/domain/investigation.js';
+import { checks } from '../src/domain/catalog.js';
 import { matchValidEvent } from '../src/domain/journal.js';
 import { createProtocol } from '../src/rtc/protocol.js';
 
@@ -16,6 +17,46 @@ function hunt(at, speed, observation = {}, event = {}) {
     ...event,
   };
 }
+
+test('le guide suit les chasses du journal, même sans filtrage, et leur suppression', () => {
+  const events = [{ kind: 'incense' }, { kind: 'sighting' }];
+  const settings = { limit: '3', sex: 'f', monitor: 'Oui' };
+  const rules = createInvestigation({
+    val: id => settings[id] ?? '', checked: () => false, match: { events },
+    seen: new Set(), states: {}, dismissedGhosts: new Set(),
+  });
+  const pool = rules.solve(3, {});
+  function questions() {
+    const skip = new Set();
+    for (let i = 0; i <= checks.length; i++) {
+      const q = rules.nextQuestionFor(pool, { skip, rooms: {} });
+      if (!q) return skip;
+      skip.add(q[0]);
+    }
+    assert.fail('Le guide répète une question passée');
+  }
+  const before = questions();
+  assert.ok(before.has('check:Banshee'));
+  assert.ok(before.has('check:candle'));
+  assert.ok(!before.has('check:Dayan'));
+  assert.ok(!before.has('check:blink'));
+  assert.ok(rules.usable('Dayan'));
+
+  events.push({ kind: 'hunt', enabled: false, trigger: 'cursed' });
+  const first = questions();
+  assert.ok(first.has('check:Dayan'));
+  assert.ok(!first.has('check:fastHunt'));
+  assert.ok(!first.has('check:dual'));
+  assert.ok(!first.has('check:Le Mimic'));
+
+  events.push(hunt(120, 1.7));
+  const second = questions();
+  assert.ok(second.has('check:fastHunt'));
+  assert.ok(second.has('check:dual'));
+  assert.ok(second.has('check:Le Mimic'));
+  events.splice(2);
+  assert.deepEqual(questions(), before);
+});
 
 function diagnose(events, options = {}, names = ['Esprit', 'Moroï', 'Banshee', 'Le Mimic']) {
   const settings = { factor: '100', monitor: 'Oui', ...options };

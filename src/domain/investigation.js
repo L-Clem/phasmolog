@@ -158,8 +158,21 @@ export function createInvestigation(state) {
   }
   // Les tests de preuves restent disponibles dans les panneaux de saisie manuelle.
   const manualTests = new Set(['tele', 'telehunt', 'head', 'stalk', 'drain', 'Hantu', 'copy']);
-  function guideEligible(x) {
-    return !needProof(x) && !manualTests.has(x.id);
+  // Une tentative bloquée ou l'absence de chasse reste observable avant la première chasse.
+  const beforeHunt = new Set(['Esprit', 'Onryo', 'early', 'candle']);
+  const betweenHunts = new Set([
+    'focus', 'return', 'grace', 'resetSpeed', 'dual', 'Gallu', 'Les Jumeaux', 'Le Mimic', 'Thayé',
+  ]);
+  function loggedHunts() {
+    // L'option de filtrage ne change pas le nombre de chasses observées.
+    return state.match.events.filter((event) => event.kind === 'hunt');
+  }
+  function guideEligible(x, hunts = loggedHunts()) {
+    if (needProof(x) || manualTests.has(x.id)) return false;
+    if (!x.flags.includes('h') || beforeHunt.has(x.id)) return true;
+    if (x.id === 'quick') return hunts.length > 0;
+    if (x.flags.includes('n') && !hunts.some((hunt) => hunt.trigger !== 'cursed')) return false;
+    return hunts.length >= (betweenHunts.has(x.id) ? 2 : 1);
   }
   function rank(g, timeline) {
     let t = g.name,
@@ -448,10 +461,11 @@ export function createInvestigation(state) {
   }
   function nextQuestionFor(r, { skip, rooms }) {
     function followUp(r) {
+      const hunts = loggedHunts();
       let pool = checks
         .filter(
           (x) =>
-            guideEligible(x) &&
+            guideEligible(x, hunts) &&
             allowed(x) &&
             !seen.has(x.id) &&
             !skip.has('check:' + x.id) &&
@@ -546,11 +560,6 @@ export function createInvestigation(state) {
             ['f', tr('App.feminin'), 0],
           ],
         ];
-      if (['near', 'Aswang', 'tele', 'roam'].some((id) => seen.has(id) && usable(id))) {
-        let q = followUp(r);
-        if (q && ['twins', 'return', 'grace', 'Spectre', 'salt', 'focus'].includes(q[0].slice(6))) return q;
-      }
-      if (isFriendly()) return followUp(r);
       return followUp(r);
     }
 

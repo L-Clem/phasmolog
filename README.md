@@ -94,7 +94,7 @@ The `wrangler.toml` configuration tells Wrangler to run `npm run build` and serv
 
 ## Task list
 
-- [ ] Skip the ghost speed question in the investigation guide if no hunt has occurred.
+- [x] Skip the ghost speed question in the investigation guide if no hunt has occurred.
 - [ ] Optimize the Session Description Protocol (SDP) payloads exchanged during WebRTC setup.
 - [ ] Add project skills to guide development and document coding conventions.
 - [ ] Write a technical architecture document.
