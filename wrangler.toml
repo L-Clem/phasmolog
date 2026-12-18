@@ -1,17 +1,16 @@
 # npm run build génère les fichiers statiques de la SPA.
 name = "phasmolog"
+main = "worker/index.js"
 compatibility_date = "2026-12-16"
-# Preview only: npx wrangler versions upload --preview-alias migration
-preview_urls = true
-# Required by `npx wrangler preview` on non-production branches. Can stay empty:
-# assets, compatibility, and observability stay at the top level.
-previews = { }
+# Use npx wrangler preview for non-production branches.
 
 [build]
 command = "npm run build"
 
 [assets]
 directory = "./dist"
+# Keep the entire solo app on the static asset path.
+run_worker_first = ["/api/room"]
 html_handling = "auto-trailing-slash"
 
 [observability]
@@ -24,3 +23,27 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "rooms-v1"
+new_sqlite_classes = ["Room"]
+
+[[ratelimits]]
+name = "JOINS"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
+
+# Worker Previews get their own Room namespace. Keep their rate limits
+# separate from production as well.
+[[previews.durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[previews.ratelimits]]
+name = "JOINS"
+namespace_id = "1002"
+simple = { limit = 20, period = 60 }
