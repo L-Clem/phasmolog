@@ -1,4 +1,6 @@
 {
+  "journal.cooldown": "Hunt cooldown",
+  "journal.incenseWindow": "Incense protection",
   "evidence.e": "EMF 5",
   "evidence.u": "Ultraviolet",
   "evidence.o": "Ghost Orbs",

@@ -3,9 +3,10 @@ import { setupWiki } from './wiki.js';
 import { setupRooms } from './rooms.js';
 import { setupJournal } from './journal.js';
 import { E, checks, lookup, lessons, keys } from '../domain/catalog.js';
-import { createInvestigation } from '../domain/investigation.js';
+import { createInvestigationView } from './investigation.js';
+import { newRound, peerOptions, rewardAlternatives, profileReward } from '../domain/rules/contract.js';
 import { createSession } from '../rtc/session.js';
-import { settings, storeKey, rewardFor } from '../domain/contracts.js';
+import { settings, storeKey } from '../domain/contracts.js';
 import { flushSync } from 'svelte';
 const $ = (id) => document.getElementById(id);
 const val = (id) => $(id).value;
@@ -35,50 +36,9 @@ export function start(view) {
   let states = {},
     seen = new Set();
   const dismissedGhosts = new Set();
-  const rules = createInvestigation({
-    val,
-    checked: (id) => $(id).checked,
-    seen,
-    dismissedGhosts,
-    get states() {
-      return states;
-    },
-    get match() {
-      return journal.match;
-    },
-    get hideExpert() {
-      return view.hideExpert;
-    },
-  });
-  const {
-    allowed,
-    decisive,
-    needProof,
-    signRules,
-    signPool,
-    signCaption,
-    blockReason,
-    selectedChecks,
-    related,
-    marked,
-
-    rank,
-    candidates,
-    remaining,
-    activePicks,
-    proofActions,
-    scopeFor,
-    canMark,
-    favoriteFilter,
-    favoriteSubset,
-    matchOrdered,
-    matchCriteria,
-    matchFilterPool,
-    mult,
-    isFriendly,
-    target,
-    fmt,
-  } = rules;
+  const rules = createInvestigationView({ tr, decimal });
+  const { read, scopeFor, enabled, decisive, signCaption, blockReason, activePicks,
+    favoriteFilter, mult, isFriendly, target, fmt } = rules;
   try {
     view.hideExpert = localStorage.getItem('phasmo.hideExpert') === '1';
   } catch {}
@@ -107,8 +67,7 @@ export function start(view) {
       localStorage.setItem('phasmo.hideExpert', checked ? '1' : '0');
     } catch {}
     draw();
-    filter();
-    if (wiki.learn.open && !wiki.lessonId) wiki.lessonIndex();
+    $('obs').scrollTop = 0;
   }
   function paintExclusions() {
     view.exclusions = [...dismissedGhosts];
@@ -134,26 +93,17 @@ export function start(view) {
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');
-  $('obs').onchange = (e) => {
-    let x = checks[e.target.value],
-      id = x.id;
-    if (e.target.checked && !canMark(x, activePicks())) {
-      e.target.checked = false;
-      return;
-    }
+  function observe(id, checked) {
+    if (!lookup.has(id) || (checked && !enabled(id))) return;
     trail.length = 0;
     skip.delete('check:' + id);
-    if (e.target.checked) seen.add(id);
+    if (checked) seen.add(id);
     else seen.delete(id);
     draw();
-  };
-  function showRow(x, a, mode, cat, q) {
-    return (
-      allowed(x) &&
-      (!cat || cat === x.cat) &&
-      wiki.searchCheck(x, q) &&
-      (mode === 'picked' ? seen.has(x.id) : mode === 'all' || !a.reason)
-    );
+  }
+  function showRow(x, cat, q) {
+    return read('observation.' + x.id + '.visible').value &&
+      (!cat || cat === x.cat) && wiki.searchCheck(x, q);
   }
   function updateGroups(id, all) {
     let groups = new Set(all.map((x) => x.cat));
@@ -169,21 +119,22 @@ export function start(view) {
       mode = val('scope'),
       r = activePicks(),
       outside = 0;
+    rules.setScope(mode);
     updateGroups(
       'groupCheck',
-      checks.filter((x) => showRow(x, scopeFor(x, r), mode, '', '')),
+      checks.filter((x) => showRow(x, '', '')),
     );
     group = val('groupCheck');
     view.traits = checks.map((x) => {
-      const checked = seen.has(x.id),
-        a = scopeFor(x, r),
-        show = showRow(x, a, mode, group, s);
+      const checked = read('observation.' + x.id + '.checked'),
+        a = scopeFor(x),
+        show = showRow(x, group, s);
       if (checked && a.reason) outside++;
       if (show) found++;
       return {
         checked,
         show,
-        disabled: !checked && !!(blockReason(x.id) || (a.reason && !a.mimic)),
+        id: x.id, disabled: !enabled(x.id),
         filtering: difficulty(x).filtering,
         detail:
           a.reason || checked || decisive(x)
@@ -240,7 +191,6 @@ export function start(view) {
     view.panel = 'proof';
     states = {};
     held = {};
-    contractSignature = '';
     seen.clear();
     $('sex').selectedIndex = 0;
     if ($('mode').selectedIndex !== 5) $('moon').checked = false;
@@ -248,8 +198,8 @@ export function start(view) {
     $('search').value = '';
     $('scope').value = '';
     $('groupCheck').value = '';
-    filter();
     draw();
+    $('obs').scrollTop = 0;
   }
   const skip = new Set(),
     trail = [];
@@ -263,7 +213,7 @@ export function start(view) {
   }
   function showGuide(r) {
     $('levelNote').textContent = hiddenNote().slice(3);
-    const q = rules.nextQuestionFor(r, { skip, rooms });
+    const q = read('question');
     const lesson = q?.[0].startsWith('check:') ? q[0].slice(6) : null;
     const check = lesson && lookup.get(lesson);
     view.guide = {
@@ -302,7 +252,7 @@ export function start(view) {
       trail.push(() => skip.delete(q));
     } else if (q?.startsWith('check:')) {
       let id = q.slice(6);
-      if (scopeFor(lookup.get(id), activePicks()).reason) return;
+      if (scopeFor(lookup.get(id)).reason) return;
       seen.add(id);
       trail.push(() => seen.delete(id));
     } else if (q === 'sex') {
@@ -314,22 +264,18 @@ export function start(view) {
     flushSync();
     moveFocus($('guide').hidden ? 'result' : 'guide');
   }
-  let held = {},
-    contractSignature = '';
-  function syncEvidence() {
-    let n = +val('limit'),
-      signature = [n, target(), val('sex')].join('|');
-    if (signature === contractSignature) return;
-    contractSignature = signature;
-    let base = candidates(n, {});
-    if (!base.length) return;
-    const { next, paused } = rules.restoreProofs(n, states, held, base);
-    if (Object.keys(paused).length || Object.keys(held).length) trail.length = 0;
-    held = paused;
-    states = next;
+  let held = {};
+  function syncRules(languageChanged) {
+    rules.sync(peerSnapshot(), {
+      hideExpert: view.hideExpert, scope: val('scope') || 'live', skip: [...skip],
+    }, session.round, languageChanged);
+    const proofs = read('proofs');
+    if (JSON.stringify(held) !== JSON.stringify(proofs.paused)) trail.length = 0;
+    states = proofs.active;
+    held = proofs.paused;
   }
   function setProof(k, v) {
-    let a = proofActions(+val('limit'), k);
+    let a = read('evidenceActions')[k];
     if (!a.show || !(v === 1 ? a.yes : a.no)) return false;
     delete held[k];
     if (states[k] === v) delete states[k];
@@ -337,8 +283,8 @@ export function start(view) {
     return true;
   }
   function showEvidence(n, r) {
-    let available = Object.fromEntries(keys.map((k) => [k, proofActions(n, k)]));
-    view.evidence = keys.map((k) => ({ k, ...available[k], selected: states[k] }));
+    const available = read('evidenceActions');
+    view.evidence = keys.map((k) => ({ k, ...available[k] }));
     let info = [];
     if (!r.length && dismissedGhosts.size) info.push(tr('controller.reintegre_une_entite_ou_retire_un'));
     else if (!n)
@@ -349,13 +295,7 @@ export function start(view) {
       );
     else if (!keys.some((k) => !states[k] && available[k].show) && r.length)
       info.push(tr('controller.aucune_preuve_supplementaire_possible_compare_les'));
-    let implied = [
-      ...new Set(
-        signRules()
-          .map(needProof)
-          .filter((k) => k && states[k] !== 1),
-      ),
-    ];
+    const implied = read('context').required.filter(k => states[k] !== 1);
     if (implied.length)
       info.push(
         tr('controller.preuves_requises_par_les_comportements') +
@@ -385,48 +325,38 @@ export function start(view) {
     el.disabled = !!off;
     if (el.parentElement) el.parentElement.hidden = !!off;
   }
-  function liveHint(g) {
-    let options = checks.filter(
-      (x) => allowed(x) && x.types.includes(g.name) && x.w > 0 && !scopeFor(x, [g]).reason,
-    );
-    let hint = options.sort((a, b) => a.expert - b.expert || b.w - a.w)[0];
-    return hint
-      ? { label: hint.label, ...difficulty(hint) }
-      : null;
+  function liveHint(id) {
+    const hint = lookup.get(id);
+    return hint ? { label: hint.label, ...difficulty(hint) } : null;
   }
-  function draw() {
-    syncEvidence();
-    let n = +val('limit'),
-      proofPool = candidates(n, states),
-      roomsPool = favoriteSubset(proofPool),
-      rules = signRules(),
-      rawPicks = signPool(roomsPool, rules);
+
+  function draw(languageChanged = false) {
+    syncRules(languageChanged);
     constraints();
-    toggleField('factor', isFriendly());
     syncProfile();
-    const orderedEvents = matchOrdered(),
-      timelineCriteria = matchCriteria(orderedEvents);
-    const timelineResult = matchFilterPool(rawPicks, timelineCriteria);
-    let r = remaining(timelineResult.pool)
-        .map((ghost) => rank(ghost, timelineResult))
-        .sort((a, b) => b.score - a.score),
+    const n = +val('limit'),
+      proofPool = read('evidencePool'),
+      roomsPool = read('roomPool'),
+      context = read('context'),
+      rawPicks = read('signPool'),
+      timelineResult = read('timeline'),
+      r = read('ranking'),
+      hints = read('hints'),
       c = r.length;
-    journal.matchPaint(timelineResult, orderedEvents, timelineCriteria, c);
+    journal.matchPaint(timelineResult, c);
     showEvidence(n, dismissedGhosts.size ? r : proofPool);
     renderSigns();
     paintExclusions();
-    let count = keys.filter((k) => states[k] === 1).length;
-    let orbBonus = states.o === 1 && proofPool.length && proofPool.every((g) => g.name === 'Le Mimic');
-    if (orbBonus) count--;
+    const { count, bonus: orbBonus } = read('progress');
     $('progress').textContent =
       tr('clueCount', { count }) +
       (' ' + tr('controller.sur') + ' ') +
       n +
       (orbBonus ? ' ' + tr('controller.orbes_bonus') : '');
     $('total').textContent = seen.size + ' / ' + checks.length;
-    let picked = selectedChecks(),
-      conflict = picked.some((x) => x.w > 0 && !canMark(x, r));
-    let matches = r.filter((g) => marked(g.name)),
+    const picked = context.selected.map(id => lookup.get(id)),
+      conflict = read('diagnosis').contradicted.length > 0;
+    let matches = r.filter(g => hints[g.name].marked),
       mim = r.some((g) => g.name === 'Le Mimic');
     let title =
       c === 1
@@ -458,7 +388,7 @@ export function start(view) {
     if (picked.some((x) => x.id === 'near')) msg.push(tr('controller.une_chasse_debute_souvent_la_ou'));
     if (picked.some((x) => x.id === 'Aswang'))
       msg.push(tr('controller.aswang_la_protection_concerne_les_cachettes'));
-    let against = r.filter((g) => related(g.name).some((x) => x.w < 0)).map((g) => g.name);
+    let against = r.filter(g => hints[g.name].against).map((g) => g.name);
     if (against.length)
       msg.push(tr('controller.indices_contradictoires_pour') + ' ' + against.map(ghostName).join(', ') + '.');
     if (target())
@@ -468,7 +398,7 @@ export function start(view) {
           ghostName(target()) +
           (' ' + tr('controller.gain_0')),
       );
-    if (val('friendly') === 'Oui') msg.push(tr('controller.entite_amicale_les_mesures_et_les'));
+    if (isFriendly()) msg.push(tr('controller.entite_amicale_les_mesures_et_les'));
     if (!isFriendly() && val('breaker') === 'Cassé')
       msg.push(tr('controller.disjoncteur_casse_bonus_du_djinn_indisponible'));
     if (n && val('uvChance') && val('uvChance') !== '100 %' && states.u !== 1)
@@ -490,7 +420,7 @@ export function start(view) {
       msg.push(tr('controller.seul_le_goryo_correspond_aux_autres'));
     } else if (!c) {
       msg.push(tr('controller.aucune_combinaison_possible_verifie_le_sexe'));
-      let fix = keys.filter((k) => states[k] && candidates(n, { ...states, [k]: 0 }).length);
+      const fix = read('wikiProofs').fixes;
       if (fix.length)
         msg.push(
           tr('controller.a_reverifier_en_priorite') +
@@ -507,7 +437,7 @@ export function start(view) {
               ? tr('controller.seule_piste_affichee_avec_les_filtres')
               : rawPicks.length > 1
                 ? tr('controller.seule_piste_affichee_avec_le_filtre')
-                : rules.length
+                : context.filtering.length
                   ? tr('controller.seule_piste_compatible_avec_les_comportements')
                   : proofPool.length > 1
                     ? tr('controller.seule_piste_restante_apres_le_changement')
@@ -532,9 +462,9 @@ export function start(view) {
     $('notice').textContent = msg.join(' ');
     view.cards = r.map((g) => ({
       name: g.name,
-      marked: marked(g.name),
+      marked: hints[g.name].marked,
       info: isFriendly() ? [] : plainRead(g.info),
-      hint: liveHint(g),
+      hint: liveHint(hints[g.name].id),
       notes: g.notes.join(' · '),
       proofs: [...(g.code + (g.name === 'Le Mimic' ? 'o' : ''))]
         .filter((k) => g.options.some((v) => v.includes(k)))
@@ -542,7 +472,7 @@ export function start(view) {
           confirmed: states[k] === 1,
           label:
             E[k] +
-            (signRules().map(needProof).includes(k) && states[k] !== 1
+            (context.required.includes(k) && states[k] !== 1
               ? ' ' + tr('controller.deduite')
               : '') +
             (k === 'o' && g.name === 'Le Mimic'
@@ -552,7 +482,8 @@ export function start(view) {
                 : ''),
         })),
     }));
-    rooms.roomDisplay();
+    rooms.roomDisplay(true);
+    wiki.refreshOpen();
     $('list').scrollTop = 0;
   }
 
@@ -661,37 +592,6 @@ export function start(view) {
   }
   const times = (v) =>
     v == null ? tr('controller.a_completer') : '×' + (v / 100).toFixed(2).replace('.', decimal());
-  function singleLeads(p, target) {
-    const hits = [];
-    for (let [k, , opts] of [
-      ...settings,
-      ['factor', '', ['50', '75', '100', '125', '150']],
-      ['limit', '', ['0', '1', '2', '3']],
-    ]) {
-      if (
-        k === 'extend' ||
-        (k === 'fusemap' && p.breaker === 'Cassé') ||
-        (k.startsWith('uv') && !+p.limit) ||
-        (k.startsWith('item') && (+k.slice(4) > +p.curse || +p.curse === 7))
-      )
-        continue;
-      for (let v of opts) {
-        if (v === p[k]) continue;
-        if (
-          k.startsWith('item') &&
-          v !== 'Aléatoire' &&
-          Array.from({ length: +p.curse }, (_, i) => p['item' + (i + 1)]).includes(v)
-        )
-          continue;
-        let q = { ...p, [k]: v };
-        if (rewardFor(q).value === target) {
-          hits.push([k, v]);
-          if (k === 'chosen') break;
-        }
-      }
-    }
-    return hits;
-  }
   function rewardCompare(r) {
     view.rewardLeads = null;
     $('rewardSmall').textContent = r.zero.length
@@ -723,7 +623,7 @@ export function start(view) {
       ? tr('controller.ecart_de') + ' ' + times(Math.abs(diff))
       : tr('controller.meme_multiplicateur');
     if (diff && !$('rewardPage').hidden && !r.missing.length) {
-      const hits = singleLeads(capture(''), r.value + diff);
+      const hits = rewardAlternatives(read('settings'), r.value + diff);
       view.rewardLeads = hits.map(([k, v]) => ({
         key: k, title: fieldName(k), effect: '↗',
         detail: gameText(k, val(k)) + ' → ' +
@@ -740,8 +640,8 @@ export function start(view) {
       : tr('controller.meme_multiplicateur_verifie_aussi_les_reglages');
   }
   function refreshReward() {
-    let p = capture(''),
-      r = rewardFor(p),
+    const p = read('settings'),
+      r = read('reward'),
       price = times(r.value);
     $('liveReward').textContent = price;
     $('rewardTotal').textContent = price;
@@ -809,7 +709,7 @@ export function start(view) {
       };
     });
   }
-  $('lobbyValue').oninput = () => rewardCompare(rewardFor(capture('')));
+  $('lobbyValue').oninput = () => rewardCompare(read('reward'));
   $('rewardBtn').onclick = () => {
     chooseScreen('rewardPage');
     refreshReward();
@@ -921,62 +821,19 @@ export function start(view) {
       ...Object.fromEntries(settings.map(([id]) => [id, val(id)])),
     };
   }
-  const presetList = {
-    startSan: [0, 0, 0, 0, 1],
-    meds: [7, 6, 5, 4, 3],
-    drain: [2, 3, 4, 4, 4],
-    run: 0,
-    player: 2,
-    light: 0,
-    keep: 1,
-    friendly: 1,
-    roam: [1, 1, 2, 2, 2],
-    room: [0, 0, 1, 2, 3],
-    inter: [2, 1, 0, 0, 0],
-    event: [0, 1, 1, 2, 2],
-    duration: [0, 1, 2, 2, 2],
-    grace: [5, 4, 3, 2, 2],
-    extend: [0, 0, 0, 1, 1],
-    uvChance: 3,
-    uvTime: [4, 4, 4, 4, 2],
-    setup: [6, 3, 0, 0, 0],
-    weather: 0,
-    doors: [0, 1, 2, 3, 3],
-    hiding: [4, 3, 2, 1, 1],
-    breaker: [0, 1, 1, 1, 1],
-    fusemap: [0, 0, 0, 1, 1],
-    monitor: [0, 0, 0, 1, 1],
-    activity: [0, 0, 0, 1, 1],
-    curse: [1, 1, 1, 1, 0],
-    chosen: 0,
-  };
   function preset(i) {
-    for (let [id, , opts] of settings) {
-      let v = presetList[id];
-      $(id).value = opts[Array.isArray(v) ? v[i] : v] || '';
-    }
-    if (i !== 4) $('item1').value = 'Aléatoire';
-    $('limit').value = String([3, 3, 3, 2, 1][i]);
-    $('factor').value = '100';
-    $('moon').checked = false;
+    const { options } = newRound($('mode').options[i].value);
+    for (const id of peerOptions) if (id !== 'sex') $(id).value = options[id];
+    $('moon').checked = options.moon;
   }
   function constraints() {
-    let f = isFriendly(),
-      n = +val('limit'),
-      used = new Set();
-    for (let [id] of settings) {
-      let off =
-        (f && ['duration', 'grace', 'extend'].includes(id)) ||
-        (!n && ['uvChance', 'uvTime'].includes(id)) ||
-        (id === 'fusemap' && val('breaker') === 'Cassé');
-      if (id.startsWith('item')) {
-        off = +id.slice(4) > +val('curse');
-        let x = val(id);
-        if (!off && used.has(x)) $(id).value = '';
-        for (let option of $(id).options || []) option.disabled = used.has(option.value);
-        if (!off && val(id) && val(id) !== 'Aléatoire') used.add(val(id));
-      }
-      toggleField(id, off);
+    const { disabled, unavailable, duplicates } = read('contract');
+    for (const id of duplicates) $(id).value = '';
+    for (const [id, values] of Object.entries(unavailable)) {
+      for (const option of $(id).options) option.disabled = values.includes(option.value);
+    }
+    for (const id of peerOptions) {
+      if (id !== 'mode' && id !== 'sex' && id !== 'limit') toggleField(id, disabled.includes(id));
     }
     filter(false);
   }
@@ -1171,6 +1028,7 @@ export function start(view) {
 
   const wiki = setupWiki({
     difficulty,
+    observe,
     view,
     rules,
     $,
@@ -1180,8 +1038,6 @@ export function start(view) {
     dismissedGhosts,
     norm,
     updateGroups,
-    skip,
-    trail,
     draw,
     moveFocus,
     get states() {
@@ -1231,7 +1087,7 @@ export function start(view) {
       active: current === p.name,
       dirty,
       summary: [
-        times(rewardFor(p).value),
+        times(profileReward(p).value),
         tr('evidenceCount', { count: +p.limit }),
         (p.friendly === 'Oui' ? tr('contracts.entite_amicale') : p.factor + ' %') +
           (p.moon ? ' ' + tr('controller.lune_de_sang') : ''),
@@ -1301,7 +1157,6 @@ export function start(view) {
   });
 
   // L’hôte applique les modifications sur la dernière version de la partie.
-  const peerOptions = [...new Set(['mode', 'limit', 'factor', 'sex', ...settings.map(([id]) => id)])];
   let peerApplying = false;
   function peerChanged() {
     if (!peerApplying) session.peerChanged();
@@ -1310,14 +1165,13 @@ export function start(view) {
     session.peerResetRound();
   }
   const session = createSession({
-    options: peerOptions,
-    validOption: (id, value) => Array.from($(id).options).some((option) => option.value === value),
     peerSnapshot,
     peerApply,
     matchSave: journal.matchSave,
     peerSetStatus,
     saveLocal() {
       view.locked = true;
+      resetGuide();
       return {
         state: peerSnapshot(),
         selected: rooms.roomSelected,
@@ -1333,12 +1187,14 @@ export function start(view) {
       current = local.current;
       dirty = local.dirty;
       view.locked = false;
+      resetGuide();
       peerApply(local.state);
       rooms.roomSerial = local.roomSerial;
       refresh(current);
       $('nickname').value = local.nickname;
     },
     roundChanged(pending) {
+      resetGuide();
       if (pending || journal.matchEditor) journal.matchClose(false);
     },
     conflict() {
@@ -1373,19 +1229,16 @@ export function start(view) {
       ),
       observations: keysOf(seen),
       exclusions: keysOf(dismissedGhosts),
-      rooms: {
-        book: rooms.roomBook,
-        past: rooms.roomPast,
-        known: rooms.favoriteKnown,
-        favorite: rooms.favoriteId,
-        change: rooms.favoriteChange,
-      },
+      rooms: rooms.snapshot(),
       clock: {
         elapsed: journal.match.elapsed,
         since: journal.match.since === null ? null : journal.match.since - session.offset,
         active: journal.match.active,
       },
-      journal: Object.fromEntries(journal.match.events.map((event) => [event.id, event])),
+      // Respecter la limite du protocole sans tronquer les anciennes notes du stockage local.
+      journal: Object.fromEntries(journal.match.events.map(event => [
+        event.id, { ...event, note: event.note.slice(0, 240) },
+      ])),
     });
   }
   function peerApply(snapshot) {
@@ -1400,8 +1253,6 @@ export function start(view) {
         if (Math.abs(v) === 2) held[k] = v / 2;
         else states[k] = v;
       }
-      contractSignature = [val('limit'), target(), val('sex')].join('|');
-      if (!candidates(+val('limit'), states).length) contractSignature = '';
       seen.clear();
       for (const id of Object.keys(snapshot.observations)) seen.add(id);
       dismissedGhosts.clear();
@@ -1479,11 +1330,12 @@ export function start(view) {
       translateSettings();
       info('');
       updateBar();
-      draw();
+      draw(true);
     });
   });
   return {
     wiki,
+    observe,
     answer,
     navigate,
     resetRound,

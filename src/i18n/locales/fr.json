@@ -1,4 +1,6 @@
 {
+  "journal.cooldown": "Délai entre les chasses",
+  "journal.incenseWindow": "Protection de l’encens",
   "evidence.e": "EMF 5",
   "evidence.u": "Ultraviolet",
   "evidence.o": "Orbes",

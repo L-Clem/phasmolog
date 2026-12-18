@@ -1,4 +1,4 @@
-import { tr } from '../i18n/index.js';
+import { tr } from './messages.js';
 const yesNo = ['', 'yes', 'no'];
 export const huntChoices = {
   pace: ['', 'slow', 'normal', 'fast', 'exact'],

@@ -23,7 +23,7 @@
       <option value="">{$tr('BehaviorDialog.toutes_les_fiches')}</option>
       <option value="live">{$tr('BehaviorDialog.pistes_restantes')}</option>
     {:else}
-      <option value="">{$tr('BehaviorDialog.pistes_restantes')}</option>
+      <option value="" selected>{$tr('BehaviorDialog.pistes_restantes')}</option>
       <option value="all">{$tr('TraitsPanel.tous_les_tests')}</option>
     {/if}
     <option value="picked">{$tr('BehaviorDialog.observations_cochees')}</option>

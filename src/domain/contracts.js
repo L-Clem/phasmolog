@@ -1,4 +1,4 @@
-import { tr } from '../i18n/index.js';
+import { tr as translate } from './messages.js';
 import { data } from './catalog.js';
 const onoff = ['Oui', 'Non'],
   levels = ['Faible', 'Moyenne', 'Élevée'],
@@ -79,7 +79,7 @@ const groups = [
 const settings = groups.flatMap((g) => g[1]),
   storeKey = 'phasmo.fr.profiles.v1';
 // Barème personnalisé. Les valeurs additives sont en centièmes de multiplicateur.
-function rewardFor(p) {
+function rewardFor(p, tr = translate) {
   const rows = [],
     missing = [],
     zero = [],
@@ -227,3 +227,33 @@ function rewardFor(p) {
   return { rows, missing, zero, base, adjusted, scale, cut, cap, raw, value };
 }
 export { settings, groups, storeKey, rewardFor };
+
+export const presetList = {
+  startSan: [0, 0, 0, 0, 1],
+  meds: [7, 6, 5, 4, 3],
+  drain: [2, 3, 4, 4, 4],
+  run: 0,
+  player: 2,
+  light: 0,
+  keep: 1,
+  friendly: 1,
+  roam: [1, 1, 2, 2, 2],
+  room: [0, 0, 1, 2, 3],
+  inter: [2, 1, 0, 0, 0],
+  event: [0, 1, 1, 2, 2],
+  duration: [0, 1, 2, 2, 2],
+  grace: [5, 4, 3, 2, 2],
+  extend: [0, 0, 0, 1, 1],
+  uvChance: 3,
+  uvTime: [4, 4, 4, 4, 2],
+  setup: [6, 3, 0, 0, 0],
+  weather: 0,
+  doors: [0, 1, 2, 3, 3],
+  hiding: [4, 3, 2, 1, 1],
+  breaker: [0, 1, 1, 1, 1],
+  fusemap: [0, 0, 0, 1, 1],
+  monitor: [0, 0, 0, 1, 1],
+  activity: [0, 0, 0, 1, 1],
+  curse: [1, 1, 1, 1, 0],
+  chosen: 0,
+};

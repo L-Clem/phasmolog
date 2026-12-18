@@ -1,3 +1,4 @@
+import { setTranslator } from '../domain/messages.js';
 import i18next from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { writable, readonly } from 'svelte/store';
@@ -16,6 +17,7 @@ export const translate = readonly(translation);
 export const ghostName = (id) => tr('ghost.' + id);
 export const locale = () => (engine.language === 'en' ? 'en-US' : 'fr-FR');
 export const decimal = () => (engine.language === 'en' ? '.' : ',');
+setTranslator(tr, decimal);
 
 function publish(code) {
   document.documentElement.lang = code;

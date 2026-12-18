@@ -1,4 +1,4 @@
-import { tr } from '../i18n/index.js';
+import { tr } from './messages.js';
 const E = {
   get e() {
     return tr('evidence.e');

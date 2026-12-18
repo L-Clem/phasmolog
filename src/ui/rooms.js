@@ -3,17 +3,7 @@ import { roomKinds } from '../domain/catalog.js';
 export function setupRooms(context) {
   const { $, val, seen, norm, skip, trail, resetGuide, setProof, draw, moveFocus, peerChanged } =
     context;
-  const {
-    signPool,
-    candidates,
-    remaining,
-    activePicks,
-    proofActions,
-    favoriteFilter,
-    favoriteSubset,
-    roomOrder,
-    isFriendly,
-  } = context.rules;
+  const { read, activePicks, favoriteFilter, replaceRooms } = context.rules;
   let roomBook = [],
     roomSelected = 0,
     roomSerial = 0,
@@ -30,9 +20,8 @@ export function setupRooms(context) {
       found = favoriteKnown || moved,
       kind = favoriteState(),
       enabled = favoriteFilter();
-    const current = roomBook.find((x) => x.id === favoriteId),
-      mayMove = !!val('room') && val('room') !== 'Aucune',
-      paw = roomTool('Patte de singe');
+    const current = roomBook.find((x) => x.id === favoriteId);
+    const { mayMove, paw } = read('roomRules');
     $('favFound').checked = found;
     $('favOptions').hidden = !found;
     $('favWhere').hidden = !roomBook.length;
@@ -56,7 +45,7 @@ export function setupRooms(context) {
           : ' ' + tr('rooms.renseigne_le_changement_de_piece_preferee');
       if (enabled) {
         status += ' ' + tr('rooms.goryo_ecarte');
-        const pool = candidates(+val('limit'), context.states);
+        const pool = read('evidencePool');
         const conflict = pool.some((g) => g.name === 'Goryo') && pool.length === 1;
         effect = conflict ? 'warn' : 'active';
         note = conflict
@@ -130,24 +119,11 @@ export function setupRooms(context) {
   function currentRoom() {
     return roomBook.find((x) => x.id === roomSelected);
   }
-  function roomTool(name) {
-    const amount = val('curse');
-    if (amount === '' || +amount === 7) return true;
-    return Array.from({ length: +amount }, (_, i) => val('item' + (i + 1))).some(
-      (v) => !v || v === 'Aléatoire' || v === name,
-    );
-  }
   function roomRules() {
-    let all = remaining(signPool(favoriteSubset(candidates(+val('limit'), context.states))));
-    const orbs = all.filter((g) => g.options.some((o) => o.includes('o')));
-    return {
-      orb: orbs.length > 0,
-      onlyMimic: orbs.length === 1 && orbs[0].name === 'Le Mimic',
-      mirror: roomTool('Miroir hanté'),
-      ouija: roomTool('Planche Ouija'),
-      hunt: !isFriendly(),
-      names: activePicks().map((g) => g.name),
-    };
+    return { ...read('roomRules'), names: activePicks().map(g => g.name) };
+  }
+  function snapshot() {
+    return { book: roomBook, past: roomPast, known: favoriteKnown, favorite: favoriteId, change: favoriteChange };
   }
   function roomAdvice(result, r) {
     let { ranked, tops, winner: w, conflict } = result;
@@ -239,10 +215,11 @@ export function setupRooms(context) {
           : tr('rooms.a_explorer'))
     );
   }
-  function roomDisplay() {
+  function roomDisplay(synced = false) {
+    if (!synced) replaceRooms(snapshot());
     peerChanged();
     const r = roomRules(),
-      res = roomOrder(roomBook, r),
+      res = read('roomOrder'),
       { ranked, winner: w, conflict } = res;
     let {
       answer: [quality, name, tip],
@@ -336,7 +313,7 @@ export function setupRooms(context) {
       conflict ||
       !x.direct.includes('orb') ||
       context.states.o === 1 ||
-      !proofActions(+val('limit'), 'o').yes;
+      !read('evidence.o.confirmable');
     context.view.readings = x.temps.map((v) => roomNumber(v));
     $('thermoTip').textContent =
       (val('breaker') === 'Cassé'
@@ -401,7 +378,7 @@ export function setupRooms(context) {
     roomDisplay();
   };
   $('roomProof').onclick = () => {
-    let res = roomOrder(roomBook, roomRules());
+    let res = read('roomOrder');
     if (
       !res.conflict &&
       res.winner?.id === roomSelected &&
@@ -438,11 +415,11 @@ export function setupRooms(context) {
     }
   };
   $('roomAgain').onclick = () => {
-    let result = roomOrder(roomBook, roomRules());
+    let result = read('roomOrder');
     if (!roomBook.some((x) => x.checks.length || x.temps.length)) return;
     roomPast.push({
       directId: result.winner?.direct.length ? result.winner.id : 0,
-      title: roomAdvice(result, roomRules()).answer[1],
+      title: roomAdvice(result, roomRules()).answer[1].slice(0, 240),
       rooms: result.ranked.map((x) => ({
         name: x.name,
         summary:
@@ -510,6 +487,7 @@ export function setupRooms(context) {
     set favoriteChange(value) {
       favoriteChange = value;
     },
+    snapshot,
     resetRooms,
     roomDisplay,
   };

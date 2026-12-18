@@ -71,7 +71,7 @@
           onproof={(k, v) => controller.proof(k, v)}
         /><Button structured variant="link" id="proofResult" type="button" aria-controls="result">{$tr("App.diagnostic")}</Button>
       </section>
-      <TraitsPanel hidden={view.panel !== 'traits'} rows={view.traits} {expertFilter} />
+      <TraitsPanel hidden={view.panel !== 'traits'} rows={view.traits} {expertFilter} onobserve={(id, checked) => controller.observe(id, checked)} />
     </div>
     <div id="right">
       <section id="result" tabindex="-1" aria-label="{$tr("App.diagnostic")}">

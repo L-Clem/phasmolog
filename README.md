@@ -4,6 +4,8 @@ Phasmolog is a browser-based investigation journal for **Phasmophobia**. Track e
 
 ## Run locally
 
+The [standalone investigation engine](src/domain/rules/README.md) includes a dependency graph, rule sources, test instructions and examples for shared investigations. The UI uses one graph per investigation for live diagnostics, the guide, wiki, room tracking and contract settings.
+
 This guide covers the **Svelte 5** version. Use **Node.js 24** with npm. If you manage Node.js versions with NVM, check the active version with `node -v`.
 
 Open a terminal in the repository root and run the following commands.

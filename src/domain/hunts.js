@@ -1,9 +1,9 @@
-import { tr } from '../i18n/index.js';
+import { tr as translate } from './messages.js';
 import { speeds } from './catalog.js';
 import { matchTime } from './journal.js';
 
 // Les vitesses du catalogue correspondent au contrat à 100 %.
-export function compareHunts(hunts, factor, monitor) {
+export function compareHunts(hunts, factor, monitor, tr = translate) {
   const trends = new Map();
   const samples = hunts.flatMap(({ hunt }) => {
     const o = hunt.observation;

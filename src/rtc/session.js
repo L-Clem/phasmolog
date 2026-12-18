@@ -1,9 +1,7 @@
 import { tr } from '../i18n/index.js';
 import { createTransport } from './transport.js';
-import { createProtocol } from './protocol.js';
+import { protocol } from '../domain/rules/contract.js';
 export function createSession({
-  options,
-  validOption,
   peerSnapshot,
   peerApply,
   matchSave,
@@ -17,10 +15,7 @@ export function createSession({
   focus,
   clearInput,
 }) {
-  const { peerObject, peerEqual, peerDiff, peerMerge, peerValidSnapshot } = createProtocol(
-    options,
-    validOption,
-  );
+  const { peerObject, peerEqual, peerDiff, peerMerge, peerValidSnapshot } = protocol;
   function peerRender() {
     const members = [...peerLinks.values()].filter((link) => link.ready).map((link) => link.number);
     render({
@@ -88,6 +83,7 @@ export function createSession({
       peerSetStatus(tr('session.partie_synchronisee_en_quittant_tu_retrouveras'));
       peerRender();
     }
+    if (msg.round < peerRound) return;
     if (msg.round !== peerRound) {
       roundChanged(peerEdits.length);
       peerEdits = [];
@@ -292,6 +288,7 @@ export function createSession({
     peerChanged,
     peerResetRound,
     peerRender,
+    get round() { return peerRound; },
     get offset() {
       return peerOffset;
     },

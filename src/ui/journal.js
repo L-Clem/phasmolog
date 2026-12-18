@@ -14,7 +14,7 @@ import {
 } from '../domain/journal.js';
 export function setupJournal(context) {
   const { $, val, mindPercent, draw, moveFocus, peerChanged, view } = context;
-  const { matchOrdered, matchCriteria, isFriendly } = context.rules;
+  const { read, isFriendly } = context.rules;
   // Le journal utilise le temps écoulé de la partie, même après rechargement.
   const matchStore = 'phasmo.fr.match.v1';
   let match = freshMatch();
@@ -52,7 +52,7 @@ export function setupJournal(context) {
         elapsed: Number.isFinite(stored.elapsed)
           ? Math.min(matchMaxTime * 1000, Math.max(0, stored.elapsed))
           : 0,
-        since: Number.isFinite(stored.since) && stored.since > 0 ? Math.min(stored.since, Date.now()) : null,
+        since: Number.isSafeInteger(stored.since) && stored.since > 0 ? Math.min(stored.since, Date.now()) : null,
         active: events.some((e) => e.id === stored.active && e.kind === 'hunt' && e.end === null)
           ? stored.active
           : null,
@@ -192,7 +192,10 @@ export function setupJournal(context) {
       );
     return { event, title, facts, labels: test.labels };
   }
-  function matchPaintJournal(ordered = matchOrdered(), criteria = matchCriteria(ordered)) {
+  function matchPaintJournal(result = read('timeline')) {
+    const events = read('journal');
+    const criteria = new Map(result.criteria.map(c => [c.id, c]));
+    const ordered = result.criteria.map(c => events[c.id]);
     const category = val('matchCategory');
     const shown = [...ordered].reverse().filter((event) => !category || event.kind === category);
     view.rows = shown.map((e) => matchRow(e, criteria.get(e.id)));
@@ -201,7 +204,7 @@ export function setupJournal(context) {
       ? tr('journal.aucun_evenement_de_ce_type')
       : tr('Tracker.demarre_le_chrono_puis_note_ta');
   }
-  function matchPaint(result, ordered, criteria, count) {
+  function matchPaint(result, count) {
     const status = $('matchFilterStatus'),
       shortcut = $('matchDiagnostic');
     const labels = [];
@@ -247,7 +250,7 @@ export function setupJournal(context) {
           (result.removed === 1 ? ' ' + tr('journal.piste_masquee') : ' ' + tr('journal.pistes_masquees'))
         : tr('journal.voir_les_filtres_du_suivi');
     matchPaintClock();
-    matchPaintJournal(ordered, criteria);
+    matchPaintJournal(result);
   }
 
   function expandTracker() {

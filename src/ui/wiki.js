@@ -25,12 +25,11 @@ export function setupWiki(context) {
     difficulty,
     norm,
     updateGroups,
-    skip,
-    trail,
+    observe,
     draw,
     moveFocus,
   } = context;
-  const { solve, allowed, decisive, signCaption, blockReason, activePicks, scopeFor, canMark, mult, fmt } =
+  const { read, allowed, decisive, signCaption, activePicks, scopeFor, enabled, mult, fmt } =
     context.rules;
   const names = data.map((d) => d[0]),
     dialog = $('wiki');
@@ -57,9 +56,9 @@ export function setupWiki(context) {
   }
   function compare(t, u) {
     let n = +val('limit'),
-      live = solve(n, context.states),
+      live = read('wikiProofs').live,
       both = [t, u].every((name) => live.some((g) => g.name === name)),
-      all = both ? live : solve(n, {}),
+      all = both ? live : read('wikiProofs').all,
       possible = (name) =>
         keys.filter(
           (k) =>
@@ -118,7 +117,7 @@ export function setupWiki(context) {
     let live = activePicks(),
       w = book[t],
       n = +val('limit'),
-      remaining = solve(n, context.states).find((g) => g.name === t),
+      remaining = read('wikiProofs').live.find((g) => g.name === t),
       viable = live.map((g) => g.name),
       others = names.filter((x) => x !== t),
       links = [...new Set([...w.links, ...viable.filter((x) => x !== t), ...others])];
@@ -126,7 +125,7 @@ export function setupWiki(context) {
       (x) =>
         allowed(x) &&
         x.types.includes(t) &&
-        ((scopeFor(x, live).direct.includes(t) && canMark(x, live)) || seen.has(x.id)),
+        ((scopeFor(x).direct.includes(t) && enabled(x.id)) || seen.has(x.id)),
     );
     let selected = w.links.find((x) => viable.includes(x)) || viable.find((x) => x !== t) || links[0];
     const quota = n === 0 ? tr('wiki.ce_contrat_n_affiche_aucune_preuve')
@@ -152,7 +151,7 @@ export function setupWiki(context) {
       })),
       tests: applicable.map((x) => ({
         id: x.id, label: x.label, checked: seen.has(x.id), difficulty: difficulty(x),
-        disabled: !canMark(x, live) && !seen.has(x.id), scope: scopeText(x, scopeFor(x, live)),
+        disabled: !enabled(x.id), scope: scopeText(x, scopeFor(x)),
       })),
     };
     flushSync();
@@ -184,15 +183,8 @@ export function setupWiki(context) {
     let mark = e.target.closest('button[data-mark]');
     if (mark) {
       let id = mark.dataset.mark;
-      trail.length = 0;
-      skip.delete('check:' + id);
-      if (seen.has(id)) seen.delete(id);
-      else if (canMark(lookup.get(id), activePicks())) seen.add(id);
-      const test = view.ghostPage.tests.find((item) => item.id === id);
-      test.checked = seen.has(id);
-      test.disabled = !canMark(lookup.get(id), activePicks()) && !test.checked;
-      let pos = $('list').scrollTop;
-      draw();
+      const pos = $('list').scrollTop;
+      observe(id, !seen.has(id));
       $('list').scrollTop = pos;
       return;
     }
@@ -263,13 +255,12 @@ export function setupWiki(context) {
   function lessonIndex() {
     lessonId = '';
     view.lesson = null;
-    let r = activePicks(),
-      cat = val('learnCat'),
+    let cat = val('learnCat'),
       q = val('learnSearch'),
       mode = val('learnMode');
     let pool = checks
       .filter(allowed)
-      .filter((x) => (mode === 'live' ? !scopeFor(x, r).reason : mode === 'picked' ? seen.has(x.id) : true));
+      .filter((x) => (mode === 'live' ? !scopeFor(x).reason : mode === 'picked' ? seen.has(x.id) : true));
     updateGroups('learnCat', pool);
     cat = val('learnCat');
     let items = pool.filter((x) => (!cat || x.cat === cat) && searchCheck(x, q));
@@ -279,7 +270,7 @@ export function setupWiki(context) {
       entries: items.filter((x) => x.cat === category).map((x) => ({
         id: x.id, difficulty: difficulty(x), checked: seen.has(x.id),
         title: lessons.get(x.id).title, kit: lessons.get(x.id).kit,
-        description: (mode === 'live' ? scopeFor(x, r).direct : x.types).map(ghostName).join(' · '),
+        description: (mode === 'live' ? scopeFor(x).direct : x.types).map(ghostName).join(' · '),
       })),
     })).filter((group) => group.entries.length);
     flushSync();
@@ -288,10 +279,8 @@ export function setupWiki(context) {
   function lessonPage(id) {
     let x = lookup.get(id),
       l = lessons.get(id),
-      r = activePicks(),
-      a = scopeFor(x, r),
-      on = seen.has(id),
-      locked = blockReason(id);
+      a = scopeFor(x),
+      on = seen.has(id);
     if (!lessonId) listPos = $('learnScroll').scrollTop + learn.scrollTop;
     learn.scrollTop = 0;
     lessonId = id;
@@ -301,14 +290,14 @@ export function setupWiki(context) {
           allowed(z) &&
           z !== x &&
           z.types.some((t) => x.types.includes(t)) &&
-          (val('learnMode') !== 'live' || !scopeFor(z, r).reason),
+          (val('learnMode') !== 'live' || !scopeFor(z).reason),
       )
       .slice(0, 4);
     view.lesson = {
       category: x.cat, difficulty: difficulty(x), title: l.title, types: x.types,
       description: plainRead(x.label), caption: plainRead(signCaption(x)), kit: plainRead(l.kit),
       test: plainRead(l.test), trap: plainRead(l.trap), scope: plainRead(scopeText(x, a)),
-      mimic: a.mimic, checked: on, disabled: !on && !!(locked || (a.reason && !a.mimic)),
+      mimic: a.mimic, checked: on, disabled: !enabled(id),
       related: relatedItems.map((z) => ({ id: z.id, title: lessons.get(z.id).title })),
     };
     flushSync();
@@ -347,15 +336,7 @@ export function setupWiki(context) {
       return;
     }
     if (b.id === 'learnToggle') {
-      let y = $('learnScroll').scrollTop + learn.scrollTop;
-      trail.length = 0;
-      skip.delete('check:' + lessonId);
-      if (seen.has(lessonId)) seen.delete(lessonId);
-      else if (canMark(lookup.get(lessonId), activePicks())) seen.add(lessonId);
-      draw();
-      lessonPage(lessonId);
-      $('learnScroll').scrollTop = y;
-      learn.scrollTop = y;
+      observe(lessonId, !seen.has(lessonId));
       moveFocus('learnToggle');
     }
   };
@@ -363,7 +344,26 @@ export function setupWiki(context) {
     let b = e.target.closest('button[data-lesson]');
     if (b) openLearn(b.dataset.lesson);
   };
+  function refreshOpen() {
+    if (dialog.open) {
+      const top = $('wikiScroll').scrollTop, outer = dialog.scrollTop;
+      wikiPage(activeName, {
+        other: activeName ? val('versus') : '',
+        compare: $('wikiCompare')?.open, checks: $('wikiChecks')?.open,
+      });
+      $('wikiScroll').scrollTop = top;
+      dialog.scrollTop = outer;
+    }
+    if (learn.open) {
+      const top = $('learnScroll').scrollTop, outer = learn.scrollTop;
+      if (lessonId) lessonPage(lessonId);
+      else lessonIndex();
+      $('learnScroll').scrollTop = top;
+      learn.scrollTop = outer;
+    }
+  }
   return {
+    refreshOpen,
     openWiki,
     compare,
     backToGhosts,

@@ -1,7 +1,6 @@
-import { tr, ghostName, decimal } from '../i18n/index.js';
+import { tr as translate, decimal } from './messages.js';
 import {
   checks,
-  E,
   data,
   female,
   speeds,
@@ -14,9 +13,10 @@ import {
 } from './catalog.js';
 import { matchTime } from './journal.js';
 import { compareHunts, moroiSpeed as speedAt } from './hunts.js';
-export function createInvestigation(state) {
+export function createInvestigation(state, tr = translate) {
+  const ghostName = id => tr('ghost.' + id);
   const { val, checked, seen, dismissedGhosts } = state;
-  const fmt = (x) => (Math.round((x + 1e-10) * 100) / 100).toFixed(2).replace('.', decimal()),
+  const fmt = (x) => (Math.round((x + 1e-10) * 100) / 100).toFixed(2).replace('.', (state.decimal ?? decimal)()),
     mult = () => (+val('factor') / 100) * (checked('moon') ? 1.15 : 1);
   function weightHint(w) {
     if (w < 0) return tr('investigation.affaiblit_les_pistes_listees');
@@ -91,7 +91,7 @@ export function createInvestigation(state) {
         .join(x.w < 0 ? ' ' + tr('investigation.et') + ' ' : ' ' + tr('investigation.ou') + ' ') +
       '.' +
       (mimicCan(x) ? ' ' + tr('investigation.le_mimic_reste_possible_si_ses') : '') +
-      (requirement ? ' ' + tr('investigation.necessite_la_preuve') + ' ' + E[requirement] + '.' : '')
+      (requirement ? ' ' + tr('investigation.necessite_la_preuve') + ' ' + tr('evidence.' + requirement) + '.' : '')
     );
   }
   function blockReason(id) {
@@ -125,7 +125,7 @@ export function createInvestigation(state) {
       return tr('investigation.pas_de_planche_ouija_dans_ce');
     for (let k of ['u', 'd', 's'])
       if (f.includes(k) && (!+val('limit') || state.states[k] === -1))
-        return E[k] + (' ' + tr('investigation.indisponible_ou_exclue'));
+        return tr('evidence.' + k) + (' ' + tr('investigation.indisponible_ou_exclue'));
     return '';
   }
   function usable(id) {
@@ -185,7 +185,7 @@ export function createInvestigation(state) {
         .filter(allowed)
         .map(
           (x) =>
-            (x.w < 0 ? tr('investigation.contradiction') + ' ' : tr('investigation.indice') + ' ') + x.label,
+            (x.w < 0 ? tr('investigation.contradiction') + ' ' : tr('investigation.indice') + ' ') + tr('sign.' + x.id),
         ),
       score = weight(t);
     if (t === 'Le Mimic') {
@@ -238,7 +238,7 @@ export function createInvestigation(state) {
     if (t === 'Revenant' && p !== 'any') a = [p === 'base' ? 1 : 3];
     if (t === 'Kormos' && p === 'base') a = [1.7];
     if (t === 'Hantu') {
-      a = [1.4, 1.75, 2.1, 2.3, 2.4, 2.5, 2.7];
+      a = state.hantuSpeeds?.(o.temp) ?? [1.4, 1.75, 2.1, 2.3, 2.4, 2.5, 2.7];
       range = false;
     }
     if (t === 'Thayé') {
@@ -324,11 +324,11 @@ export function createInvestigation(state) {
     const pool = signPool(favoriteSubset(candidates(+val('limit'), state.states)));
     return remaining(matchFilterPool(pool).pool);
   }
-  function proofActions(n, k) {
+  function proofActions(n, k, filterTimeline = matchFilterPool) {
     let rest = { ...state.states };
     delete rest[k];
     let pool = candidates(n, rest);
-    if (dismissedGhosts.size) pool = remaining(matchFilterPool(signPool(favoriteSubset(pool))).pool);
+    if (dismissedGhosts.size) pool = remaining(filterTimeline(signPool(favoriteSubset(pool))).pool);
     let yes = pool.some((g) => g.options.some((o) => o.includes(k))),
       no = pool.some((g) => g.options.some((o) => !o.includes(k)));
     return {
@@ -397,7 +397,7 @@ export function createInvestigation(state) {
   function matchOrdered() {
     return state.match.events.filter((event) => event.kind !== 'note').sort((a, b) => a.at - b.at);
   }
-  function matchCriteria(ordered = matchOrdered()) {
+  function matchCriteria(ordered = matchOrdered(), timing = null) {
     const criteria = new Map();
     let priorHunt, latestIncense;
     for (const event of ordered) {
@@ -416,12 +416,14 @@ export function createInvestigation(state) {
             health = { avg: event.sanity, victim };
             labels.push(tr('investigation.seuils_de_sante_mentale'));
           }
-          if (priorHunt?.trigger === 'natural' && spacing !== null && spacing >= 20 && spacing < 25) {
+          if (timing && spacing !== null && spacing < 25) labels.push(tr('journal.cooldown'));
+          else if (priorHunt?.trigger === 'natural' && spacing !== null && spacing >= 20 && spacing < 25) {
             signs.push(lookup.get('quick'));
             labels.push(tr('investigation.chasses_espacees_de') + ' ' + spacing + ' s');
           }
           const sinceIncense = latestIncense ? event.at - latestIncense.at : null;
-          if (latestIncense?.confirmed && sinceIncense > 0 && sinceIncense < 180) {
+          if (timing?.incense.has(event.id)) labels.push(tr('journal.incenseWindow'));
+          else if (!timing && latestIncense?.confirmed && sinceIncense > 0 && sinceIncense < 180) {
             signs.push(lookup.get('early'));
             labels.push(tr('App.chasse') + ' ' + sinceIncense + (' ' + tr('investigation.s_apres_l_encens')));
           }
@@ -440,11 +442,11 @@ export function createInvestigation(state) {
   }
   function matchFilterPool(pool, criteria = matchCriteria()) {
     const enabled = state.match.events.filter((e) => e.enabled);
-    const active = enabled.map((e) => criteria.get(e.id)).filter((test) => test.labels.length);
+    const active = enabled.map((e) => criteria.get(e.id)).filter((test) => test?.labels.length);
     const hunts = isFriendly() ? [] : [...criteria.values()].filter(
       (test) => test.hunt?.enabled && test.hunt.observation,
     );
-    const comparison = compareHunts(hunts, mult(), mindEnabled());
+    const comparison = compareHunts(hunts, mult(), mindEnabled(), tr);
     const signs = active.flatMap((test) => test.signs);
     const filtered = signPool(pool, signs).filter((ghost) =>
       comparison.allows(ghost.name) &&
@@ -500,7 +502,7 @@ export function createInvestigation(state) {
         let left = signPool(r, [x]);
         return [
           'check:' + x.id,
-          x.q,
+          tr('question.' + x.id),
           (x.w < 0
             ? tr('investigation.ecarte') +
               ' ' +
@@ -519,7 +521,7 @@ export function createInvestigation(state) {
       if (x.id === 'move')
         return [
           'check:move',
-          x.q,
+          tr('question.' + x.id),
           tr('investigation.un_changement_spontane_confirme_ecarte_le_2'),
           [
             ['yes', tr('investigation.oui_confirme'), 1],
@@ -528,7 +530,7 @@ export function createInvestigation(state) {
         ];
       return [
         'check:' + x.id,
-        x.q,
+        tr('question.' + x.id),
         (x.w < 0
           ? tr('investigation.affaiblit_la_piste_de') + ' '
           : x.w

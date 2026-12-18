@@ -3,9 +3,9 @@
   import ExpertFilter from './ui/ExpertFilter.svelte';
   import Button from './ui/Button.svelte';
   import { translate as tr } from '../i18n/index.js';
-  import { checks } from '../domain/catalog.js';
+  import { lookup } from '../domain/catalog.js';
   import ObservationTags from './ObservationTags.svelte';
-  let { rows, expertFilter, hidden } = $props();
+  let { rows, expertFilter, hidden, onobserve } = $props();
 </script>
 
 <section {hidden} id="traits" tabindex="-1" aria-label={$tr("App.comportements")}>
@@ -23,11 +23,11 @@
   <p id="obsHint" aria-live="polite"></p>
   <p hidden id="empty">{$tr("TraitsPanel.aucun_comportement_trouve")}</p>
   <div id="obs" class="obs">
-    {#each rows as row, i}
-      {@const check = checks[i]}
+    {#each rows as row (row.id)}
+      {@const check = lookup.get(row.id)}
       <div class="traitRow" hidden={!row.show}>
         <label>
-          <input type="checkbox" value={i} checked={row.checked} disabled={row.disabled} /><span>
+          <input type="checkbox" value={row.id} onchange={(event) => onobserve(row.id, event.currentTarget.checked)} checked={row.checked} disabled={row.disabled} /><span>
             <ObservationTags expert={check.expert} filtering={row.filtering} />
             <span class="mt-1.5 block">{$tr('sign.' + check.id)}</span>
             <small>
