@@ -24,3 +24,12 @@ output/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Vite cache
+.vite/
+.vite-temp/
+
+# Test reports and coverage
+coverage/
+playwright-report/
+test-results/
