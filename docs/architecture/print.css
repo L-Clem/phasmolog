@@ -1,0 +1,46 @@
+@page {size:A4; margin:0}
+* {box-sizing:border-box}
+:root {--accent:#00675e; --wash:#e6f4f0; --ink:#172e40; --muted:#445e6f; --rule:#ccd9dd}
+body {margin:0; color:var(--ink); background:#e4ebee; font:10.7pt/1.43 "Segoe UI",Arial,sans-serif; print-color-adjust:exact; -webkit-print-color-adjust:exact}
+body.engine {--accent:#41439b; --wash:#efeffe}
+section {width:210mm; min-height:296.5mm; margin:8mm auto; background:white; padding:14mm 17mm 12mm; display:flex; flex-direction:column; break-before:page}
+section:first-child {break-before:auto}
+header,footer,nav a {display:flex; align-items:center; justify-content:space-between}
+header,footer,.tag {font:bold 8.6pt/1.3 "Segoe UI",Arial,sans-serif; letter-spacing:1.35px; text-transform:uppercase; color:var(--accent)}
+header {padding-bottom:3.2mm; border-bottom:2px solid; margin-bottom:8mm}
+header b {color:var(--ink); letter-spacing:2px}
+footer {margin-top:auto; padding-top:3mm; border-top:1px solid var(--rule); font-size:8pt; color:var(--muted)}
+main {padding-bottom:5mm}
+section:nth-child(n+4) h3 {margin-top:4mm}
+section:nth-child(n+4) td {padding-block:2mm}
+section:nth-child(n+4) aside {margin-top:3mm}
+h1,h2,h3 {line-height:1.12; letter-spacing:-.65pt; margin:0 0 4mm}
+h1 {font-size:30pt; max-width:165mm; margin-top:3mm}
+h2 {font-size:23pt}
+h3 {font-size:13.6pt; color:var(--accent); margin:6mm 0 2mm; letter-spacing:-.2pt}
+p,ul,ol {margin:0 0 3mm}
+ul,ol {padding-left:6mm}
+li {padding-left:1mm; margin-bottom:1.5mm}
+li::marker {color:var(--accent); font-weight:bold}
+.lead {font-size:12.4pt; line-height:1.4; color:var(--muted); margin:0 0 6mm}
+a {color:var(--accent); text-decoration:none}
+nav a {border-bottom:1px solid var(--rule); padding:2.5mm 0; font-weight:600}
+nav span {font:10pt Consolas, monospace}
+table {border-collapse:collapse; width:100%; margin:3mm 0 4mm; font-size:10pt; line-height:1.36; table-layout:fixed}
+td,th {padding:2.45mm 2.7mm; border-bottom:1px solid var(--rule); vertical-align:top; text-align:left; overflow-wrap:anywhere}
+th {background:var(--ink); color:white; font-size:9pt; font-weight:600}
+td:first-child {font-weight:600; color:var(--accent)}
+th:first-child {width:31%}
+tr:nth-child(odd) td {background:#f5f8fa}
+code,pre {font-family:Consolas,"Courier New",monospace}
+code {font-size:.93em; color:var(--accent); font-weight:600; overflow-wrap:anywhere}
+pre {background:var(--ink); color:white; font-size:9.6pt; line-height:1.46; white-space:pre-wrap; padding:4mm; margin:3mm 0 4mm}
+aside {padding:3.6mm 4mm; margin:5mm 0 0; border-left:3px solid var(--accent); background:var(--wash); font-size:10.3pt}
+aside b {color:var(--accent)}
+.flow {display:flex; align-items:stretch; gap:1.5mm; margin:4mm 0 5mm}
+.flow div {flex:1; text-align:center; background:var(--wash); padding:4mm 1mm; font-size:9.3pt}
+.flow b {display:block; color:var(--accent); font-size:10.6pt}
+.flow i {align-self:center; font-style:normal; color:var(--accent); font-size:14pt}
+.small {font-size:9.5pt; color:var(--muted)}
+@media print {body {background:white} section {margin:0}}
+@media screen and (max-width:800px) {section {width:100%; min-height:auto; padding:5vw; margin:1em 0} .flow {flex-direction:column} .flow i {transform:rotate(90deg)} pre {overflow-wrap:anywhere}}

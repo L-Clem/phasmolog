@@ -2,6 +2,8 @@
 
 Phasmolog is a browser-based investigation journal for **Phasmophobia**. Track evidence, ghost behavior, and hunt history to narrow down the list of possible ghosts. Use the journal on your own or share a live investigation with up to three other players.
 
+The [technical architecture documents](docs/architecture/README.md) describe the application and the rule engine in French. Run `node docs/architecture/build.mjs` to generate both PDFs.
+
 ## Run locally
 
 The [standalone investigation engine](src/domain/rules/README.md) includes a dependency graph, rule sources, test instructions and examples for shared investigations. The UI uses one graph per investigation for live diagnostics, the guide, wiki, room tracking and contract settings.

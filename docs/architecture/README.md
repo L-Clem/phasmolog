@@ -1,0 +1,30 @@
+# Dossiers d’architecture technique de Phasmolog
+
+Les deux dossiers décrivent la révision `a53c5a6` de la branche `migration`.
+
+- [Application web](DAT-application.html) couvre la vue, les contrôleurs, le stockage, WebRTC et la livraison.
+- [Moteur de règles](DAT-moteur.html) couvre le contrat de données, le graphe, les déductions et leur vérification.
+
+## Générer les PDF
+
+Depuis la racine du dépôt, avec Node.js 24 et Chrome, Edge ou Chromium installé, exécuter la commande suivante.
+
+```sh
+node docs/architecture/build.mjs
+```
+
+Le script ne nécessite aucun paquet npm. Il utilise un profil temporaire distinct et écrit `output/pdf/DAT-application.pdf` et `output/pdf/DAT-moteur.pdf`. Le dépôt ignore le répertoire `output/`. Si le navigateur est installé ailleurs, définir la variable d’environnement `BROWSER_PATH` avec le chemin de son exécutable.
+
+Pour générer un seul PDF sans Node, ouvrir le fichier HTML dans le navigateur, puis choisir **Imprimer → Enregistrer au format PDF**. Utiliser A4 portrait à 100 %, conserver les arrière-plans et désactiver les en-têtes et pieds de page du navigateur.
+
+## Mettre à jour un dossier
+
+Chaque bloc HTML `section` représente une page. Les deux sources utilisent [print.css](print.css). En cas d’ajout de page, actualiser les liens du sommaire, les numéros de page et la révision indiquée dans les pieds de page. La compilation vérifie que le nombre de pages correspond au nombre de sections. Vérifier également l’aspect des tableaux et des extraits de code après chaque modification.
+
+Pour contrôler les chiffres du moteur, exécuter cette commande à la racine.
+
+```sh
+node --input-type=module -e "import { createEngine } from './src/domain/rules/engine.js'; const nodes = createEngine().describe(); console.log(nodes.length, nodes.reduce((n, node) => n + node.dependencies.length, 0))"
+```
+
+La révision documentée donne 503 nœuds et 787 dépendances.

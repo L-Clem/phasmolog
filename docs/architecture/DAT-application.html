@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phasmolog · DAT · Application web</title>
+<link rel="stylesheet" href="print.css">
+</head>
+<body class="app">
+<section id="p1">
+<header><b>Phasmolog</b> DAT · Application web</header>
+<main>
+<div class="tag">Dossier d’architecture technique</div>
+<h1>L’application Phasmolog</h1>
+<p class="lead">Un carnet d’enquête Svelte 5 qui calcule le diagnostic dans le navigateur et partage les saisies entre quatre joueurs au maximum.</p>
+<div class="flow">
+<div><b>Joueur</b>Saisie locale</div><i>→</i>
+<div><b>Interface</b>Svelte et DOM</div><i>→</i>
+<div><b>Moteur</b>Règles et calculs</div><i>→</i>
+<div><b>Interface</b>Diagnostic</div>
+</div>
+<h3>Périmètre du dossier</h3>
+<p>Ce dossier décrit la version de la branche <code>migration</code> après le raccordement au moteur. Il explique où vit chaque information, comment une saisie atteint les autres joueurs et comment vérifier une livraison.</p>
+<p>Le navigateur héberge l’interface, le calcul et la session. Le serveur distribue des fichiers statiques. En coopération, l’onglet de l’hôte arbitre les modifications. Chaque participant recalcule les résultats à partir des entrées reçues.</p>
+<h3>Sommaire</h3>
+<nav>
+<a href="#p2">Composants et responsabilités<span>02</span></a>
+<a href="#p3">Parcours d’une observation<span>03</span></a>
+<a href="#p4">État, stockage et restauration<span>04</span></a>
+<a href="#p5">Session WebRTC et conflits<span>05</span></a>
+<a href="#p6">Livraison et diagnostic<span>06</span></a>
+</nav>
+<aside><b>Lecture complémentaire.</b> Le DAT du moteur détaille les règles, les conflits métier et les interfaces de calcul. Les deux dossiers décrivent le code au commit <code>a53c5a6</code>, avant l’ajout de modèles de joueurs et de positions.</aside>
+</main>
+<footer><span>APP · Révision a53c5a6</span><a href="#p1">Sommaire</a><span>01 / 06</span></footer>
+</section>
+
+<section id="p2">
+<header><b>Phasmolog</b> DAT · Application web</header>
+<main>
+<h2>Composants et responsabilités</h2>
+<p class="lead">Le contrôleur relie les événements de la page à une instance du moteur. Svelte et les gestionnaires du DOM se partagent encore le rendu.</p>
+<h3>Du chargement au premier diagnostic</h3>
+<ol><li><code>src/main.js</code> initialise i18next. Le détecteur consulte la préférence enregistrée puis les langues du navigateur. Le français sert de repli.</li><li>Une fois le catalogue chargé, Svelte monte <code>App.svelte</code>. Le composant crée l’objet réactif <code>view</code> avec <code>$state</code>, puis appelle <code>start(view)</code> dans <code>onMount</code>.</li><li>Le contrôleur prépare les modules, initialise le profil Professionnel et tente de restaurer le dernier profil. Le premier <code>draw()</code> construit le graphe.</li></ol>
+<table>
+<tr><th>Module dans src/</th><th>Responsabilité et frontière</th></tr>
+<tr><td><code>components/</code></td><td>Affiche les propriétés de la vue. Les actions comme le choix d’une preuve remontent par rappel. Les dialogues conservent leurs interactions locales.</td></tr>
+<tr><td><code>ui/controller.js</code></td><td>Conserve les choix, collecte les options du formulaire, pilote le guide et produit le modèle des cartes. Met aussi à jour des éléments du DOM.</td></tr>
+<tr><td><code>ui/investigation.js</code></td><td>Crée ou actualise le moteur, applique les préférences et donne accès aux nœuds calculés. Une instance par application montée.</td></tr>
+<tr><td><code>ui/wiki.js</code><br><code>ui/rooms.js</code><br><code>ui/journal.js</code></td><td>Gèrent les fiches, les relevés de pièces, l’édition des événements et l’horloge. Les trois lecteurs utilisent le même adaptateur.</td></tr>
+<tr><td><code>domain/</code></td><td>Fournit catalogue, contrats, règles, modèles de chasse et validation des événements. Le calcul fonctionne aussi sous Node.</td></tr>
+<tr><td><code>rtc/</code></td><td>Sépare validation et fusion, gestion de la session et transport WebRTC.</td></tr>
+</table>
+<h3>Arrêt et changement de langue</h3>
+<p>Le démontage annule l’abonnement linguistique, le minuteur et les connexions. Un changement de langue recharge les libellés, reconstruit le moteur et réapplique les choix. Les valeurs internes des options restent stables pour les profils et les pairs.</p>
+</main>
+<footer><span>APP · Révision a53c5a6</span><a href="#p1">Sommaire</a><span>02 / 06</span></footer>
+</section>
+
+<section id="p3">
+<header><b>Phasmolog</b> DAT · Application web</header>
+<main>
+<h2>Parcours d’une observation</h2>
+<p class="lead">Une même observation peut être sélectionnée, invisible et temporairement inactive. Les contrôles doivent présenter ces états séparément.</p>
+<div class="flow">
+<div><b>TraitsPanel</b>onobserve</div><i>→</i>
+<div><b>Contrôleur</b>observe, draw</div><i>→</i>
+<div><b>Adaptateur</b>sync, read</div><i>→</i>
+<div><b>Vue</b>traits, cards</div>
+</div>
+<h3>Exemple suivi de bout en bout</h3>
+<p>Sur une enquête Professionnel sans autre indice, le joueur valide l’observation spécifique du Goryo. La liste passe de 30 candidats à un. Le wiki et les cartes doivent refléter la même décision.</p>
+<table>
+<tr><th>Étape</th><th>Traitement observable</th></tr>
+<tr><td>1 · Saisie</td><td><code>TraitsPanel.svelte</code> transmet l’identifiant stable et l’état de la case. La fiche du wiki appelle le même gestionnaire <code>observe</code>.</td></tr>
+<tr><td>2 · Intention</td><td>Le contrôleur vérifie que l’action est permise, actualise le <code>Set</code> nommé <code>seen</code> et invalide l’historique d’annulation du guide.</td></tr>
+<tr><td>3 · Calcul</td><td><code>syncRules</code> compose un instantané au format d’échange. L’adaptateur applique la manche et les préférences. Le contrôleur récupère les preuves actives et suspendues.</td></tr>
+<tr><td>4 · Affichage</td><td><code>draw</code> lit notamment <code>ranking</code>, <code>hints</code>, <code>timeline</code> et <code>question</code>. Il remplit <code>view</code>, rafraîchit les pièces et actualise les dialogues ouverts.</td></tr>
+<tr><td>5 · Partage</td><td>La session regroupe les notifications dans une microtâche. Elle compare l’instantané à sa référence avant tout envoi.</td></tr>
+</table>
+<h3>Deux chemins de mise à jour plus courts</h3>
+<p>Un changement de portée appelle <code>setScope</code>. La recherche textuelle et la catégorie restreignent ensuite la liste dans la vue. Un relevé de pièce appelle <code>replaceRooms</code> puis relit le classement des pièces.</p>
+<aside><b>Diagnostic d’un écart.</b> Vérifier successivement <code>seen</code>, le nœud <code>observation.Goryo.active</code>, sa visibilité et le filtre textuel. Effacer une recherche ne doit jamais décocher une observation.</aside>
+</main>
+<footer><span>APP · Révision a53c5a6</span><a href="#p1">Sommaire</a><span>03 / 06</span></footer>
+</section>
+
+<section id="p4">
+<header><b>Phasmolog</b> DAT · Application web</header>
+<main>
+<h2>État, stockage et restauration</h2>
+<p class="lead">Le profil, le journal et l’enquête active ont des durées de vie différentes. Une sauvegarde de profil ne constitue pas une sauvegarde de la partie.</p>
+<table>
+<tr><th>Donnée et emplacement</th><th>Durée de vie et usage</th></tr>
+<tr><td><code>phasmo.language</code></td><td>Préférence de langue du navigateur. Le catalogue français ou anglais est chargé à la demande.</td></tr>
+<tr><td><code>phasmo.hideExpert</code></td><td>Préférence locale, enregistrée sous la forme « 1 » ou « 0 ». Les autres joueurs gardent leur propre choix.</td></tr>
+<tr><td><code>phasmo.fr.profiles.v1</code></td><td>Profils de contrat et nom du dernier profil. Structure versionnée avec <code>version</code>, <code>profiles</code> et <code>last</code>. Import et export JSON.</td></tr>
+<tr><td><code>phasmo.fr.match.v1</code></td><td>Temps écoulé, instant de reprise, chasse active et événements du journal local. L’invité ne sauvegarde pas la session distante dans ce journal.</td></tr>
+<tr><td>Mémoire de l’onglet</td><td>Preuves, observations, exclusions, relevés et passages des pièces, guide, choix transitoires et session. Ces données ne sont pas toutes restaurées après un rechargement.</td></tr>
+</table>
+<h3>Contrôles à la lecture</h3>
+<p>L’import de profils limite le fichier à 5 000 000 octets, vérifie la version et les valeurs des réglages, puis ignore les noms déjà présents. Le chargeur du journal écarte les événements invalides ou dupliqués et contrôle la référence de chasse active.</p>
+<h3>Trois scénarios à distinguer</h3>
+<ul><li><b>Rechargement.</b> Le dernier profil enregistré et les événements locaux peuvent revenir. Les preuves et observations en mémoire repartent à zéro.</li><li><b>Départ d’un invité.</b> L’application restaure l’instantané local conservé en mémoire à l’entrée dans la session, tant que l’onglet existe.</li><li><b>Nouvelle enquête.</b> L’hôte réinitialise les choix, les pièces, le guide et le journal. Le contrat courant reste la base des réglages.</li></ul>
+<aside><b>Quand le stockage échoue.</b> Les choix restent utilisables en mémoire. Contrôler les avertissements de l’interface avant de compter sur une restauration après fermeture.</aside>
+</main>
+<footer><span>APP · Révision a53c5a6</span><a href="#p1">Sommaire</a><span>04 / 06</span></footer>
+</section>
+
+<section id="p5">
+<header><b>Phasmolog</b> DAT · Application web</header>
+<main>
+<h2>Session WebRTC et conflits</h2>
+<p class="lead">L’hôte conserve la version de référence. Chaque invité dispose d’une connexion directe avec lui et applique ses propres modifications immédiatement.</p>
+<div class="flow">
+<div><b>Invité</b>edit + serial</div><i>→</i>
+<div><b>Hôte</b>Validation</div><i>→</i>
+<div><b>Hôte</b>Fusion par clé</div><i>→</i>
+<div><b>Pairs</b>state + ack</div>
+</div>
+<h3>Établir la session</h3>
+<p>Les joueurs s’échangent manuellement une offre et une réponse préfixées par <code>PHASMO-P2P1.</code>. Le canal <code>phasmo-party</code> utilise une configuration STUN, sans relais TURN. La connexion peut donc échouer sur certains réseaux. L’application ne possède pas de serveur de signalisation.</p>
+<p>Le message <code>hello</code> porte l’heure de départ. La réponse initiale reprend cette valeur et l’heure de l’hôte. L’invité estime le décalage à partir du milieu de l’aller-retour. L’instant de reprise de l’horloge est converti au passage de la frontière réseau.</p>
+<h3>Arbitrage et reprise</h3>
+<table>
+<tr><th>Situation</th><th>Comportement de la session</th></tr>
+<tr><td>Deux clés différentes</td><td>Fusion indépendante dans <code>proof</code>, <code>observations</code>, <code>exclusions</code> et <code>journal</code>. Deux champs du même événement appartiennent à la même clé.</td></tr>
+<tr><td>Même clé modifiée</td><td>Si la valeur attendue a changé, l’hôte conserve sa valeur et signale le conflit. Une valeur déjà identique est sans effet.</td></tr>
+<tr><td>Blocs indivisibles</td><td>Les options, l’horloge et les pièces sont comparées en bloc. Deux modifications de pièces différentes peuvent donc entrer en conflit.</td></tr>
+<tr><td>Réponse de l’hôte</td><td>L’invité retire les éditions acquittées et rejoue les éditions en attente. Un changement de manche vide cette file. Une manche antérieure est ignorée.</td></tr>
+</table>
+<h3>Limites d’exploitation</h3>
+<p>Le transport découpe le JSON en fragments de 12 000 unités UTF-16 au maximum, avec une limite de 2 000 000 par message. Les codes sont limités à 64 000 caractères. Un canal interrompu peut faire perdre les changements en attente. Il n’existe pas de transfert automatique du rôle d’hôte.</p>
+<p class="small">Références internes · src/rtc/transport.js · src/rtc/session.js · src/rtc/protocol.js</p>
+</main>
+<footer><span>APP · Révision a53c5a6</span><a href="#p1">Sommaire</a><span>05 / 06</span></footer>
+</section>
+
+<section id="p6">
+<header><b>Phasmolog</b> DAT · Application web</header>
+<main>
+<h2>Livraison et diagnostic</h2>
+<p class="lead">Le déploiement distribue la compilation statique de Vite. Les fichiers sources des DAT restent hors du répertoire publié.</p>
+<h3>Construction reproductible</h3>
+<pre>npm ci
+npm test
+npm run build
+npm run preview</pre>
+<p>Utiliser Node.js 24 et <code>package-lock.json</code>. En développement, lancer <code>npm run dev</code>. Vite active Svelte et Tailwind CSS. Wrangler publie <code>dist/</code> et active les journaux et traces.</p>
+<h3>Recette après modification</h3>
+<table>
+<tr><th>Contrôle</th><th>Résultat attendu et point de départ en cas d’écart</th></tr>
+<tr><td>Démarrage</td><td>En Professionnel, 30 candidats puis 13 après confirmation d’EMF 5. Vérifier le contrat et <code>evidencePool</code>.</td></tr>
+<tr><td>Interface et wiki</td><td>Cocher Goryo, puis le retirer depuis sa fiche. Les cartes et la liste se mettent à jour ensemble. Contrôler <code>refreshOpen</code> et <code>observe</code>.</td></tr>
+<tr><td>Langue</td><td>Passer du français à l’anglais sans perdre de preuve. Vérifier la disponibilité des fichiers de langue et la reconstruction des libellés.</td></tr>
+<tr><td>Journal</td><td>Saisir un encens confirmé puis une chasse naturelle filtrante 70 secondes plus tard. Sur une partie vierge, le Démon et le Mimic restent possibles.</td></tr>
+<tr><td>Coopération</td><td>Ouvrir deux sessions, modifier une preuve chez l’hôte et une observation chez l’invité. Réinitialiser la manche, puis quitter et vérifier la restauration locale.</td></tr>
+</table>
+<h3>Points de vigilance</h3>
+<p>Les codes contiennent une description réseau. Les réserver aux participants et retirer des rapports partagés les codes, journaux et instantanés bruts.</p>
+<aside><b>Maintenance.</b> Le contrôleur lit encore certains champs directement dans le DOM. Lors d’un changement de composant, vérifier ses identifiants, les rappels Svelte et la forme de l’instantané transmis au moteur.</aside>
+</main>
+<footer><span>APP · Révision a53c5a6</span><a href="#p1">Sommaire</a><span>06 / 06</span></footer>
+</section>
+</body>
+</html>
