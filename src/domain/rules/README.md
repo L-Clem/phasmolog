@@ -41,6 +41,11 @@ flowchart TD
   observations --> roomPool
   context --> signPool
   signPool --> timeline
+  journal --> eventLog
+  activeHunt --> eventLog
+  eventLog --> playerState --> spatialContext --> ghostStates
+  ghostStates --> huntConditions
+  ghostStates --> timeline
   journal --> timeline
   timeline --> candidates
   exclusions --> candidates
@@ -82,6 +87,30 @@ console.log(result.conflict);
 - `preferences({ hideExpert, scope, skip })` reste local. Le changement de manche vide les questions ignorées. L’horloge reste dans le référentiel de l’hôte. Le décalage, les acquittements, le renvoi des éditions en attente et les connexions restent gérés par `rtc/session.js`.
 - Les tests simulent les échanges de données entre instances, sans ouvrir de connexion réseau.
 
+## Rejeu et faits partagés
+
+```js
+import { createEngine } from './engine.js'
+const e = createEngine()
+e.recordFact(1, 0, { type: 'door' })
+e.recordFact(2, 10, { type: 'player', player: 2, status: 'alive', sanity: 60 }, 1)
+console.log(e.replayAt(60).ghostStates.current.Obambo)
+```
+
+`recordFact(id, seconde, fait, auteur?)` ajoute une note validée. Un doublon identique est sans effet. Réutiliser un identifiant avec un contenu différent est interdit lors de l’ajout. Corriger ou supprimer via `replace` ou `merge`. Le consommateur transmet les événements bruts. Le DAG reconstruit toutes les projections. L’horloge ne fait évoluer les états entre deux événements que sur requête explicite via `replayAt`. Ce rejeu renvoie les quatre projections temporelles, sans recalcul du diagnostic complet.
+
+| Type de fait | Champs et conventions |
+| --- | --- |
+| roster, player, target | Ordre de connexion `players`, statut `player, status, sanity?` (alive, dead, disconnected), cible Banshee `player` ou null. Les identifiants vont de 1 à 4. |
+| map, scene | `size` vaut small, medium ou large. Scène avec `complete, players, ghostRoom?, target?, device?, power?`. Dans chaque position, `player` est requis. Les champs room, distance, path, visible, moving et equipment sont facultatifs. Distances en mètres, trajet distinct de la distance directe. La cible de poursuite est propre à la scène. |
+| door, age, object | Première ouverture, niveau observé `level` de 0 à 10, identifiant stable `object` de l’objet déplacé. |
+| protection, gallu | `item` parmi salt, crucifix, blind. État de référence `state` parmi normal, enraged, weakened. |
+| blowout, flameAttempt | Souffle avec `otherFlame?` puis résolution observée du cycle. |
+| imitation, manifestation | Nom interne `ghost` et seconde absolue de fin `until` respectivement. |
+| witness | Identifiant `occurrence` et clé `sign`. Auteur obligatoire. Les rapports regroupés restent consultables sans ajouter automatiquement une observation cochée. |
+
+La scène est ponctuelle. En cas de scènes concurrentes à la même seconde, aucune n’est choisie pour filtrer. `device` mesure le plus proche appareil actif du même étage (null pour une absence confirmée). Les relevés influencent les profils du [Raiju](https://phasmophobia.wattle.wiki/wiki/Raiju), du [Djinn](https://phasmophobia.wattle.wiki/wiki/Jinn), du [Deogen](https://phasmophobia.wattle.wiki/wiki/Deogen), du Dayan et de l’Ombre. La durée estimée utilise les décès enregistrés après le début et jusqu’à la fin incluse. Une chasse sans fin renseignée est suivie uniquement si elle est active.
+
 ## Sources et limites
 
 Révision documentaire du 18 décembre 2026. La [mise à jour officielle 0.21.0.0](https://kineticgames.co.uk/news/phasmophobia-v02100-december-update-patch-notes) sert de repère de version. Les règles documentées du jeu priment sur les raccourcis du site.
@@ -94,4 +123,4 @@ Révision documentaire du 18 décembre 2026. La [mise à jour officielle 0.21.0.
 | Mesures | [Hantu](https://phasmophobia.wattle.wiki/wiki/Hantu), [Moroï](https://phasmophobia.wattle.wiki/wiki/Moroi), [Obambo](https://phasmophobia.wattle.wiki/wiki/Obambo), [Jumeaux](https://phasmophobia.wattle.wiki/wiki/The_Twins), [météo](https://phasmophobia.wattle.wiki/wiki/Blood_moon). Aux bornes communes des intervalles de température, les deux vitesses restent admises. |
 | Site | Comparaison des 81 observations une par une avec le modèle historique. Vérification du classement, des actions sur les preuves, des profils, des pièces et des échanges WebRTC sur des scénarios représentatifs. |
 
-Le journal actuel ne transmet notamment ni le nombre d’objets distincts déplacés, ni le vieillissement, ni l’instant d’ouverture de la porte, ni la taille de carte. Le moteur expose les calculs correspondants séparément. Il ne déduit pas ces données du temps de connexion. Les probabilités internes, les interactions physiques et les exceptions non représentées dans le catalogue ou le journal ne sont pas simulées. Les comparaisons au site ne constituent pas une validation indépendante de chacun des comportements en jeu.
+Les faits structurés complètent le journal. Les formulaires dédiés restent à créer. Les machines du [Gallu](https://phasmophobia.wattle.wiki/wiki/Gallu), de l’[Onryo](https://phasmophobia.wattle.wiki/wiki/Onryo) et du [Thayé](https://phasmophobia.wattle.wiki/wiki/Thaye) dépendent des protections, souffles et niveaux rapportés. Les probabilités internes, les interactions physiques et les exceptions non représentées dans le catalogue ou le journal ne sont pas simulées. Les comparaisons au site ne constituent pas une validation indépendante de chacun des comportements en jeu.

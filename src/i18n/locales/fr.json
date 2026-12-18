@@ -1,5 +1,6 @@
 {
   "journal.cooldown": "Délai entre les chasses",
+  "journal.spatialContext": "Pièce occupée au début de la chasse",
   "journal.incenseWindow": "Protection de l’encens",
   "evidence.e": "EMF 5",
   "evidence.u": "Ultraviolet",

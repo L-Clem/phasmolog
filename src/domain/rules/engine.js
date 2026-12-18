@@ -6,7 +6,12 @@ import { contract, newRound, protocol } from './contract.js';
 import { timeline } from './timeline.js';
 import { hantuSpeeds, huntConditions } from './mechanics.js';
 
-export { newRound };
+import { eventLog, factEvent } from './event-log.js';
+import { playerState } from './players.js';
+import { spatialContext } from './spatial.js';
+import { ghostStates } from './entities.js';
+
+export { newRound, factEvent };
 export { traits } from './mechanics.js';
 const identity = key => key;
 const node = (id, deps, compute) => ({ id, deps, compute });
@@ -56,7 +61,11 @@ function definitions(messages) {
     node('settings', ['contract'], c => c.effective),
     node('reward', ['settings'], o => rewardFor(o, messages.tr ?? identity)),
     node('speedFactor', ['settings'], o => investigation(o).mult()),
-    node('huntConditions', ['settings', 'journal'], huntConditions),
+    node('eventLog', ['journal', 'activeHunt'], (journal, active) => eventLog(journal, Infinity, active)),
+    node('playerState', ['eventLog'], playerState),
+    node('spatialContext', ['eventLog', 'playerState'], spatialContext),
+    node('ghostStates', ['eventLog', 'playerState', 'spatialContext', 'settings'], ghostStates),
+    node('huntConditions', ['settings', 'journal', 'playerState', 'spatialContext', 'ghostStates'], huntConditions),
     node('proofs', ['settings', 'proof'], proofs),
     node('activeProof', ['proofs'], p => p.active),
     node('evidencePool', ['settings', 'activeProof'], (o, p) => investigation(o).candidates(+o.limit, p)),
@@ -80,8 +89,8 @@ function definitions(messages) {
       investigation(o).signPool(pool, c.filtering.map(id => lookup.get(id)))),
     node('roomRules', ['settings', 'signPool', 'exclusions'], roomRules),
     node('roomOrder', ['rooms', 'roomRules'], (rooms, r) => investigation({}).roomOrder(rooms.book, r)),
-    node('timeline', ['settings', 'activeProof', 'journal', 'signPool'], (o,p,j,pool) =>
-      timeline(rulesFor(o, p, {}, {}, j), pool)),
+    node('timeline', ['settings', 'activeProof', 'journal', 'signPool', 'ghostStates'], (o,p,j,pool,states) =>
+      timeline(rulesFor(o, p, {}, {}, j), pool, states)),
     node('candidates', ['timeline', 'exclusions'], (t, excluded) => t.pool.filter(g => !excluded[g.name])),
     node('ranking', ['settings', 'activeProof', 'observations', 'timeline', 'candidates'], (o,p,s,t,pool) => {
       const rules = rulesFor(o,p,s);
@@ -92,11 +101,11 @@ function definitions(messages) {
       (o,p,s,j,r,pool,local) => rulesFor(o,p,s,{},j,local).nextQuestionFor(pool, {
         skip: new Set(local.skip), rooms: { favoriteKnown: r.known, favoriteChange: r.change },
       })),
-    node('evidenceActions', ['settings','activeProof','observations','exclusions','journal'],
-      (o,p,s,e,j) => {
+    node('evidenceActions', ['settings','activeProof','observations','exclusions','journal','ghostStates'],
+      (o,p,s,e,j,states) => {
         const rules = investigation(o,p,s,e,j);
         return Object.fromEntries(keys.map(k => [k, {
-          ...rules.proofActions(+o.limit, k, pool => timeline(rules, pool)), selected: p[k] ?? 0,
+          ...rules.proofActions(+o.limit, k, pool => timeline(rules, pool, states)), selected: p[k] ?? 0,
         }]));
       }),
     node('wikiProofs', ['settings', 'activeProof'], (o, p) => {
@@ -181,7 +190,7 @@ function definitions(messages) {
 }
 
 export function createEngine(snapshot = newRound(), round = 0, messages = {}) {
-  const dag = createDag([...groups, 'local'], definitions(messages));
+  const dag = createDag([...groups, 'local', 'activeHunt'], definitions(messages));
   let current;
   function replace(next, nextRound = round) {
     if (!Number.isSafeInteger(nextRound) || nextRound < 0 || (current && nextRound < round))
@@ -189,6 +198,7 @@ export function createEngine(snapshot = newRound(), round = 0, messages = {}) {
     if (!protocol.peerValidSnapshot(next)) throw Error('État de partie invalide');
     const changes = groups.filter(k => !current || !protocol.peerEqual(current[k], next[k]));
     const patch = Object.fromEntries(changes.map(k => [k, next[k]]));
+    if (current?.clock.active !== next.clock.active) patch.activeHunt = next.clock.active;
     if (!current) patch.local = { hideExpert: false, scope: 'live', skip: [] };
     else if (nextRound !== round) patch.local = { ...dag.read('local'), skip: [] };
     const evaluated = dag.update(patch);
@@ -205,6 +215,19 @@ export function createEngine(snapshot = newRound(), round = 0, messages = {}) {
   replace(snapshot);
   return {
     read: dag.read, explain: dag.explain, describe: dag.describe, replace, preferences,
+    recordFact(id, at, fact, author) {
+      const entry = factEvent(id, at, fact, author);
+      if (current.journal[id] && !protocol.peerEqual(entry, current.journal[id]))
+        throw Error('Identifiant déjà utilisé');
+      return replace({ ...current, journal: { ...current.journal, [id]: entry } });
+    },
+    replayAt(at) {
+      if (!Number.isInteger(at) || at < 0 || at > 359999) throw RangeError('Temps invalide');
+      const log = eventLog(structuredClone(current.journal), at, current.clock.active);
+      const players = playerState(log), spatial = spatialContext(log, players);
+      return { eventLog: log, playerState: players, spatialContext: spatial,
+        ghostStates: ghostStates(log, players, spatial, dag.read('settings')) };
+    },
     snapshot: () => structuredClone(current),
     diff: before => protocol.peerDiff(before, structuredClone(current)),
     get round() { return round; },

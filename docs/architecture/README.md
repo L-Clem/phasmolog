@@ -1,6 +1,6 @@
 # Dossiers d’architecture technique de Phasmolog
 
-Les deux dossiers décrivent la révision `a53c5a6` de la branche `migration`.
+Les deux dossiers décrivent la phase 2 de la branche `migration`.
 
 - [Application web](DAT-application.html) couvre la vue, les contrôleurs, le stockage, WebRTC et la livraison.
 - [Moteur de règles](DAT-moteur.html) couvre le contrat de données, le graphe, les déductions et leur vérification.
@@ -27,4 +27,4 @@ Pour contrôler les chiffres du moteur, exécuter cette commande à la racine.
 node --input-type=module -e "import { createEngine } from './src/domain/rules/engine.js'; const nodes = createEngine().describe(); console.log(nodes.length, nodes.reduce((n, node) => n + node.dependencies.length, 0))"
 ```
 
-La révision documentée donne 503 nœuds et 787 dépendances.
+La révision documentée donne 508 nœuds et 801 dépendances.

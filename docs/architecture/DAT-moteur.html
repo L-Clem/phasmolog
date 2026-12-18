@@ -14,8 +14,8 @@
 <h1>Le moteur de règles</h1>
 <p class="lead">Le moteur transforme les choix d’une enquête en hypothèses, actions disponibles et explications. Il fonctionne sous Node.js et dans le navigateur.</p>
 <div class="flow">
-<div><b>8 entrées</b>7 partagées + local</div><i>→</i>
-<div><b>503 nœuds</b>787 dépendances</div><i>→</i>
+<div><b>9 entrées</b>dont 7 partagées</div><i>→</i>
+<div><b>508 nœuds</b>801 dépendances</div><i>→</i>
 <div><b>30 entités</b>7 preuves</div><i>→</i>
 <div><b>81 observations</b>5 propriétés</div>
 </div>
@@ -29,10 +29,11 @@
 <a href="#p4">Du contrat au diagnostic<span>04</span></a>
 <a href="#p5">Temps, conflits et coopération<span>05</span></a>
 <a href="#p6">Vérification et extension<span>06</span></a>
+<a href="#p7">Machines à états<span>07</span></a>
 </nav>
-<aside><b>Référence.</b> Topologie mesurée sur la branche <code>migration</code> au commit <code>a53c5a6</code>. Ce dossier décrit le comportement implémenté. L’audit exhaustif des entités reste une étape distincte.</aside>
+<aside><b>Référence.</b> Topologie mesurée sur la branche <code>migration</code> en phase 2. Ce dossier décrit le comportement implémenté. L’audit exhaustif des entités reste une étape distincte.</aside>
 </main>
-<footer><span>MOT · Révision a53c5a6</span><a href="#p1">Sommaire</a><span>01 / 06</span></footer>
+<footer><span>MOT · Phase 2</span><a href="#p1">Sommaire</a><span>01 / 07</span></footer>
 </section>
 
 <section id="p2">
@@ -56,7 +57,7 @@
 <p><code>replace</code> reçoit un état complet. <code>preferences</code> accepte une modification locale partielle. Chaque opération renvoie les identifiants recalculés. <code>read(id)</code> renvoie une copie de la valeur. <code>snapshot()</code> restitue les sept groupes partagés.</p>
 <aside><b>Manches.</b> Une manche supérieure vide les questions ignorées. L’instance refuse tout retour à une manche antérieure. L’adaptateur recrée une instance pour restaurer une session locale plus ancienne.</aside>
 </main>
-<footer><span>MOT · Révision a53c5a6</span><a href="#p1">Sommaire</a><span>02 / 06</span></footer>
+<footer><span>MOT · Phase 2</span><a href="#p1">Sommaire</a><span>02 / 07</span></footer>
 </section>
 
 <section id="p3">
@@ -68,17 +69,17 @@
 <p>Chaque règle déclare <code>id</code>, <code>deps</code> et <code>compute</code>. Le constructeur indexe les nœuds et leurs consommateurs. Un parcours en profondeur rejette les références absentes, les doublons et les cycles. En cas de cycle, l’erreur contient le chemin parcouru.</p>
 <table>
 <tr><th>Famille de nœuds</th><th>Cardinalité et contenu</th></tr>
-<tr><td>Entrées et résultats communs</td><td>33, dont huit entrées. Les autres résultats couvrent notamment les contrats, les ensembles de candidats, le journal et les suggestions.</td></tr>
+<tr><td>Entrées et résultats communs</td><td>38, dont neuf entrées avec <code>activeHunt</code> extrait de <code>clock</code>. Les autres résultats couvrent notamment les contrats, les ensembles de candidats, le journal et les suggestions.</td></tr>
 <tr><td><code>evidence.&lt;k&gt;.*</code></td><td>35, soit cinq propriétés par preuve. Sélection, suspension, visibilité et possibilité de confirmer ou d’exclure.</td></tr>
 <tr><td><code>observation.&lt;id&gt;.*</code></td><td>405, soit cinq propriétés par observation. Portée, sélection, activité, disponibilité et décision de visibilité.</td></tr>
 <tr><td><code>ghost.&lt;nom&gt;</code></td><td>30. Chaque résultat contient <code>possible</code> et <code>eliminatedBy</code>.</td></tr>
 </table>
 <h3>Mise à jour atomique</h3>
-<ol><li>Le moteur compare les sept groupes par sérialisation JSON. Seuls les groupes différents sont soumis à <code>update</code>.</li><li>Le DAG prépare une copie du cache et marque les consommateurs des entrées modifiées. Il parcourt l’ordre complet et n’évalue que les nœuds nécessaires.</li><li>Les fonctions reçoivent des copies structurées des dépendances. Les résultats sont copiés à leur tour. Le cache de travail remplace l’ancien après la dernière évaluation réussie.</li></ol>
+<ol><li>Le moteur compare les sept groupes par sérialisation JSON. Il isole aussi les changements de chasse active.</li><li>Le DAG prépare une copie du cache et marque les consommateurs des entrées modifiées. Il parcourt l’ordre complet et n’évalue que les nœuds nécessaires.</li><li>Les fonctions reçoivent des copies structurées des dépendances. Les résultats sont copiés à leur tour. Le cache de travail remplace l’ancien après la dernière évaluation réussie.</li></ol>
 <aside><b>Coût réel.</b> La compilation est linéaire en nœuds et arêtes. Chaque mise à jour parcourt encore l’ordre complet. Une primitive inchangée arrête la propagation via <code>Object.is</code>. Un objet recalculé est considéré comme nouveau. Les copies et le coût métier s’ajoutent au parcours.</aside>
 <p class="small">Exemple de contrôle · Modifier uniquement <code>clock.since</code> actualise l’instantané et renvoie une liste vide de calculs métier.</p>
 </main>
-<footer><span>MOT · Révision a53c5a6</span><a href="#p1">Sommaire</a><span>03 / 06</span></footer>
+<footer><span>MOT · Phase 2</span><a href="#p1">Sommaire</a><span>03 / 07</span></footer>
 </section>
 
 <section id="p4">
@@ -108,7 +109,7 @@
 <p><code>ghost.Goryo</code> désigne la première étape où l’entité disparaît. <code>wikiProofs</code> fournit aussi les combinaisons théoriques du quota. Le wiki peut donc comparer une entité déjà éliminée.</p>
 <aside><b>Interprétation.</b> Un résultat unique après exclusions manuelles indique la dernière piste conservée. Il ne démontre pas à lui seul que toutes les observations la confirment.</aside>
 </main>
-<footer><span>MOT · Révision a53c5a6</span><a href="#p1">Sommaire</a><span>04 / 06</span></footer>
+<footer><span>MOT · Phase 2</span><a href="#p1">Sommaire</a><span>04 / 07</span></footer>
 </section>
 
 <section id="p5">
@@ -132,7 +133,7 @@
 <p><code>diff(before)</code> produit des changements de la forme <code>[groupe, clé, avant, après]</code>. <code>merge(changes, round)</code> écarte une autre manche. Pour la manche courante, le protocole vérifie la valeur précédente et conserve les modifications compatibles. L’application utilise directement ce même protocole dans <code>rtc/session.js</code>.</p>
 <aside><b>Invariant.</b> Les scores, décisions de visibilité et traductions sont recalculés localement. Un changement de langue ne doit jamais provoquer une édition réseau des choix métier.</aside>
 </main>
-<footer><span>MOT · Révision a53c5a6</span><a href="#p1">Sommaire</a><span>05 / 06</span></footer>
+<footer><span>MOT · Phase 2</span><a href="#p1">Sommaire</a><span>05 / 07</span></footer>
 </section>
 
 <section id="p6">
@@ -152,11 +153,35 @@
 <tr><td><code>drift.test.js</code></td><td>Cohérence du cache après changements et annulations, classification, permutations des éditions et doublons réseau.</td></tr>
 <tr><td><code>hunts.test.js</code><br><code>investigation-view.test.js</code></td><td>Mesures de chasse, guide, traduction, fiches, pièces, profils et retour à une enquête locale.</td></tr>
 </table>
-<h3>Avant d’étendre le modèle</h3>
-<p><code>traits()</code> accepte déjà le vieillissement, les objets déplacés et le temps depuis l’ouverture. Ces mesures ne sont pas collectées par le journal courant. Un ajout partagé doit définir sa valeur inconnue, sa validation, son unité, son comportement avec un ancien instantané et ses tests de fusion.</p>
+<h3>Rejeu et non-régression</h3>
+<p><code>replay.test.js</code> fixe les bornes temporelles et spatiales. La suite de dérive compare chaque nœud à un moteur neuf après fusion, correction et retrait. Elle teste les six permutations de trois ajouts concurrents.</p>
 <p class="small">Lancer <code>npm test</code>. Toute modification des attentes de <code>test/fixtures/observations.js</code> demande une justification métier indépendante du moteur testé.</p>
 </main>
-<footer><span>MOT · Révision a53c5a6</span><a href="#p1">Sommaire</a><span>06 / 06</span></footer>
+<footer><span>MOT · Phase 2</span><a href="#p1">Sommaire</a><span>06 / 07</span></footer>
+</section>
+<section id="p7">
+<header><b>Phasmolog</b> DAT · Moteur de règles</header>
+<main>
+<h2>Machines à états</h2>
+<p class="lead">Le DAG ordonne les calculs. Chaque machine repart de son état initial et rejoue les événements dans l’ordre chronologique.</p>
+<div class="flow"><div><b>eventLog</b>Ordre stable</div><i>→</i><div><b>playerState</b>Joueurs et cible</div><i>→</i><div><b>spatialContext</b>Scènes</div><i>→</i><div><b>ghostStates</b>États et profils</div></div>
+<h3>Ordre de rejeu</h3>
+<p>Ordre à temps égal selon la catégorie puis l’identifiant. Les fins précèdent les faits, les scènes et les chasses. Les fins instantanées viennent en dernier. <code>replayAt(t)</code> avance les délais jusqu’à t sans modifier le cache.</p>
+<table>
+<tr><th>Hypothèse</th><th>Transition et résultat observable dans ghostStates</th></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Banshee">Banshee</a></td><td>Une cible morte ou déconnectée est retirée. Après 2 s, le premier vivant selon l’ordre fourni devient la cible si les statuts précédents sont connus.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Gallu">Gallu</a></td><td>Sel, crucifix et aveuglement changent le mode. Après une chasse en rage, le Gallu faiblit. Filtrage après état explicite.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Onryo">Onryo</a></td><td>Le troisième souffle arme une tentative ou annule le cycle en chasse ou sous encens. Le fait flameAttempt permet de résoudre l’attente.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/The_Mimic">Le Mimic</a></td><td>Première échéance à 60 s puis fenêtre de 30 à 120 s. L’historique explique les refus liés au délai, à la chasse, à une manifestation ou au sexe.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Obambo">Obambo</a></td><td>Premier changement à 60 s, puis toutes les 120 s. Le mode au départ fixe le facteur de durée de la chasse.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Thaye">Thayé</a></td><td>L’âge observé varie de 0 à 10. Un changement pendant une chasse attend sa fin.</td></tr>
+<tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Deildegast">Deildegast</a></td><td>Compter les objets distincts hors chasse. Une fin de chasse ou un crucifix consommé remet le compteur à zéro.</td></tr>
+</table>
+<h3>Consommateurs</h3>
+<p><code>huntConditions</code> combine taille de carte, morts observées et durée. Le filtrage naturel consulte les seuils contextualisés avec la marge du moniteur. Le classement compare les vitesses. Un profil de départ ne décrit pas les déplacements ultérieurs.</p>
+<aside><b>Limite.</b> Les transitions aléatoires non observées restent incertaines. Aucun pair ne tire un résultat local. Les états explicatifs ne déclenchent pas tous une exclusion.</aside>
+</main>
+<footer><span>MOT · Phase 2</span><a href="#p1">Sommaire</a><span>07 / 07</span></footer>
 </section>
 </body>
 </html>

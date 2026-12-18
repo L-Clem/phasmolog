@@ -45,18 +45,29 @@ const durations = { Faible: [15,30,40], Moyenne: [20,40,50], Élevée: [30,50,60
 const extensions = { Aucune: [0,0,0], Faible: [15,20,25], Moyenne: [25,30,35], Élevée: [35,40,45] };
 const bySize = values => values ? { small: values[0], medium: values[1], large: values[2] } : null;
 
-export function huntConditions(options, journal) {
+export function huntConditions(options, journal, players, spatial, states) {
   if (options.friendly === 'Oui') return [];
   let cursed = false;
   return Object.values(journal).filter(e => e.kind === 'hunt').sort((a,b) => a.at - b.at || a.id - b.id)
     .map(e => {
       if (e.trigger === 'cursed') cursed = true;
       const duration = durations[options.duration]?.map(t => t + (cursed ? 20 : 0));
+      const size = spatial.hunts[e.id].size;
+      const end = e.end ?? (states.active === e.id ? states.at : null);
+      const deaths = end === null ? null :
+        players.deaths.filter(d => d.at > e.at && d.at <= end).length;
+      const extension = bySize(extensions[options.extend]);
+      const baseSeconds = bySize(duration)?.[size];
+      const factor = states.hunts[e.id].state.Obambo?.durationFactor;
+      const extra = deaths !== null && extension && size ? deaths * extension[size] : null;
       return {
-        id: e.id, cursedDuration: cursed,
+        id: e.id, size, deaths,
+        seconds: baseSeconds != null && extra !== null ? baseSeconds + extra : null,
+        obamboSeconds: baseSeconds != null && extra !== null && factor ? baseSeconds * factor + extra : null,
+        context: states.hunts[e.id].context, cursedDuration: cursed,
         grace: e.trigger === 'cursed' ? 1 : e.trigger === 'natural' && options.grace ? parseInt(options.grace, 10) : null,
         duration: bySize(duration), aggressiveObambo: bySize(duration?.map(t => t * 0.8)),
-        extension: bySize(extensions[options.extend]),
+        extension,
         base: traits({
           temperature: e.observation?.temp,
           sanity: options.monitor === 'Oui' ? e.observation?.during ?? e.sanity : null,

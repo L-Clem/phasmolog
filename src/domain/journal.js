@@ -1,3 +1,4 @@
+import { validExtension } from './rules/event-log.js';
 import { tr } from './messages.js';
 const yesNo = ['', 'yes', 'no'];
 export const huntChoices = {
@@ -80,7 +81,7 @@ function matchParseTime(text) {
 function matchValidEvent(e) {
   const time = (n) => Number.isInteger(n) && n >= 0 && n <= matchMaxTime;
   return (
-    !!e &&
+    !!e && validExtension(e) &&
     (e.observation === undefined || (e.kind === 'hunt' && validObservation(e.observation))) &&
     Number.isSafeInteger(e.id) &&
     e.id > 0 &&

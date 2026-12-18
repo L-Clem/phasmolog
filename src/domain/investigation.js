@@ -208,8 +208,8 @@ export function createInvestigation(state, tr = translate) {
       '.';
     if (isFriendly() || timeline.conflict) return { ...g, info, score, notes };
     let total = 0, measured = 0;
-    for (const { hunt, health } of timeline.hunts) {
-      const result = scoreHunt(t, hunt, health);
+    for (const { hunt, health, context } of timeline.hunts) {
+      const result = scoreHunt(t, hunt, health, context?.[t]);
       if (hunt.observation.pace || hunt.observation.los) {
         total += result.score;
         measured++;
@@ -223,7 +223,7 @@ export function createInvestigation(state, tr = translate) {
     }
     return { ...g, info, score, notes };
   }
-  function scoreHunt(t, hunt, health) {
+  function scoreHunt(t, hunt, health, profile) {
     const o = hunt.observation, p = o.phase, m = mult(), los = !fixed.includes(t);
     let a = speeds[t] || [1.7], range = ranges.includes(t), score = 0;
     const notes = [];
@@ -257,6 +257,11 @@ export function createInvestigation(state, tr = translate) {
       );
     }
 
+    if (profile?.speed != null && !(t === 'Djinn' && (p === 'base' || o.power === 'off')) &&
+        !(t === 'Raiju' && (o.gear === 'off' || o.gear === 'on'))) {
+      a = [profile.speed];
+      range = false;
+    }
     let pace = o.pace,
       v = o.speed;
     if (pace && (pace !== 'exact' || v > 0)) {
@@ -312,10 +317,10 @@ export function createInvestigation(state, tr = translate) {
     if ((t === 'Yokaï' && context.talk === 'no') || (t === 'Raiju' && context.gear === 'off')) return 50;
     return (limits[t] || [50])[0];
   }
-  function mindAllowed(t, m, context = {}) {
+  function mindAllowed(t, m, context = {}, profile) {
     if (t === 'Banshee' && m.victim === null) return m.avg <= 89.5; // (100 + 100 + 100 + 50) / 4, puis marge du moniteur
     let x = t === 'Banshee' ? m.victim : m.avg;
-    return x === null || x <= mindCap(t, context) + 2;
+    return x === null || x <= (profile?.threshold ?? mindCap(t, context)) + 2;
   }
   function remaining(pool) {
     return pool.filter((g) => !dismissedGhosts.has(g.name));
@@ -405,14 +410,17 @@ export function createInvestigation(state, tr = translate) {
         labels = [];
       let health = null,
         spacing = null;
+      const sample = timing?.states?.[event.id];
+      const context = sample?.context;
       if (event.kind === 'hunt') {
         if (priorHunt?.end != null && priorHunt.end <= event.at) spacing = event.at - priorHunt.end;
         if (!isFriendly() && (event.observation?.pace || event.observation?.los))
           labels.push(tr('investigation.vitesse_et_comportement'));
         if (event.trigger === 'natural' && !isFriendly()) {
-          if (event.sanity !== null && mindEnabled()) {
+          if (context?.Ombre?.blocked) labels.push(tr('journal.spatialContext'));
+          if ((event.sanity !== null || sample?.targetSanity != null) && mindEnabled()) {
             const o = event.observation;
-            const victim = o?.target ?? (o?.players.length ? Math.min(...o.players) : null);
+            const victim = sample?.targetSanity ?? o?.target ?? (o?.players.length ? Math.min(...o.players) : null);
             health = { avg: event.sanity, victim };
             labels.push(tr('investigation.seuils_de_sante_mentale'));
           }
@@ -436,7 +444,7 @@ export function createInvestigation(state, tr = translate) {
         signs.push(sign);
         labels.push(signCaption(sign));
       }
-      criteria.set(event.id, { signs, health, labels, spacing, hunt: event.kind === 'hunt' ? event : null });
+      criteria.set(event.id, { context, signs, health, labels, spacing, hunt: event.kind === 'hunt' ? event : null });
     }
     return criteria;
   }
@@ -450,7 +458,11 @@ export function createInvestigation(state, tr = translate) {
     const signs = active.flatMap((test) => test.signs);
     const filtered = signPool(pool, signs).filter((ghost) =>
       comparison.allows(ghost.name) &&
-      active.every((test) => !test.health || mindAllowed(ghost.name, test.health, test.hunt.observation)),
+      active.every(test => {
+        const profile = test.context?.[ghost.name];
+        if (test.hunt?.trigger === 'natural' && profile?.blocked) return false;
+        return !test.health || mindAllowed(ghost.name, test.health, test.hunt.observation, profile);
+      }),
     );
     return {
       pool: filtered.length ? filtered : pool,

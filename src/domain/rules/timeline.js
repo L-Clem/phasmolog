@@ -27,10 +27,10 @@ export function incenseWindows(events) {
   return tests;
 }
 
-export function timeline(rules, pool) {
+export function timeline(rules, pool, states) {
   const events = rules.matchOrdered();
   const tests = rules.isFriendly() ? [] : incenseWindows(events);
-  const criteria = rules.matchCriteria(events, { incense: new Set(tests.map(t => t.id)) });
+  const criteria = rules.matchCriteria(events, { states: states?.hunts, incense: new Set(tests.map(t => t.id)) });
   // Le délai de récupération s'applique aussi après une chasse maudite.
   // Seul le déclenchement de la chasse suivante doit être naturel.
   const cooldowns = [];

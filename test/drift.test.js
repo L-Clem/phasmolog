@@ -1,9 +1,50 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
-import { createEngine, newRound } from '../src/domain/rules/engine.js';
+import { createEngine, newRound, factEvent } from '../src/domain/rules/engine.js';
 
 const names = engine => engine.read('candidates').map(g => g.name).sort();
+
+test('rejeu de faits rétroactifs, convergence WebRTC, annulation et changement de manche', () => {
+  const start = newRound();
+  start.journal[1] = { ...event(1, 80, 'hunt'), end: 100, sanity: 55 };
+  const entries = [
+    factEvent(30, 80, { type: 'scene', players: [{ player: 1, moving: true, distance: 3 }], complete: true }, 2),
+    factEvent(10, 0, { type: 'door' }, 1),
+    factEvent(20, 70, { type: 'age', level: 8 }, 3),
+  ];
+  const edits = entries.map(entry => {
+    const guest = createEngine(start);
+    guest.recordFact(entry.id, entry.at, entry.fact, entry.author);
+    return JSON.parse(JSON.stringify(guest.diff(start)));
+  });
+  const expected = structuredClone(start);
+  for (const entry of entries) expected.journal[entry.id] = entry;
+  const reference = createEngine(expected);
+  assert.equal(reference.read('ghost.Thayé').possible, false);
+  assert.equal(reference.read('ghost.Obambo').possible, true);
+  for (const order of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]) {
+    const host = createEngine(start);
+    for (const i of order) {
+      assert.equal(host.merge(edits[i]).conflict, false);
+      assert.deepEqual(host.merge(edits[i]).evaluated, []);
+      compareNodes(host, createEngine(host.snapshot()), 'ajout ' + i);
+    }
+    compareNodes(host, reference, 'ordre ' + order);
+    const correction = host.snapshot();
+    correction.journal[10].at = 40;
+    host.replace(correction);
+    assert.equal(host.read('ghost.Obambo').possible, false);
+    assert.equal(host.merge(edits[1]).conflict, true);
+    compareNodes(host, createEngine(correction), 'correction conservée');
+    const undo = createEngine(start).diff(correction);
+    assert.equal(host.merge(undo).conflict, false);
+    compareNodes(host, createEngine(start), 'annulation');
+    host.replace(newRound(), 1);
+    assert.equal(host.merge(edits[2], 0).conflict, true);
+    compareNodes(host, createEngine(newRound(), 1), 'nouvelle manche');
+  }
+});
 const event = (id, at, kind) => ({
   id, at, kind, end: null, enabled: kind === 'hunt', trigger: 'natural',
   confirmed: kind === 'incense', note: '', sanity: null, sighting: '',

@@ -1,5 +1,6 @@
 {
   "journal.cooldown": "Hunt cooldown",
+  "journal.spatialContext": "Occupied room at hunt start",
   "journal.incenseWindow": "Incense protection",
   "evidence.e": "EMF 5",
   "evidence.u": "Ultraviolet",
