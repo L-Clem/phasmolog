@@ -1072,11 +1072,6 @@ export function start(view) {
   }
   function updateBar() {
     $('pCurrent').textContent =
-    $('nickname').replaceChildren(
-      new Option(tr('controller.newProfile'), ''),
-      ...saved.map((profile) => new Option(profile.name, profile.name)),
-    );
-    $('nickname').value = current;
       current || $('mode').selectedOptions[0]?.textContent.trim() || tr('controller.personnalise');
     $('pState').textContent = [
       dirty ? tr('controller.modifications_non_enregistrees') : '',
@@ -1089,6 +1084,11 @@ export function start(view) {
   }
   function refresh(name) {
     $('pick').value = name || '';
+    $('nickname').replaceChildren(
+      new Option(tr('controller.newProfile'), ''),
+      ...saved.map((profile) => new Option(profile.name, profile.name)),
+    );
+    $('nickname').value = current;
     updateBar();
   }
   function capture(name) {
@@ -1548,7 +1548,6 @@ export function start(view) {
         roomSerial: rooms.roomSerial,
         current,
         dirty,
-      $('nickname').value = local.nickname;
         nickname: val('nickname'),
       };
     },
@@ -1561,6 +1560,7 @@ export function start(view) {
       peerApply(local.state);
       rooms.roomSerial = local.roomSerial;
       refresh(current);
+      $('nickname').value = local.nickname;
     },
     roundChanged(pending) {
       if (pending || journal.matchEditor) journal.matchClose(false);
