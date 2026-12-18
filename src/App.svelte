@@ -130,35 +130,38 @@
           >
             <path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0M15.2 15.2 21 21M8 10.5h5M10.5 8v5" />
           </svg>{$tr("App.diagnostic")}
+          <span id="count" role="status"></span>
         </h2>
-        <div id="count" role="status"></div>
         <div id="manualExclusions" role="group" aria-label="{$tr("App.entites_exclues_manuellement")}" hidden></div>
         <div id="signFilters" hidden></div>
-        <button id="matchDiagnostic" type="button" aria-controls="matchTracker" hidden>
-          {$tr("App.suivi_de_partie")}
-        </button><button id="findRoom" type="button" aria-haspopup="dialog" aria-controls="roomsDialog">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 21h18M5 21V4l11-2v19M16 5h3v16m-7-8v1" />
-          </svg><span>{$tr("App.piece_favorite")}<small id="roomLine">{$tr("App.localiser_la_piece")}</small></span><b
-            aria-hidden="true"
-          >
-            ›
-          </b>
-        </button><label class="levelFilter">
-          <input type="checkbox" id="hideGuide" />{$tr("App.masquer_les_comportements_experts")}
-        </label>
-        <p id="levelNote" role="status"></p>
-        <button id="behaviorMode" aria-pressed="false">{$tr("App.questions_de_comportement")}</button>
         <div id="guide" tabindex="-1" role="group" aria-label="{$tr("App.question_de_diagnostic")}"></div>
         <p id="notice" role="status"></p>
+        <div class="diagnosticTools">
+          <button id="matchDiagnostic" type="button" aria-controls="matchTracker" hidden>
+            {$tr("App.suivi_de_partie")}
+          </button>
+          <button id="findRoom" type="button" aria-haspopup="dialog" aria-controls="roomsDialog">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 21h18M5 21V4l11-2v19M16 5h3v16m-7-8v1" />
+            </svg><span>{$tr("App.piece_favorite")}<small id="roomLine">{$tr("App.localiser_la_piece")}</small></span><b
+              aria-hidden="true"
+            >
+              ›
+            </b>
+          </button>
+          <label class="levelFilter">
+            <input type="checkbox" id="hideGuide" />{$tr("App.masquer_les_comportements_experts")}
+          </label>
+          <p id="levelNote" role="status"></p>
+        </div>
       </section>
       <section id="cards" tabindex="-1" aria-label="{$tr("App.fiches_des_entites_compatibles")}">
         <h2>

@@ -88,8 +88,7 @@ export function start(view) {
     target,
     fmt,
   } = rules;
-  let hideExpert = false,
-    behavioral = false;
+  let hideExpert = false;
   try {
     hideExpert = localStorage.getItem('phasmo.hideExpert') === '1';
   } catch {}
@@ -154,11 +153,6 @@ export function start(view) {
       if (wiki.learn.open && !wiki.lessonId) wiki.lessonIndex();
     };
   }
-  $('behaviorMode').onclick = () => {
-    behavioral = !behavioral;
-    draw();
-    moveFocus('guide');
-  };
   function paintExclusions() {
     let el = $('manualExclusions'),
       n = dismissedGhosts.size;
@@ -314,7 +308,6 @@ export function start(view) {
     dismissedGhosts.clear();
     rooms.resetRooms();
     journal.matchReset();
-    behavioral = false;
     resetGuide();
     panel('proof');
     states = {};
@@ -356,12 +349,7 @@ export function start(view) {
   };
   function showGuide(r) {
     $('levelNote').textContent = hiddenNote().slice(3);
-    $('behaviorMode').hidden = r.length < 2 && !behavioral;
-    $('behaviorMode').setAttribute?.('aria-pressed', String(behavioral));
-    $('behaviorMode').textContent = behavioral
-      ? tr('controller.revenir_au_diagnostic_automatique')
-      : tr('App.questions_de_comportement');
-    const q = rules.nextQuestionFor(r, { skip, behavioral, rooms }),
+    const q = rules.nextQuestionFor(r, { skip, rooms }),
       c = r.length;
     let html = '';
     if (q) {

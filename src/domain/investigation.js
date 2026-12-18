@@ -446,7 +446,7 @@ export function createInvestigation(state) {
       removed: filtered.length ? pool.length - filtered.length : 0,
     };
   }
-  function nextQuestionFor(r, { skip, behavioral, rooms }) {
+  function nextQuestionFor(r, { skip, rooms }) {
     function followUp(r) {
       let pool = checks
         .filter(
@@ -534,7 +534,6 @@ export function createInvestigation(state) {
     function nextQuestion(r) {
       const c = r.length;
       if (c < 2) return null;
-      if (behavioral) return followUp(r);
       const available = (k) => !skip.has(k) && !val(k);
       const women = r.filter((g) => female.includes(g.name)).length;
       if (available('sex') && women && women < c)
