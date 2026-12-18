@@ -142,8 +142,7 @@ body .obs .traitRow label {
   line-height: 1.5;
   margin: 8px 0 16px;
 }
-#guide .answers,
-.guideTools {
+#guide .answers {
   @apply grid grid-cols-2 gap-2 items-stretch;
 }
 #guide .answers:has(> :nth-child(3)) {
@@ -154,21 +153,6 @@ body .obs .traitRow label {
 }
 #guide .answers button span {
   @apply m-0;
-}
-.guideTools {
-  margin: 10px 0 -6px;
-  border-top: 1px solid var(--color-line);
-  padding-top: 5px;
-  @apply gap-1;
-}
-#guide .guideTools button.link {
-  @apply m-0 min-w-0 text-start text-body;
-}
-#guide .guideTools button.link:hover {
-  text-decoration: underline;
-}
-.guideTools button:last-child:nth-child(odd) {
-  @apply col-span-full;
 }
 #notice {
   margin: 14px 0 0;
@@ -392,8 +376,7 @@ body #profiles .pTabs button:last-child {
   #entryPanel nav:not(:has([hidden])) button:last-child {
     grid-column: auto;
   }
-  #guide .answers:has(> :nth-child(3)),
-  .guideTools {
+  #guide .answers:has(> :nth-child(3)) {
     grid-template-columns: 1fr;
   }
 }

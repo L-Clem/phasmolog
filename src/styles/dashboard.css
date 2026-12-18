@@ -146,10 +146,6 @@ body main #guide h3 {
 body main #guide p {
   margin: 5px 0 12px;
 }
-body main #guide .guideTools {
-  margin-top: 9px;
-  @apply pt-2;
-}
 body main #guide .answers {
   @apply items-stretch;
   grid-auto-rows: 1fr;

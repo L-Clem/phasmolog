@@ -9,7 +9,7 @@
 
 {#snippet tool(action, label)}
   <Button type="button" variant={action === 'learn' || action === 'traits' ? 'link' : 'ghost'}
-    icon={action} class="whitespace-normal px-2" data-action={action}
+    icon={action} class="grow basis-48 whitespace-normal text-balance px-2" data-action={action}
     data-id={action === 'learn' ? question?.lesson : undefined}
     onclick={() => onanswer({ action, id: question?.lesson })}>
     <span>{label}</span>
@@ -39,21 +39,29 @@
     </p>
   {/if}
   {#if hasTools}
-    <div class="guideTools">
+    <div class="mt-3 grid gap-2 border-t border-line pt-3">
       {#if question}
-        <Button variant="ghost" icon="arrow" class="whitespace-normal px-2" data-q={question.key} data-a="skip"
+        <Button variant="neutral" icon="arrow" fullWidth class="whitespace-normal" data-q={question.key} data-a="skip"
           onclick={() => onanswer({ q: question.key, a: 'skip' })}>
           <span>{$tr('controller.passer_la_question')}</span>
         </Button>
       {/if}
-      {#if question?.lesson}
-        {@render tool('learn', $tr('controller.comment_le_detecter'))}
-        {@render tool('traits', $tr('controller.parcourir_les_observations'))}
-      {:else if guide.showTraits}
-        {@render tool('traits', $tr('controller.voir_les_comportements'))}
+      {#if question?.lesson || guide.showTraits}
+        <div class="flex flex-wrap gap-2">
+          {#if question?.lesson}
+            {@render tool('learn', $tr('controller.comment_le_detecter'))}
+            {@render tool('traits', $tr('controller.parcourir_les_observations'))}
+          {:else}
+            {@render tool('traits', $tr('controller.voir_les_comportements'))}
+          {/if}
+        </div>
       {/if}
-      {#if guide.retry}{@render tool('retry', $tr('controller.revoir_les_questions_passees'))}{/if}
-      {#if guide.undo}{@render tool('undo', $tr('controller.annuler_la_derniere_reponse'))}{/if}
+      {#if guide.retry || guide.undo}
+        <div class="flex flex-wrap gap-2">
+          {#if guide.retry}{@render tool('retry', $tr('controller.revoir_les_questions_passees'))}{/if}
+          {#if guide.undo}{@render tool('undo', $tr('controller.annuler_la_derniere_reponse'))}{/if}
+        </div>
+      {/if}
     </div>
   {/if}
 </div>

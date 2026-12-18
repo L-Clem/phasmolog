@@ -142,9 +142,3 @@ main #notice.warn {
 }
 /* Boutons du rail : icône et libellé centrés ensemble */
 /* Contrat : même carte que les autres panneaux */
-/* Outils du diagnostic */
-#guide .guideTools {
-  @apply gap-2;
-  margin: 12px 0 0;
-  @apply pt-3;
-}
