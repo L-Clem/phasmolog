@@ -160,17 +160,6 @@
         </label>
       </div>
       <div class="profileGroup">
-        <label for="memo" class="noteTitle">{$tr("ProfileDialog.notes_du_contrat")}</label><textarea
-          id="memo"
-          aria-describedby="profileNote"
-          rows="3"
-          maxlength="1200"
-          placeholder="{$tr("ProfileDialog.carte_materiel_consignes_pour_l_equipe")}"></textarea>
-        <p class="pNote" id="profileNote">
-          {$tr("ProfileDialog.le_profil_garde_les_reglages_et")}
-        </p>
-      </div>
-      <div class="profileGroup">
         <label for="language" class="noteTitle">{$tr('language')}</label>
         <select id="language" value={$language} disabled={loading} onchange={selectLanguage}>
           <option value="fr" lang="fr">Français</option>
@@ -255,7 +244,7 @@
     <div role="status" id="status"></div>
     <div class="pSave">
       <label>
-        {$tr("ProfileDialog.nom_du_profil")}<input id="nickname" type="text" maxlength="60" placeholder="{$tr("ProfileDialog.ex_solo_sans_preuves")}" />
+        {$tr("ProfileDialog.nom_du_profil")}<select id="nickname"></select>
       </label><button id="save">
         <svg
           viewBox="0 0 24 24"

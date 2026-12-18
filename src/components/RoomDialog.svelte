@@ -49,16 +49,17 @@
         <form id="roomForm">
           <label for="roomName">{$tr("RoomDialog.nom_de_la_piece_ou_de")}</label>
           <div>
-            <input
-              id="roomName"
-              maxlength="48"
-              autocomplete="off"
-              placeholder="{$tr("RoomDialog.ex_cuisine_couloir_etage")}"
-              list="roomExamples"
-              required
-            /><button type="submit">{$tr("RoomDialog.ajouter")}</button>
+            <select id="roomName" required>
+              <option value="">{$tr("RoomDialog.nom_de_la_piece_ou_de")}</option>
+              {#each Array(14) as _, i}
+                <option>{$tr("roomExample." + i)}</option>
+              {/each}
+              {#each Array(30) as _, i}
+                <option>Zone {i + 1}</option>
+              {/each}
+            </select>
+            <button type="submit">{$tr("RoomDialog.ajouter")}</button>
           </div>
-          <datalist id="roomExamples">{#each Array(14) as _, i}<option value={$tr("roomExample." + i)}></option>{/each}</datalist>
         </form>
         <p id="roomFeedback" role="status"></p>
         <div id="roomRanks"></div>

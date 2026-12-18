@@ -100,7 +100,7 @@ export function setupJournal(context) {
       ? hunt
         ? tr('App.chasse')
         : tr('journal.en_cours')
-      : seconds || match.events.length
+      : seconds || match.events.some((event) => event.kind !== 'note')
         ? tr('journal.en_pause')
         : tr('Tracker.pret');
     $('matchTracker').toggleAttribute('data-running', running);
@@ -108,7 +108,7 @@ export function setupJournal(context) {
     const control = $('matchToggle');
     control.title = running
       ? tr('journal.mettre_le_chrono_en_pause')
-      : seconds || match.events.length
+      : seconds || match.events.some((event) => event.kind !== 'note')
         ? tr('journal.reprendre_le_chrono')
         : tr('Tracker.demarrer_le_chrono');
     control.setAttribute('aria-label', control.title);
@@ -201,7 +201,7 @@ export function setupJournal(context) {
     const shown = [...ordered].reverse().filter((event) => !category || event.kind === category);
     view.rows = shown.map((e) => matchRow(e, criteria.get(e.id)));
     $('matchEmpty').hidden = !!shown.length;
-    $('matchEmpty').textContent = match.events.length
+    $('matchEmpty').textContent = ordered.length
       ? tr('journal.aucun_evenement_de_ce_type')
       : tr('Tracker.demarre_le_chrono_puis_note_ta');
   }
@@ -302,14 +302,10 @@ export function setupJournal(context) {
     }
     $('matchSighting').value = matchEditor.sighting;
     $('matchIncense').checked = matchEditor.confirmed;
-    $('matchNote').value = matchEditor.note;
-    $('matchNote').required = kind === 'note';
-    $('matchNoteLabel').textContent = kind === 'note' ? tr('Tracker.note') : tr('Tracker.note_facultative');
     matchFormError('');
     matchSightingHelp();
     const firstField = {
       sanity: 'matchSanity',
-      note: 'matchNote',
       hunt: 'matchAt',
       sighting: 'matchSighting',
       incense: 'matchIncense',
@@ -419,10 +415,6 @@ export function setupJournal(context) {
     }
     const value = val('matchSanity');
     const sanity = kind === 'sanity' || (kind === 'hunt' && value !== '') ? Number(value) : null;
-    const note = val('matchNote').trim();
-    if (kind === 'note' && !note)
-      return matchFormError(tr('journal.saisis_une_note_a_conserver'), $('matchNote'));
-    // Une chasse ou une note peut être enregistrée après l’ouverture du formulaire.
     const old = match.events.find((e) => e.id === matchEditor.id);
     if (matchEditor.id && !old) return matchFormError(tr('journal.cet_evenement_a_ete_retire_de'));
     const record = {
@@ -430,7 +422,6 @@ export function setupJournal(context) {
       at,
       end,
       sanity,
-      note,
       trigger: kind === 'hunt' ? val('matchTrigger') : 'unknown',
       sighting: kind === 'sighting' ? val('matchSighting') : '',
       confirmed: kind === 'incense' && $('matchIncense').checked,

@@ -6207,9 +6207,6 @@ body main header .copy small.sub {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-#matchTracker .matchQuick button:last-child {
-  grid-column: 1/-1;
-}
 #matchTracker .matchQuick button {
   line-height: 1.25;
 }
@@ -6774,7 +6771,7 @@ body :is(#wiki, #learn) :is(.relatedEntities, #learnContent .wtools) button {
   gap: 8px;
   align-items: stretch;
 }
-#roomsDialog :is(#roomForm, #roomTempForm) > div :is(input, button) {
+#roomsDialog :is(#roomForm, #roomTempForm) > div :is(input, select, button) {
   min-width: 0;
   min-height: 46px;
   margin: 0;

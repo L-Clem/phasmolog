@@ -290,7 +290,7 @@ export function start(view) {
       dirty = false;
       pending = '';
       $('nickname').value = '';
-      for (let id of ['memo', ...settings.map((x) => x[0])]) $(id).value = '';
+      for (let id of settings.map((x) => x[0])) $(id).value = '';
       refresh('');
       info('');
       preset(i);
@@ -1090,6 +1090,11 @@ export function start(view) {
   }
   function updateBar() {
     $('pCurrent').textContent =
+    $('nickname').replaceChildren(
+      new Option(tr('controller.newProfile'), ''),
+      ...saved.map((profile) => new Option(profile.name, profile.name)),
+    );
+    $('nickname').value = current;
       current || $('mode').selectedOptions[0]?.textContent.trim() || tr('controller.personnalise');
     $('pState').textContent = [
       dirty ? tr('controller.modifications_non_enregistrees') : '',
@@ -1110,7 +1115,7 @@ export function start(view) {
       limit: val('limit'),
       factor: val('factor'),
       moon: $('moon').checked,
-      memo: val('memo'),
+      memo: saved.find((profile) => profile.name === name)?.memo ?? '',
       ...Object.fromEntries(settings.map(([id]) => [id, val(id)])),
     };
   }
@@ -1212,9 +1217,9 @@ export function start(view) {
   function applyProfile(p) {
     $('lobbyValue').value = '';
     $('mode').selectedIndex = 5;
-    for (let id of ['limit', 'factor', 'memo', ...settings.map((s) => s[0])]) $(id).value = p[id];
+    for (let id of ['limit', 'factor', ...settings.map((s) => s[0])]) $(id).value = p[id];
     $('moon').checked = p.moon;
-    $('nickname').value = current = p.name;
+    current = p.name;
     dirty = false;
     pending = '';
     refresh(current);
@@ -1240,9 +1245,10 @@ export function start(view) {
   function saveProfile() {
     let name = val('nickname').trim();
     if (!name) {
-      info(tr('controller.saisis_un_nom_pour_enregistrer_ces'));
-      $('nickname').focus();
-      return;
+      let number = 1;
+      do {
+        name = tr('controller.profileLabel') + ' ' + number++;
+      } while (saved.some((profile) => profile.name === name));
     }
     let i = saved.findIndex((p) => p.name === name);
     if (
@@ -1334,7 +1340,7 @@ export function start(view) {
       $('upload').value = '';
     }
   };
-  for (let id of ['memo', ...settings.map((x) => x[0])])
+  for (let id of settings.map((x) => x[0]))
     $(id).oninput = () => {
       changed();
       draw();
@@ -1478,12 +1484,6 @@ export function start(view) {
       if (!pending) moveFocus('savedCards');
     }
   };
-  $('nickname').onkeydown = (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      saveProfile();
-    }
-  };
 
   function moveFocus(id) {
     let el = $(id);
@@ -1566,6 +1566,7 @@ export function start(view) {
         roomSerial: rooms.roomSerial,
         current,
         dirty,
+      $('nickname').value = local.nickname;
         nickname: val('nickname'),
       };
     },
@@ -1574,7 +1575,6 @@ export function start(view) {
       rooms.roomSelected = local.selected;
       current = local.current;
       dirty = local.dirty;
-      $('nickname').value = local.nickname;
       $('reset').disabled = false;
       peerApply(local.state);
       rooms.roomSerial = local.roomSerial;

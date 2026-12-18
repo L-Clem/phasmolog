@@ -382,7 +382,7 @@ export function createInvestigation(state) {
     return { ranked, tops, conflict, winner: tops.length === 1 ? first : null };
   }
   function matchOrdered() {
-    return [...state.match.events].sort((a, b) => a.at - b.at);
+    return state.match.events.filter((event) => event.kind !== 'note').sort((a, b) => a.at - b.at);
   }
   function matchCriteria(ordered = matchOrdered()) {
     const criteria = new Map();

@@ -86,7 +86,6 @@
             <button type="button" data-match-new="sanity">{$tr("Tracker.sante_mentale")}</button>
             <button type="button" data-match-new="sighting">{$tr("Tracker.apparition")}</button>
             <button type="button" data-match-new="incense">{$tr("Tracker.encens")}</button>
-            <button type="button" data-match-new="note">{$tr("Tracker.note")}</button>
             <button type="button" data-match-new="hunt">{$tr("Tracker.chasse_passee")}</button>
           </div>
           <form id="matchForm" hidden>
@@ -156,13 +155,6 @@
             <label class="matchCheck" data-match-for="incense">
               <input type="checkbox" id="matchIncense" />{$tr("Tracker.encens_reussi_hors_chasse")}
             </label>
-            <label for="matchNote">
-              <span id="matchNoteLabel">{$tr("Tracker.note_facultative")}</span><textarea
-                id="matchNote"
-                rows="2"
-                maxlength="240"
-                placeholder="{$tr("Tracker.piece_comportement_ou_contexte")}"></textarea>
-            </label>
             <p id="matchFormError" role="alert" hidden></p>
             <div class="matchFormActions">
               <button type="submit" id="matchSave">{$tr("ProfileDialog.enregistrer")}</button><button type="button" id="matchCancel">
@@ -183,7 +175,7 @@
                   {$tr("Tracker.sante_mentale")}
                 </option><option value="sighting">{$tr("Tracker.apparitions")}</option><option value="incense">
                   {$tr("Tracker.encens")}
-                </option><option value="note">{$tr("Tracker.notes")}</option>
+                </option>
               </select>
             </label>
           </div>
@@ -202,7 +194,6 @@
                 <div>
                   <strong>{title}</strong>
                   {#if facts.length}<p>{facts.join(' · ')}</p>{/if}
-                  {#if event.note}<p>{event.note}</p>{/if}
                   {#if labels.length}<p>{labels.join(' · ')}</p>{:else if event.enabled}<p>
                       {$tr("Tracker.filtre_en_pause_contexte_insuffisant")}
                     </p>{/if}
