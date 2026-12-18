@@ -20,7 +20,7 @@
 <div><b>81 observations</b>5 propriétés</div>
 </div>
 <h3>Frontière du système</h3>
-<p>Le moteur reçoit l’état complet d’une partie et les préférences propres à un lecteur. Il calcule les résultats à partir du catalogue et du journal. L’application pilote l’horloge, l’affichage et les échanges réseau. Le module de validation des messages est partagé avec la couche WebRTC.</p>
+<p>Le moteur reçoit l’état complet d’une partie et les préférences propres à un lecteur. Il calcule les résultats à partir du catalogue et du journal. L’application pilote l’horloge, l’affichage et les échanges réseau. Le module de validation des messages est partagé avec la couche WebSocket.</p>
 <p>Le graphe orienté acyclique, ou DAG, ordonne les calculs. Le solveur énumère les preuves possibles. Les règles de diagnostic filtrent ou classent les hypothèses. Ces trois responsabilités se testent séparément.</p>
 <h3>Sommaire</h3>
 <nav>
@@ -133,7 +133,7 @@
 <h3>Priorité d’affichage</h3>
 <p><code>resolve</code> retient les décisions actives de priorité maximale. La portée <code>picked</code> ou <code>all</code> a priorité 10. Masquer un comportement expert a priorité 20. Si les décisions gagnantes se contredisent, la valeur de repli s’applique et <code>conflict</code> vaut vrai. La case conserve son intention.</p>
 <h3>Arbitrage entre pairs</h3>
-<p><code>diff(before)</code> produit des changements de la forme <code>[groupe, clé, avant, après]</code>. <code>merge(changes, round)</code> écarte une autre manche. Pour la manche courante, le protocole vérifie la valeur précédente et conserve les modifications compatibles. L’application utilise directement ce même protocole dans <code>rtc/session.js</code>.</p>
+<p><code>diff(before)</code> produit des changements de la forme <code>[groupe, clé, avant, après]</code>. <code>merge(changes, round)</code> écarte une autre manche. Pour la manche courante, le protocole vérifie la valeur précédente et conserve les modifications compatibles. L’application utilise directement ce même protocole dans <code>sync/session.js</code>.</p>
 <aside><b>Invariant.</b> Les scores, décisions de visibilité et traductions sont recalculés localement. Un changement de langue ne doit jamais provoquer une édition réseau des choix métier.</aside>
 </main>
 <footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>05 / 10</span></footer>

@@ -34,19 +34,15 @@ On first use the app checks browser language preferences and defaults to French.
 4. Open **Favorite room** from **Results**. Choose rooms or areas from the list and add them one at a time. Compare readings across passes, then confirm the favorite room when you're sure.
 5. Start the session timer and log hunts, sightings, and sanity readings. When an entry offers **Use to filter**, select it to apply that observation to the candidate list.
 
-### Share an investigation over WebRTC
+### Share an investigation over WebSocket
 
-The host opens the team panel in the journal they want to share. Exchange the complete codes through your preferred messaging app.
+1. The host opens the team panel, creates a session and privately shares the eight-character code. Anyone with the code can join and edit the journal until the room fills or closes.
+2. Up to three guests choose **Join**, enter the same code and wait for confirmation. No account is required.
+3. Keep the host tab open. Leaving or losing the connection restores the guest's own journal. The host keeps the shared investigation. To reconnect, join again using the active code.
 
-| Step | Host | Guest |
-| --- | --- | --- |
-| 1 | Create an invitation and send the code to the guest. | Open the team panel and choose to join a session. |
-| 2 | Keep the journal open. | Paste the invitation, generate a response, and send the response code back to the host. |
-| 3 | Paste the response and connect the player. | Wait for confirmation that the journal is in sync. |
+The host validates edits and resolves conflicts. Cloudflare relays the messages over WebSocket. The relay can read their contents but does not store the investigation. An initial snapshot is followed by per-guest changes, with full snapshots for new rounds, conflicts or large changes. Closing the host ends the room.
 
-Repeat the exchange for each guest. The host must keep the tab open throughout the session. When guests leave, the app restores their local investigations.
-
-Phasmolog uses WebRTC with a STUN server. No TURN relay is configured, so some networks may block direct connections even when both codes are valid.
+For local multiplayer, run `npx wrangler dev --local --port 8787` from the repository root. Open the Wrangler URL in separate browser profiles, or use the Vite development server with Wrangler running on port 8787. The static preview alone supports solo play.
 
 ## Find your way around the code
 
@@ -63,7 +59,8 @@ Phasmolog uses WebRTC with a STUN server. No TURN relay is configured, so some n
 | `src/domain/investigation.js` | Filtering, ranking, and suggested investigation steps |
 | `src/domain/contracts.js` | Contract settings and reward calculations |
 | `src/domain/journal.js` | Journal event types and validation |
-| `src/rtc/` | WebRTC transport, session management, message validation, and change merging |
+| `src/sync/` | WebSocket client, session management, message validation and change merging |
+| `worker/` | WebSocket upgrades and one hibernating Durable Object per room |
 
 Start in `src/domain/` when changing a deduction rule. To change how the result appears, look for the corresponding Svelte component and its controller in `src/ui/`. Keep DOM access out of the domain and networking modules.
 
@@ -103,15 +100,24 @@ npx wrangler login
 npx wrangler deploy
 ```
 
-The `wrangler.toml` configuration tells Wrangler to run `npm run build` and serve only the contents of `dist/`. Git ignores this generated directory.
+### Free plan and failure behavior
+
+Verify **Workers Free** in the Cloudflare dashboard before deployment. Wrangler cannot select or enforce the account plan. The first deployment registers the SQLite-backed `Room` class. Do not remove the migration on later builds.
+
+- Wrangler builds `dist/`. The page, scripts, styles and translations use static asset delivery. Only `/api/room` explicitly runs the Worker first. No multiplayer requests are made on startup.
+- A room uses the WebSocket Hibernation API. Connection metadata lives on the sockets. No polling, periodic timer messages or journal writes are needed on the server.
+- Upgrade attempts are limited to 20 per IP per minute per Cloudflare location. Each guest can send up to 12 messages per second, the host up to 60. These limits reduce abuse but cannot prevent quota exhaustion.
+- If an upgrade fails, the user can continue in solo mode. A closed socket or missing acknowledgement after 15 seconds ends sharing. Unsynchronized edits can be lost. There is no automatic retry loop.
+- To check fallback, block `/api/room` in the browser, reload the app and try to create a room. Verify that evidence selection and the session timer still work.
+
+See [Durable Objects quotas](https://developers.cloudflare.com/durable-objects/platform/pricing/) and [static asset billing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
 
 ## Task list
 
 - [x] Skip the ghost speed question in the investigation guide if no hunt has occurred.
-- [ ] Optimize the Session Description Protocol (SDP) payloads exchanged during WebRTC setup.
+- [x] Replace WebRTC with WebSocket rooms and preserve solo play during quota failures.
 - [ ] Add project skills to guide development and document coding conventions.
 - [ ] Write a technical architecture document.
 - [ ] Create a logic matrix mapping evidence and behaviors to ghost filtering rules.
 - [x] Integrate Tailwind CSS.
-- [ ] Use only signaling and STUN for WebRTC connection setup.
 - [ ] Harden application security and test the app in Docker.

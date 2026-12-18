@@ -2,7 +2,7 @@
 
 Les deux dossiers décrivent la phase 3 de la branche `migration`.
 
-- [Application web](DAT-application.html) couvre la vue, les contrôleurs, le stockage, WebRTC et la livraison.
+- [Application web](DAT-application.html) couvre la vue, les contrôleurs, le stockage, WebSocket et la livraison.
 - [Moteur de règles](DAT-moteur.html) couvre le contrat de données, le graphe, les déductions et leur vérification.
 
 Les pages 8 à 10 du DAT moteur détaillent les preuves, les seuils, les vitesses de base, les corrections et les limites pour les 30 entités. Le nom de chaque entité ouvre sa fiche source.

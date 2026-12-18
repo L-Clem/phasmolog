@@ -21,13 +21,13 @@
 </div>
 <h3>Périmètre du dossier</h3>
 <p>Ce dossier décrit la version de la branche <code>migration</code> après le raccordement au moteur. Il explique où vit chaque information, comment une saisie atteint les autres joueurs et comment vérifier une livraison.</p>
-<p>Le navigateur héberge l’interface, le calcul et la session. Le serveur distribue des fichiers statiques. En coopération, l’onglet de l’hôte arbitre les modifications. Chaque participant recalcule les résultats à partir des entrées reçues.</p>
+<p>Le navigateur héberge l’interface, le calcul et la session. Cloudflare sert les fichiers statiques et relaie les échanges en équipe. En coopération, l’onglet de l’hôte arbitre les modifications. Chaque participant recalcule les résultats à partir des entrées reçues.</p>
 <h3>Sommaire</h3>
 <nav>
 <a href="#p2">Composants et responsabilités<span>02</span></a>
 <a href="#p3">Parcours d’une observation<span>03</span></a>
 <a href="#p4">État, stockage et restauration<span>04</span></a>
-<a href="#p5">Session WebRTC et conflits<span>05</span></a>
+<a href="#p5">Session WebSocket et conflits<span>05</span></a>
 <a href="#p6">Livraison et diagnostic<span>06</span></a>
 <a href="#p7">Faits partagés<span>07</span></a>
 </nav>
@@ -50,7 +50,7 @@
 <tr><td><code>ui/investigation.js</code></td><td>Crée ou actualise le moteur, applique les préférences et donne accès aux nœuds calculés. Une instance par application montée.</td></tr>
 <tr><td><code>ui/wiki.js</code><br><code>ui/rooms.js</code><br><code>ui/journal.js</code></td><td>Gèrent les fiches, les relevés de pièces, l’édition des événements et l’horloge. Les trois lecteurs utilisent le même adaptateur.</td></tr>
 <tr><td><code>domain/</code></td><td>Fournit catalogue, contrats, règles, modèles de chasse et validation des événements. Le calcul fonctionne aussi sous Node.</td></tr>
-<tr><td><code>rtc/</code></td><td>Sépare validation et fusion, gestion de la session et transport WebRTC.</td></tr>
+<tr><td><code>sync/</code></td><td>Sépare validation et fusion, gestion de la session et transport WebSocket.</td></tr>
 </table>
 <h3>Arrêt et changement de langue</h3>
 <p>Le démontage annule l’abonnement linguistique, le minuteur et les connexions. Un changement de langue recharge les libellés, reconstruit le moteur et réapplique les choix. Les valeurs internes des options restent stables pour les profils et les pairs.</p>
@@ -111,16 +111,16 @@
 <section id="p5">
 <header><b>Phasmolog</b> DAT · Application web</header>
 <main>
-<h2>Session WebRTC et conflits</h2>
-<p class="lead">L’hôte conserve la version de référence. Chaque invité dispose d’une connexion directe avec lui et applique ses propres modifications immédiatement.</p>
+<h2>Session WebSocket et conflits</h2>
+<p class="lead">L’hôte conserve la version de référence. Chaque invité se connecte au salon WebSocket et applique ses propres modifications immédiatement.</p>
 <div class="flow">
 <div><b>Invité</b>edit + serial</div><i>→</i>
 <div><b>Hôte</b>Validation</div><i>→</i>
 <div><b>Hôte</b>Fusion par clé</div><i>→</i>
-<div><b>Pairs</b>state + ack</div>
+<div><b>Pairs</b>état ou delta + ack</div>
 </div>
 <h3>Établir la session</h3>
-<p>Les joueurs s’échangent manuellement une offre et une réponse préfixées par <code>PHASMO-P2P1.</code>. Le canal <code>phasmo-party</code> utilise une configuration STUN, sans relais TURN. La connexion peut donc échouer sur certains réseaux. L’application ne possède pas de serveur de signalisation.</p>
+<p>Le Worker crée un code aléatoire de huit caractères. Le Durable Object accepte un hôte et trois invités. Il conserve les identités sur les sockets pendant l’hibernation. Le carnet reste dans les navigateurs.</p>
 <p>Le message <code>hello</code> porte l’heure de départ. La réponse initiale reprend cette valeur et l’heure de l’hôte. L’invité estime le décalage à partir du milieu de l’aller-retour. L’instant de reprise de l’horloge est converti au passage de la frontière réseau.</p>
 <h3>Arbitrage et reprise</h3>
 <table>
@@ -131,8 +131,8 @@
 <tr><td>Réponse de l’hôte</td><td>L’invité retire les éditions acquittées et rejoue les éditions en attente. Un changement de manche vide cette file. Une manche antérieure est ignorée.</td></tr>
 </table>
 <h3>Limites d’exploitation</h3>
-<p>Le transport découpe le JSON en fragments de 12 000 unités UTF-16 au maximum, avec une limite de 2 000 000 par message. Les codes sont limités à 64 000 caractères. Un canal interrompu peut faire perdre les changements en attente. Il n’existe pas de transfert automatique du rôle d’hôte.</p>
-<p class="small">Références internes · src/rtc/transport.js · src/rtc/session.js · src/rtc/protocol.js</p>
+<p>Les messages sont limités à 128 Kio par invité et 2 000 000 octets côté hôte. Une rupture ou une absence d’acquittement rend le carnet solo à l’invité. Les modifications en attente peuvent être perdues. Le rôle d’hôte reste fixe.</p>
+<p class="small">Références internes · worker/room.js · src/sync/session.js · src/sync/protocol.js</p>
 </main>
 <footer><span>APP · Phase 3</span><a href="#p1">Sommaire</a><span>05 / 07</span></footer>
 </section>
@@ -147,7 +147,7 @@
 npm test
 npm run build
 npm run preview</pre>
-<p>Utiliser Node.js 24 et <code>package-lock.json</code>. En développement, lancer <code>npm run dev</code>. Vite active Svelte et Tailwind CSS. Wrangler publie <code>dist/</code> et active les journaux et traces.</p>
+<p>Utiliser Node.js 24 et <code>package-lock.json</code>. En développement, lancer <code>npm run dev</code>. Vite active Svelte et Tailwind CSS. Wrangler sert <code>dist/</code> et dirige <code>/api/room</code> vers le Worker. Le solo reste indépendant des quotas du relais.</p>
 <h3>Recette après modification</h3>
 <table>
 <tr><th>Contrôle</th><th>Résultat attendu et point de départ en cas d’écart</th></tr>
@@ -167,9 +167,9 @@ npm run preview</pre>
 <header><b>Phasmolog</b> DAT · Application web</header>
 <main>
 <h2>Faits partagés</h2>
-<p class="lead">Chacun peut décrire un joueur en jeu. La perte du canal WebRTC ne modifie ni son statut ni sa santé mentale.</p>
+<p class="lead">Chacun peut décrire un joueur en jeu. La perte du canal WebSocket ne modifie ni son statut ni sa santé mentale.</p>
 
-<div class="flow"><div><b>Journal</b>Note avec fait</div><i>→</i><div><b>Validation</b>Forme et bornes</div><i>→</i><div><b>WebRTC</b>Édition par ID</div><i>→</i><div><b>Rejeu local</b>Diagnostic</div></div>
+<div class="flow"><div><b>Journal</b>Note avec fait</div><i>→</i><div><b>Validation</b>Forme et bornes</div><i>→</i><div><b>WebSocket</b>Édition par ID</div><i>→</i><div><b>Rejeu local</b>Diagnostic</div></div>
 <p>Le contrôleur indexe les événements de <code>phasmo.fr.match.v1</code> par ID. Stockage et réseau partagent <code>matchValidEvent</code>. La fonction <code>validExtension</code> contrôle le fait.</p>
 <pre>const before = engine.snapshot()
 engine.recordFact(41, 12, { type: 'target', player: 2 }, 1)
@@ -185,7 +185,7 @@ guest.merge(changes, engine.round)</pre>
 </table>
 <h3>Recette à deux navigateurs</h3>
 <p>En Professionnel, charger un crucifix brûlé à 10 s puis une chasse naturelle filtrante à 32 s. Vérifier le Démon et le Mimic. Chez l’invité, confirmer les orbes. Seul le Mimic reste sur les deux postes. Annuler et vérifier le retour des deux pistes.</p>
-<aside><b>Périmètre.</b> Le format WebRTC reste inchangé. Pour les anciennes observations de flamme rallumée, décocher le signe si la poupée vaudou a pu intervenir. Les formulaires de faits restent à créer.</aside>
+<aside><b>Périmètre.</b> Le format WebSocket reste inchangé. Pour les anciennes observations de flamme rallumée, décocher le signe si la poupée vaudou a pu intervenir. Les formulaires de faits restent à créer.</aside>
 </main>
 <footer><span>APP · Phase 3</span><a href="#p1">Sommaire</a><span>07 / 07</span></footer>
 </section>

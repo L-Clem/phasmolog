@@ -1,6 +1,6 @@
 # Moteur d’enquête
 
-Le moteur s’exécute sous Node 24 ou dans le navigateur. Il utilise les modules métier du site et le codec de données de `rtc/protocol.js`. Aucun import Svelte, DOM, WebRTC natif, stockage ou horloge système n’est nécessaire. Le contrôleur passe par `src/ui/investigation.js` pour calculer le diagnostic, le guide, les actions disponibles, les fiches du wiki, les pièces, le journal et les paramètres de contrat. L’application fournit un traducteur et un séparateur décimal. Un changement de langue reconstruit les libellés sans modifier les choix partagés.
+Le moteur s’exécute sous Node 24 ou dans le navigateur. Il utilise les modules métier du site et le codec de données de `sync/protocol.js`. Aucun import Svelte, DOM, WebSocket natif, stockage ou horloge système n’est nécessaire. Le contrôleur passe par `src/ui/investigation.js` pour calculer le diagnostic, le guide, les actions disponibles, les fiches du wiki, les pièces, le journal et les paramètres de contrat. L’application fournit un traducteur et un séparateur décimal. Un changement de langue reconstruit les libellés sans modifier les choix partagés.
 
 ## Essayer et vérifier
 
@@ -84,7 +84,7 @@ console.log(result.conflict);
 
 - Une modification concurrente incompatible conserve la valeur de l’hôte pour la clé concernée. Les autres modifications valides sont appliquées. Une manche différente est rejetée. Utiliser `replace(snapshot, round)` pour ouvrir une manche plus récente. Une nouvelle session avec une numérotation réinitialisée utilise une nouvelle instance.
 - `snapshot()` conserve les intentions reçues, dont les preuves ±1 et les choix suspendus ±2. Le nœud `proofs` tente de rétablir les choix compatibles à chaque recalcul, dans l’ordre du catalogue à priorité égale. La vue doit lire les choix effectifs dans le graphe. Les valeurs dérivées ne sont jamais envoyées.
-- `preferences({ hideExpert, scope, skip })` reste local. Le changement de manche vide les questions ignorées. L’horloge reste dans le référentiel de l’hôte. Le décalage, les acquittements, le renvoi des éditions en attente et les connexions restent gérés par `rtc/session.js`.
+- `preferences({ hideExpert, scope, skip })` reste local. Le changement de manche vide les questions ignorées. L’horloge reste dans le référentiel de l’hôte. Le décalage, les acquittements, le renvoi des éditions en attente et les connexions restent gérés par `sync/session.js`.
 - Les tests simulent les échanges de données entre instances, sans ouvrir de connexion réseau.
 
 ## Rejeu et faits partagés
@@ -127,6 +127,6 @@ Révision documentaire du 18 décembre 2026. La [mise à jour officielle 0.21.0.
 | Exceptions | [Mimic](https://phasmophobia.wattle.wiki/wiki/The_Mimic), [Goryo](https://phasmophobia.wattle.wiki/wiki/Goryo), [Banshee](https://phasmophobia.wattle.wiki/wiki/Banshee), [Dayan](https://phasmophobia.wattle.wiki/wiki/Dayan). Orbes supplémentaires, déplacement spontané, sexe et santé de la cible. |
 | Chronologie | [Chasse](https://phasmophobia.wattle.wiki/wiki/Hunt), [chasse maudite](https://phasmophobia.wattle.wiki/wiki/Cursed_hunt), [encens](https://phasmophobia.wattle.wiki/wiki/Guides/Surviving_a_hunt), [Démon](https://phasmophobia.wattle.wiki/wiki/Demon). Le DAG suit les délais par type, y compris les applications répétées. Pour le Mimic il conserve plusieurs hypothèses de durée. Une chasse naturelle impossible signale un conflit. |
 | Mesures | [Hantu](https://phasmophobia.wattle.wiki/wiki/Hantu), [Moroï](https://phasmophobia.wattle.wiki/wiki/Moroi), [Obambo](https://phasmophobia.wattle.wiki/wiki/Obambo), [Jumeaux](https://phasmophobia.wattle.wiki/wiki/The_Twins), [météo](https://phasmophobia.wattle.wiki/wiki/Blood_moon). Aux bornes communes des intervalles de température, les deux vitesses restent admises. |
-| Site | Comparaison des 81 observations une par une avec le modèle historique. Vérification du classement, des actions sur les preuves, des profils, des pièces et des échanges WebRTC sur des scénarios représentatifs. |
+| Site | Comparaison des 81 observations une par une avec le modèle historique. Vérification du classement, des actions sur les preuves, des profils, des pièces et des échanges WebSocket sur des scénarios représentatifs. |
 
 Les faits structurés complètent le journal. Les formulaires dédiés restent à créer. Les machines du [Gallu](https://phasmophobia.wattle.wiki/wiki/Gallu), de l’[Onryo](https://phasmophobia.wattle.wiki/wiki/Onryo) et du [Thayé](https://phasmophobia.wattle.wiki/wiki/Thaye) dépendent des protections, souffles et niveaux rapportés. Les probabilités internes, les interactions physiques et les exceptions non représentées dans le catalogue ou le journal ne sont pas simulées. Les comparaisons au site ne constituent pas une validation indépendante de chacun des comportements en jeu.
