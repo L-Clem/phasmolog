@@ -129,7 +129,7 @@ test('encens confirmé, bornes inclusives, non-cumul, conflits et chasse maudite
   assert.equal(names(e).length,30);
 });
 
-test('WebRTC fusion par clé, conflits, rejet de manche, horloge et isolation locale', () => {
+test('WebSocket fusion par clé, conflits, rejet de manche, horloge et isolation locale', () => {
   const initial = newRound(), host = createEngine(initial,5), peer = createEngine(initial,5);
   const a = host.snapshot(), b = peer.snapshot();
   a.proof.e = 1;
@@ -159,7 +159,7 @@ test('WebRTC fusion par clé, conflits, rejet de manche, horloge et isolation lo
   assert.equal(peer.read('local').scope,'all');
 });
 
-test('WebRTC la suppression distante de la chasse active libère le chrono', () => {
+test('WebSocket la suppression distante de la chasse active libère le chrono', () => {
   const s = newRound();
   s.journal[4] = event(4,10);
   s.clock.active = 4;
@@ -237,7 +237,7 @@ test('la Banshee utilise sa cible en coop et le diagnostic reste indépendant de
   }
 });
 
-test('le format WebRTC conserve la pause et les orbes bonus du Mimic', () => {
+test('le format WebSocket conserve la pause et les orbes bonus du Mimic', () => {
   const s = newRound();
   s.options.limit = '0';
   s.proof = { o:1, e:2, d:-2 };

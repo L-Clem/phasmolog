@@ -25,7 +25,7 @@ test('audit coop, crucifix et ouverture saisis par des pairs distincts puis corr
   compareNodes(host, createEngine(after), 'suppression de l’ouverture');
 });
 
-test('rejeu de faits rétroactifs, convergence WebRTC, annulation et changement de manche', () => {
+test('rejeu de faits rétroactifs, convergence WebSocket, annulation et changement de manche', () => {
   const start = newRound();
   start.journal[1] = { ...event(1, 80, 'hunt'), end: 100, sanity: 55 };
   const entries = [
@@ -168,7 +168,7 @@ test('les mises à jour successives et leurs annulations concordent avec un calc
   for (const [label, state, prefs] of history.reverse()) check('annulation ' + label, state, prefs);
 });
 
-test('WebRTC à quatre joueurs, les six ordres de livraison et les doublons convergent', () => {
+test('WebSocket à quatre joueurs, les six ordres de livraison et les doublons convergent', () => {
   const initial = newRound();
   const expected = newRound();
   expected.observations.breath = true;
