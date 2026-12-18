@@ -230,9 +230,11 @@
 #peerExchange label {
   @apply block text-paper;
 }
-#peerExchange textarea {
+#peerExchange input {
   @apply block w-full;
   margin: 6px 0 8px;
-  @apply p-2 resize-y text-paper bg-none bg-ink border border-stroke rounded-control;
-  font: 0.875rem/1.35 var(--font-mono);
+  @apply p-2 text-paper bg-none bg-ink border border-stroke rounded-control;
+  font: 1.25rem/1.35 var(--font-mono);
+  letter-spacing: .15em;
+  text-transform: uppercase;
 }

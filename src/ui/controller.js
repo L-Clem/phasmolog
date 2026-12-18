@@ -5,7 +5,7 @@ import { setupJournal } from './journal.js';
 import { E, checks, lookup, lessons, keys } from '../domain/catalog.js';
 import { createInvestigationView } from './investigation.js';
 import { newRound, peerOptions, rewardAlternatives, profileReward } from '../domain/rules/contract.js';
-import { createSession } from '../rtc/session.js';
+import { createSession } from '../sync/session.js';
 import { settings, storeKey } from '../domain/contracts.js';
 import { flushSync } from 'svelte';
 const $ = (id) => document.getElementById(id);
@@ -740,7 +740,7 @@ export function start(view) {
       ['controller.objets_maudits', 'curse item1 item2 item3 item4 item5 item6 item7'],
     ],
   ];
-  // The option values are shared by saved profiles and WebRTC peers.
+  // The option values are shared by saved profiles and WebSocket peers.
   // Change only the text when switching languages.
   const profileLabels = [];
   for (const [i, sections] of profileSections.entries()) {
@@ -1209,7 +1209,9 @@ export function start(view) {
         ? tr('controller.partie_synchronisee')
         : team.members.length
           ? team.members.length + 1 + (' ' + tr('controller.joueurs'))
-          : '';
+          : team.code
+            ? tr('online.host')
+            : '';
     },
     focus(id) {
       flushSync();
@@ -1286,7 +1288,6 @@ export function start(view) {
     }
   }
 
-  // Les codes échangent les descriptions WebRTC. Le carnet voyage sur le canal de données.
 
   function peerSetStatus(message, error = false) {
     $('peerStatus').textContent = message;
@@ -1308,11 +1309,7 @@ export function start(view) {
   $('peerCopy').onclick = async () => {
     try {
       await navigator.clipboard.writeText(val('peerCode'));
-      peerSetStatus(
-        view.team.flow?.role === 'host'
-          ? tr('controller.invitation_copiee_envoie_la_au_joueur')
-          : tr('controller.reponse_copiee_renvoie_la_a_l'),
-      );
+      peerSetStatus(tr('online.copied'));
     } catch {
       $('peerCode').focus();
       $('peerCode').select();

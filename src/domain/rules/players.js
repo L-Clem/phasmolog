@@ -1,5 +1,5 @@
 // Les numéros 1 à 4 identifient les joueurs en jeu pour toute la manche.
-// Un pair WebRTC peut saisir des données pour n'importe lequel d'entre eux.
+// Un pair WebSocket peut saisir des données pour n'importe lequel d'entre eux.
 export function playerState(log) {
   const members = {}, hunts = {}, history = [], deaths = [], scenes = {};
   let target = null, roster = null, retargetAt = null;

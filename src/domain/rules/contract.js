@@ -1,5 +1,5 @@
 import { settings, presetList, rewardFor } from '../contracts.js';
-import { createProtocol } from '../../rtc/protocol.js';
+import { createProtocol } from '../../sync/protocol.js';
 
 const modes = ['Amateur', 'Intermédiaire', 'Professionnel', 'Cauchemar', 'Démence', 'Personnalisée'];
 const choices = {

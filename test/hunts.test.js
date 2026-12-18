@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createInvestigation } from '../src/domain/investigation.js';
 import { checks } from '../src/domain/catalog.js';
 import { matchValidEvent } from '../src/domain/journal.js';
-import { createProtocol } from '../src/rtc/protocol.js';
+import { createProtocol } from '../src/sync/protocol.js';
 
 function hunt(at, speed, observation = {}, event = {}) {
   return {
