@@ -7,7 +7,7 @@
 </script>
 
 <dialog id="peerDialog" aria-labelledby="peerTitle">
-  <div class="peerHeader">
+  <div class="flex items-center justify-between gap-2 [&>h2]:text-xl">
     <h2 id="peerTitle">{$tr("TeamDialog.partie_en_equipe")}</h2>
     <button id="peerClose" type="button" aria-label="{$tr("TeamDialog.fermer_la_fenetre")}">
       <svg
@@ -24,7 +24,7 @@
     </button>
   </div>
   <p>{$tr("TeamDialog.partage_le_carnet_en_direct_chaque")}</p>
-  <div class="peerActions">
+  <div class="flex flex-wrap items-center gap-2">
     <button
       id="peerInvite"
       type="button"
@@ -41,7 +41,7 @@
     </button>
   </div>
   <p id="peerStatus" role="status"></p>
-  <div id="peerExchange" hidden={!pending}>
+  <div id="peerExchange" class="mt-3 border-t border-line pt-3" hidden={!pending}>
     <div id="peerOutput" hidden={!flow?.code}>
       <label for="peerCode" id="peerCodeLabel">
         {host ? $tr("TeamDialog.code_d_invitation_a_transmettre") : $tr("TeamDialog.code_de_reponse_a_renvoyer_a")}
@@ -61,7 +61,7 @@
     </form>
     <button id="peerCancel" type="button">{$tr("TeamDialog.annuler_l_echange")}</button>
   </div>
-  <ul id="peerMembers" aria-label="{$tr("TeamDialog.joueurs_connectes")}" hidden={!team.members.length}>
+  <ul id="peerMembers" class="mb-0 ps-5" aria-label="{$tr("TeamDialog.joueurs_connectes")}" hidden={!team.members.length}>
     {#each team.members as number}<li>{$tr("ProfileDialog.joueur")} {number} {$tr("TeamDialog.connecte")}</li>{/each}
   </ul>
 </dialog>

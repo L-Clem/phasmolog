@@ -164,11 +164,11 @@
           </form>
           <p id="matchFeedback" role="status"></p>
         </div>
-        <div class="matchJournal">
+        <div class="matchJournal @container">
           <div class="matchJournalHead">
             <h2>{$tr("Tracker.historique")}</h2>
-            <label for="matchCategory" class="matchCategory">
-              <span class="matchSrOnly">{$tr("Tracker.type_d_evenement_affiche")}</span><select id="matchCategory">
+            <label for="matchCategory" class="matchCategory @max-[19rem]:w-full @max-[19rem]:[&_select]:w-full">
+              <span class="sr-only">{$tr("Tracker.type_d_evenement_affiche")}</span><select id="matchCategory">
                 <option value="">{$tr("Tracker.tous_les_evenements")}</option><option value="hunt">{$tr("Tracker.chasses")}</option><option
                   value="sanity"
                 >
@@ -187,9 +187,10 @@
             {$tr("Tracker.demarre_le_chrono_puis_note_ta")}
           </p>
           <p id="huntTrends" hidden></p>
-          <ol id="matchTimeline" aria-label="{$tr("Tracker.historique_du_plus_recent_au_plus")}">
+          <ol id="matchTimeline"
+            class="relative m-0 mt-2 grid max-h-80 list-none grid-cols-[max-content_minmax(0,1fr)_auto] gap-x-3 overflow-auto p-0 @max-[31rem]:grid-cols-[max-content_minmax(0,1fr)] @max-[31rem]:gap-x-2" aria-label="{$tr("Tracker.historique_du_plus_recent_au_plus")}">
             {#each rows as { event, title, facts, labels } (event.id)}
-              <li class="matchItem" data-id={event.id} data-kind={event.kind}>
+              <li class="matchItem col-span-full grid grid-cols-subgrid items-baseline gap-y-2 border-t border-line py-3" data-id={event.id} data-kind={event.kind}>
                 <time class="matchStamp" datetime="PT{event.at}S">{matchTime(event.at)}</time>
                 <div>
                   <strong>{title}</strong>
@@ -198,10 +199,10 @@
                       {$tr("Tracker.filtre_en_pause_contexte_insuffisant")}
                     </p>{/if}
                 </div>
-                <div class="matchRowActions">
+                <div class="matchRowActions flex justify-end gap-1.5 self-center @max-[43rem]:grid @max-[43rem]:grid-cols-[auto_auto] @max-[43rem]:justify-stretch @max-[31rem]:col-span-full @max-[31rem]:grid-cols-2">
                   {#if labels.length || event.enabled}<button
                       type="button"
-                      data-match-action="filter"
+                      class="@max-[43rem]:col-span-full" data-match-action="filter"
                       aria-pressed={event.enabled}
                     >
                       {event.enabled ? $tr("Tracker.retirer_le_filtre") : $tr("Tracker.utiliser_pour_filtrer")}

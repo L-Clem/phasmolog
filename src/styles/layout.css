@@ -1,0 +1,670 @@
+:root {
+  --pad: clamp(16px, 1.8vw, 24px);
+  --gap: 16px;
+}
+body {
+  @apply tabular-nums;
+  line-height: 1.5;
+}
+main {
+  max-width: 1320px;
+  padding: clamp(12px, 2.4vw, 32px);
+}
+body button,
+body :is(select, input:not([type='checkbox'])) {
+  @apply rounded-card;
+}
+body :is(select, input:not([type='checkbox'])) {
+  margin: 6px 0 0;
+  padding: 0.6rem 0.75rem;
+  @apply min-h-control;
+}
+body input[type='checkbox'],
+.levelFilter input[type='checkbox'] {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+  @apply m-0;
+  outline: none;
+}
+body label,
+body .fields label {
+  font-weight: 550;
+  line-height: 1.35;
+}
+body small,
+#progress,
+#total {
+  @apply text-detail;
+  letter-spacing: 0.04em;
+}
+#result > small {
+  font:
+    650 0.8125rem/1.5 ui-monospace,
+    Consolas,
+    monospace;
+  letter-spacing: 0.16em;
+}
+section,
+.frame {
+  @apply p-(--pad) rounded-dialog bg-none bg-surface;
+}
+body .frame {
+  @apply p-0;
+}
+#entryPanel nav,
+body #profiles .pTabs {
+  @apply grid grid-cols-3 gap-1.5 p-2 items-stretch;
+}
+#entryPanel nav:has([hidden]) {
+  @apply grid-cols-2;
+}
+#entryPanel nav button,
+body #profiles .pTabs button {
+  @apply m-0 px-1 py-2;
+  line-height: 1.3;
+  @apply min-h-control;
+  border-radius: 9px;
+  box-shadow: none;
+  text-decoration: none;
+}
+html:not(.highContrast) #profiles .pTabs button[aria-pressed='false']:not(:hover) {
+  @apply bg-none bg-transparent text-muted;
+  border-color: transparent;
+}
+#entryPanel section {
+  @apply rounded-none;
+}
+#progress,
+#total {
+  font-family: inherit;
+  letter-spacing: 0;
+  @apply font-semibold;
+  line-height: 1.4;
+  @apply bg-none bg-soft;
+  border-radius: 20px;
+  @apply px-2.5 py-1 text-aux;
+}
+#proofHelp,
+#baseline,
+#obsHint,
+#learnCount {
+  @apply text-body;
+  line-height: 1.5;
+  margin: 10px 0 14px;
+}
+#ev .row {
+  @apply grid;
+  grid-template-columns: 24px minmax(0, 1fr) repeat(2, 5.75rem);
+  @apply items-center gap-2.5;
+  padding: 9px 0;
+}
+#ev .row:last-child {
+  @apply pb-0;
+}
+#ev .row svg {
+  @apply block m-0;
+  justify-self: center;
+}
+#ev .row span {
+  grid-column: auto;
+  @apply min-w-0;
+  line-height: 1.3;
+}
+#ev .row button {
+  @apply min-w-0 w-full;
+  padding: 6px 3px;
+  min-height: 2.75rem;
+  @apply self-stretch;
+}
+html:not(.highContrast) body #ev .row button:disabled {
+  border: 1px solid var(--color-line) !important;
+}
+body .fields,
+#profiles .fields {
+  align-items: end;
+  @apply gap-3.5;
+}
+body #result {
+  @apply p-(--pad) rounded-dialog border border-line;
+}
+label.levelFilter,
+body .obs .traitRow label {
+  @apply grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  @apply gap-2.5 items-center px-0.5 py-0 min-h-11 m-0 font-medium;
+  line-height: 1.45;
+}
+#guide {
+  background: linear-gradient(130deg, #173636, #11292e);
+  border: 1px solid #39625d;
+  border-radius: 13px;
+  @apply p-4 m-0;
+}
+#guide h3 {
+  @apply m-0 text-paper;
+  font-size: 1.2rem;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+#guide p {
+  line-height: 1.5;
+  margin: 8px 0 16px;
+}
+#guide .answers,
+.guideTools {
+  @apply grid grid-cols-2 gap-2 items-stretch;
+}
+#guide .answers:has(> :nth-child(3)) {
+  @apply grid-cols-3;
+}
+#guide .answers button {
+  @apply flex flex-col justify-center items-center min-w-0 min-h-control m-0 px-1.5 py-2.5 gap-1;
+}
+#guide .answers button span {
+  @apply m-0;
+}
+.guideTools {
+  margin: 10px 0 -6px;
+  border-top: 1px solid var(--color-line);
+  padding-top: 5px;
+  @apply gap-1;
+}
+#guide .guideTools button.link {
+  @apply m-0 min-w-0 text-start text-body;
+}
+#guide .guideTools button.link:hover {
+  text-decoration: underline;
+}
+.guideTools button:last-child:nth-child(odd) {
+  @apply col-span-full;
+}
+#notice {
+  margin: 14px 0 0;
+  border-radius: 9px;
+  @apply text-body;
+}
+#notice:empty,
+#levelNote:empty,
+.obs small:empty {
+  @apply hidden;
+}
+body #cards {
+  @apply rounded-dialog border border-line p-(--pad);
+  margin-top: var(--gap);
+}
+#cards h2 {
+  @apply mb-3.5;
+}
+#list {
+  padding: 0 4px 0 0;
+}
+#list article {
+  @apply p-4 rounded-xl border border-line;
+  background: #14272f;
+}
+#list article + article {
+  @apply mt-3;
+}
+#list article strong {
+  @apply font-semibold;
+  line-height: 1.3;
+  font-family: inherit;
+  letter-spacing: -0.02em;
+}
+#list article p span,
+.wchips span {
+  font:
+    550 0.875rem/1.45 system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  @apply rounded-control px-2 py-1;
+}
+#list .meta,
+#list .reason,
+.obs small,
+.wchecks small {
+  font-family: inherit;
+  @apply text-body;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+#obs {
+  padding: 0 4px 0 0;
+}
+#obs .traitRow {
+  @apply grid;
+  grid-template-columns: minmax(0, 1fr) 4.5rem;
+  @apply items-center gap-2.5;
+}
+#obs .traitRow label {
+  @apply min-w-0;
+  align-items: start;
+}
+#obs .traitRow input {
+  @apply mt-1;
+}
+#obs .traitRow button {
+  @apply px-0.5 py-1.5 w-full;
+}
+#obs .traitRow small:not(:empty),
+.wchecks small {
+  @apply block;
+  margin: 5px 0 0;
+}
+.difficulty {
+  @apply text-label;
+  line-height: 1.45;
+  padding: 1px 7px;
+  letter-spacing: 0;
+  @apply rounded-md;
+}
+#guide .questionBadges {
+  @apply flex items-center gap-1.5 mb-2;
+}
+#guide .questionBadges > b {
+  @apply m-0;
+}
+#directory,
+.learnGrid {
+  @apply items-stretch;
+}
+#directory button,
+.learnGrid button {
+  @apply flex flex-col items-start justify-start;
+  gap: 5px;
+  @apply text-start p-3.5;
+}
+.learnGrid button em {
+  @apply mt-auto;
+}
+body #profiles .pTabs {
+  @apply grid-cols-5;
+}
+#profiles .pSave {
+  align-items: end;
+}
+#profiles .pSave button {
+  @apply min-h-control;
+}
+body dialog::backdrop {
+  @apply backdrop-blur-[5px];
+}
+body #profiles .pTabs button:last-child {
+  grid-column: auto;
+}
+@media (width < theme(--breakpoint-dashboard)) {
+  :root {
+    --gap: 12px;
+  }
+  body #cards {
+    @apply mt-0;
+  }
+  #mobileNav {
+    @apply grid grid-cols-3 gap-1.5 top-0 px-0 py-1.5;
+    margin: 0 0 6px;
+    background: #081116f5;
+  }
+  #mobileNav button,
+  #mobileNav #jump {
+    @apply min-w-0 w-full m-0 px-0.5 py-1.5 text-body;
+    border-radius: 9px;
+  }
+  html {
+    scroll-padding-top: 4.5rem;
+  }
+  #cards #list,
+  #obs {
+    max-height: none;
+    @apply overflow-visible p-0;
+  }
+}
+@media (max-width: 50rem) {
+  body #profiles .pTabs {
+    @apply grid-cols-2;
+  }
+  body #profiles .pTabs button:last-child {
+    @apply col-span-full;
+  }
+}
+@media (max-width: theme(--breakpoint-phone)) {
+  :root {
+    --pad: 14px;
+    --gap: 10px;
+  }
+  main {
+    padding: 10px 10px max(16px, env(safe-area-inset-bottom));
+  }
+  #mobileNav {
+    @apply sticky;
+  }
+  #entryPanel nav {
+    padding: 5px;
+    @apply gap-0.5;
+  }
+  #entryPanel nav button {
+    @apply text-detail;
+    padding-inline: 1px;
+  }
+  #ev .row {
+    grid-template-columns: 20px minmax(0, 1fr) repeat(2, 4.35rem);
+    gap: 7px;
+  }
+  #ev .row button,
+  #ev .row span {
+    @apply text-body;
+  }
+  #ev .row svg {
+    width: 19px;
+    height: 19px;
+  }
+  #guide {
+    @apply p-3;
+  }
+  #guide h3 {
+    font-size: 1.125rem;
+  }
+  #guide .answers button {
+    @apply text-body px-1 py-2.5;
+  }
+  #guide .answers button span {
+    @apply text-detail;
+  }
+  #obs .traitRow {
+    grid-template-columns: minmax(0, 1fr) 3.75rem;
+    gap: 7px;
+  }
+  #obs .traitRow button {
+    @apply text-body;
+  }
+  #list article {
+    padding: 13px;
+  }
+  #list article p span {
+    @apply text-detail;
+  }
+  #profiles .pSave button {
+    @apply w-full;
+  }
+  #profiles .pTop,
+  .whead {
+    @apply p-3;
+  }
+  #directory,
+  .learnGrid {
+    @apply grid-cols-1;
+  }
+}
+@media (max-width: 26rem) {
+  #ev .row {
+    grid-template-columns: minmax(0, 1fr) repeat(2, 4rem);
+  }
+  #ev .row svg {
+    @apply hidden;
+  }
+  #entryPanel nav:not(:has([hidden])) {
+    @apply grid-cols-2;
+  }
+  #entryPanel nav:not(:has([hidden])) button:last-child {
+    grid-column: auto;
+  }
+  #guide .answers:has(> :nth-child(3)),
+  .guideTools {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 22rem) {
+  #ev .row {
+    @apply grid-cols-2;
+  }
+  #ev .row span {
+    @apply col-span-full;
+  }
+  #mobileNav button,
+  #mobileNav #jump {
+    @apply text-detail;
+  }
+}
+@media (max-height: 32rem) {
+  #mobileNav {
+    @apply static;
+  }
+  html {
+    scroll-padding-top: 1rem;
+  }
+}
+#entryPanel nav {
+  border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
+}
+#entryPanel .fields label,
+#profiles .fields label {
+  @apply min-w-0;
+}
+#entryPanel .fields label:not([hidden]),
+#profiles .fields label:not([hidden]) {
+  @apply flex flex-col justify-between self-stretch;
+}
+#entryPanel .fields label :is(select, input),
+#profiles .fields label :is(select, input:not([type='checkbox'])) {
+  @apply min-h-control h-control;
+}
+#list article .top {
+  @apply items-center;
+}
+@media (width < theme(--breakpoint-dashboard)) {
+  #mobileNav #jump {
+    @apply flex items-center justify-center;
+  }
+  #entryPanel {
+    @apply m-0;
+  }
+}
+@media (max-width: theme(--breakpoint-phone)) {
+  #entryPanel nav button {
+    @apply min-h-11;
+  }
+}
+@media (max-width: theme(--breakpoint-compact)) {
+  #mobileNav button,
+  #mobileNav #jump {
+    @apply text-detail;
+  }
+}
+/* Tableau de bord (PC) et raccourcis (mobile) */
+#jumpCount:empty {
+  @apply hidden;
+}
+#reset span {
+  font: inherit;
+}
+::selection {
+  background: #9ceacd55;
+  color: #fff;
+}
+@media (width < theme(--breakpoint-dashboard)) {
+  html {
+    scroll-padding-top: 0.75rem;
+    scroll-padding-bottom: 6rem;
+  }
+  body main {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  :root body #mobileNav {
+    @apply fixed top-auto;
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    z-index: 20;
+    @apply grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    @apply gap-1;
+    max-width: 32rem;
+    @apply mx-auto my-0;
+    padding: 5px;
+    border: 1px solid #3a5560;
+    border-radius: 18px;
+    background: #0b171ded;
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+    box-shadow:
+      0 14px 34px #000c,
+      inset 0 1px #ffffff0f;
+  }
+  html body #mobileNav :is(button, #jump) {
+    @apply relative flex flex-col items-center justify-center;
+    gap: 3px;
+    @apply w-full min-h-13.5 m-0 px-0.5 py-1.5;
+    border: 0;
+    border-radius: 13px;
+    @apply bg-none bg-transparent text-muted text-caption font-semibold;
+    line-height: 1.2;
+    box-shadow: none;
+    @apply motion-safe:transition-colors motion-safe:duration-250 motion-safe:ease-out;
+  }
+  html body #mobileNav :is(button, #jump) svg {
+    width: 21px;
+    height: 21px;
+    flex: none;
+    @apply text-current;
+  }
+  html body #mobileNav :is(button, #jump)[aria-current] {
+    @apply bg-none bg-soft text-chosen;
+  }
+  html body #mobileNav :is(button, #jump):active {
+    background: #24423f;
+  }
+  #jumpCount {
+    @apply absolute;
+    top: 3px;
+    left: calc(50% + 5px);
+    min-width: 1.25rem;
+    padding: 0 5px;
+    @apply rounded-full bg-none bg-chosen text-on;
+    font-size: 0.6875rem;
+    font-weight: 750;
+    line-height: 1.25rem;
+    @apply text-center;
+  }
+  #entryPanel > nav {
+    @apply sticky top-0;
+    z-index: 4;
+    background: #0e1b21;
+    box-shadow: 0 8px 18px -12px #000;
+  }
+}
+@media (max-width: 26rem) {
+  #entryPanel > nav:not(:has([hidden])) {
+    @apply gap-0.5;
+  }
+  #entryPanel > nav:not(:has([hidden])) button:last-child {
+    grid-column: auto;
+  }
+  #entryPanel > nav button {
+    @apply text-detail px-0.5;
+    overflow-wrap: normal;
+  }
+}
+@media (width >= theme(--breakpoint-dashboard)) {
+  #mobileNav {
+    display: none !important;
+  }
+}
+@media (min-width: theme(--breakpoint-wide)) {
+  :root {
+    --gap: 16px;
+    --colH: calc(100dvh - 2 * var(--gap));
+  }
+  body main {
+    max-width: 1840px;
+    @apply grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    @apply gap-(--gap);
+    align-items: start;
+    padding: var(--gap) clamp(16px, 1.6vw, 28px) 8px;
+  }
+  main #entryPanel {
+    grid-column: 1;
+    grid-row: 1;
+    @apply sticky;
+    top: var(--gap);
+    max-height: var(--colH);
+    @apply flex flex-col overflow-hidden;
+  }
+  #entryPanel > nav {
+    flex: none;
+  }
+  #entryPanel > section {
+    flex: 1 1 auto;
+    @apply min-h-0 overflow-auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  main #entryPanel #obs {
+    max-height: none;
+    @apply overflow-visible;
+  }
+  main #right {
+    grid-column: 2;
+    grid-row: 1;
+    @apply sticky;
+    top: var(--gap);
+    height: var(--colH);
+    @apply flex flex-col gap-(--gap) min-h-0;
+  }
+  main #right > #result {
+    flex: 0 1 auto;
+    max-height: 68%;
+    @apply overflow-auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  body main #right > #cards {
+    flex: 1 1 0;
+    min-height: 14rem;
+    @apply m-0 flex flex-col overflow-hidden;
+  }
+  #cards > h2 {
+    flex: none;
+  }
+  main #cards #list {
+    flex: 1 1 auto;
+    @apply min-h-0;
+    max-height: none;
+    @apply overflow-auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  main > details {
+    grid-column: 2/-1;
+  }
+  main > footer {
+    @apply col-span-full;
+  }
+  main > details {
+    @apply m-0;
+  }
+}
+@media (min-width: theme(--breakpoint-studio)) {
+  body main {
+    @apply grid-cols-3;
+  }
+  main #right {
+    @apply contents;
+  }
+  main #right > #result {
+    grid-column: 2;
+    grid-row: 1;
+    @apply sticky;
+    top: var(--gap);
+    max-height: var(--colH);
+  }
+  body main #right > #cards {
+    grid-column: 3;
+    grid-row: 1;
+    @apply sticky;
+    top: var(--gap);
+    height: var(--colH);
+  }
+}

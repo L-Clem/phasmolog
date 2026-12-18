@@ -34,7 +34,7 @@
       <label class="levelFilter">
         <input id="favFound" type="checkbox" aria-controls="favOptions" />{$tr("RoomDialog.j_ai_trouve_la_piece_favorite")}
       </label>
-      <div id="favOptions" hidden>
+      <div id="favOptions" class="mt-1.5 mb-2.5 grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] items-end gap-3 [&_label]:min-w-0 [&_label]:text-body [&_select]:w-full [&_select]:min-w-0 [&_select]:text-ellipsis max-[35rem]:[&_select]:text-base" hidden>
         <label id="favWhere">{$tr("RoomDialog.piece_actuelle")}<select id="favRoom"></select></label>
         <label>
           {$tr("RoomDialog.la_piece_favorite_a_t_elle")}<select id="favChange">

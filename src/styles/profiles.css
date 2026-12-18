@@ -1,0 +1,524 @@
+/* Fenêtre des profils */
+body dialog#profiles {
+  --plate: #16252c;
+  --hair: #334750;
+  --inner: 24px;
+  width: min(980px, 96vw);
+  max-width: 96vw;
+  height: min(770px, 92dvh);
+  max-height: 96dvh;
+  @apply p-0;
+  background: #101b21;
+  border: 1px solid #496069;
+  border-radius: 18px;
+  box-shadow: 0 20px 100px #000b;
+}
+body #profiles[open] {
+  @apply grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  @apply overflow-hidden;
+}
+body #profiles .pTop {
+  @apply col-span-full grid;
+  grid-template-columns: minmax(0, 1fr) auto 44px;
+  @apply items-center gap-4.5;
+  background: linear-gradient(115deg, #183439, #112129 70%);
+  padding: 18px var(--inner);
+  border-bottom: 1px solid var(--hair);
+}
+#profiles .profileHeading small {
+  @apply flex items-center;
+  gap: 9px;
+  font: 650 0.75rem/1.3 var(--font-mono);
+  letter-spacing: 0.13em;
+  @apply text-chosen;
+  margin-bottom: 5px;
+}
+#profiles .profileHeading #profileTitle {
+  @apply m-0;
+  font: 700 1.65rem/1.2 var(--font-sans);
+  letter-spacing: -0.035em;
+  @apply text-paper;
+}
+#profiles svg {
+  @apply w-5 h-5;
+  flex-shrink: 0;
+}
+#profiles #pClose {
+  @apply grid;
+  place-items: center;
+  @apply min-w-11 w-11 h-11 p-0 m-0 rounded-full;
+  background: #102028;
+  border-color: #49606a;
+}
+body #profiles #rewardBtn {
+  @apply flex w-auto gap-3 min-h-12 items-center;
+  padding: 9px 13px;
+  @apply m-0 rounded-card;
+  background: #102724;
+  border-color: #427567;
+}
+#profiles #rewardBtn:after {
+  content: none;
+}
+#profiles #rewardSmall {
+  @apply text-detail;
+  line-height: 1.3;
+  max-width: 11rem;
+  color: #cbe9df;
+}
+#profiles #liveReward {
+  font-size: 1.15rem;
+  @apply whitespace-nowrap;
+}
+#profiles #rewardBtn svg {
+  @apply w-4;
+}
+#profiles #rewardBtn[aria-pressed='true']:not(:hover) {
+  background: #21453c;
+  @apply border-chosen;
+}
+body #profiles .pTabs {
+  grid-row: 2;
+  grid-column: 1;
+  background: #0d181e;
+  border: 0;
+  border-inline-end: 1px solid var(--hair);
+  @apply flex;
+  flex-flow: column nowrap;
+  @apply gap-1.5 px-3 py-5 min-h-0 overflow-auto items-stretch;
+}
+body #profiles .pTabs button {
+  flex: none;
+  @apply flex items-center justify-start;
+  gap: 11px;
+  @apply w-full m-0 min-h-12 px-3 py-2.5 border border-transparent;
+  color: #c6d5da;
+  box-shadow: none;
+  @apply bg-none bg-transparent text-start;
+  font-size: 0.965rem;
+  font-weight: 550;
+  line-height: 1.3;
+  border-radius: 9px;
+  text-decoration: none;
+}
+body #profiles .pTabs button[aria-pressed='true'] {
+  @apply text-on bg-none bg-chosen border-chosen font-bold;
+}
+body #profiles .pTabs button[aria-pressed='false']:hover,
+#profiles #pClose:hover {
+  background: #20353d;
+  border-color: #54737f;
+}
+#profiles .pTabs #savedNumber {
+  @apply px-1.5 py-0.5 rounded-md ms-auto;
+  background: #73958e29;
+  color: inherit;
+  font: 600 0.85rem/1.35 var(--font-mono);
+}
+#profiles .pContext {
+  margin: auto 6px 2px;
+  padding: 18px 4px 0;
+  border-top: 1px solid var(--hair);
+  @apply grid gap-1.5 min-w-0;
+}
+#profiles .pContext small {
+  font-size: 0.8rem;
+  @apply text-muted;
+  letter-spacing: 0.02em;
+}
+#profiles #pCurrent {
+  @apply text-control text-paper wrap-anywhere;
+  line-height: 1.35;
+}
+#profiles #pState {
+  @apply text-label text-gold;
+}
+#profiles #pState:empty {
+  @apply hidden;
+}
+body #profiles #pBody {
+  grid-area: 2/2;
+  @apply min-h-0 overflow-auto;
+  overscroll-behavior: contain;
+  padding: 22px var(--inner) 26px;
+  scroll-padding: 18px;
+  scrollbar-width: thin;
+  scrollbar-gutter: auto;
+}
+#profiles #pBody .pPage > h3 {
+  @apply m-0 text-paper;
+  font: 680 1.32rem/1.3 var(--font-sans);
+  letter-spacing: -0.025em;
+}
+#profiles #pBody p {
+  margin: 7px 0 0;
+  @apply text-body;
+  line-height: 1.5;
+  @apply text-muted;
+}
+#profiles #pBody .profileGroup {
+  margin: 16px 0 0;
+  padding: 16px 18px 18px;
+  background: var(--plate);
+  border: 1px solid var(--hair);
+  @apply rounded-xl;
+}
+#profiles #base > .profileGroup:first-child {
+  @apply mt-0;
+}
+#profiles #pBody :is(.profileGroup h3, .noteTitle, #rewardRows h3) {
+  @apply flex items-center gap-2.5;
+  margin: 0 0 13px;
+  font: 650 1rem/1.35 var(--font-sans);
+  @apply text-aux;
+}
+#profiles #pBody .profileGroup h3:after,
+#profiles #rewardRows h3:after {
+  content: '';
+  flex: 1;
+  background: #36505a;
+  height: 1px;
+}
+body #profiles #pBody .fields {
+  @apply grid grid-cols-2 items-stretch;
+  gap: 15px 18px;
+  @apply m-0 p-0;
+}
+#profiles #pBody .fields label {
+  font: 500 0.935rem/1.4 var(--font-sans);
+  color: #d1dee1;
+}
+#profiles #pBody .fields label:only-child,
+#profiles #pBody .fields label:nth-child(odd):last-child {
+  @apply col-span-full;
+}
+#profiles #pBody .fields select,
+#profiles #language,
+#profiles #pBody textarea,
+#profiles #nickname,
+#profiles #lobbyValue {
+  font: 500 1rem/1.35 var(--font-sans);
+  background: #0d181f;
+  border: 1px solid #4a636e;
+  @apply text-paper rounded-control min-h-11.5;
+  padding: 9px 11px;
+  margin: 6px 0 0;
+}
+#profiles #pBody .fields select:hover,
+#profiles #language:hover,
+#profiles #pBody textarea:hover,
+#profiles #nickname:hover {
+  @apply border-aux;
+}
+#profiles #language,
+#profiles #pBody textarea {
+  @apply block w-full m-0;
+}
+#profiles #pBody textarea {
+  @apply min-h-22.5 resize-y;
+}
+#profiles #pBody .moon {
+  @apply flex items-center gap-3;
+  border-top: 1px solid var(--hair);
+  @apply text-paper;
+  margin: 16px 0 0;
+  padding: 14px 0 0;
+  @apply min-h-11;
+}
+#profiles .moon span {
+  @apply flex items-center justify-between gap-2;
+  flex: 1;
+  @apply flex-wrap;
+}
+#profiles .moon b {
+  @apply text-label font-semibold text-gold;
+}
+#profiles #pBody p.pNote,
+#profiles #pBody #storageHelp {
+  font-size: 0.89rem;
+  line-height: 1.55;
+  @apply mt-3;
+}
+#profiles #pBody .rewardCompare {
+  @apply mt-4 px-4.5 py-4;
+  border: 1px solid #40635e;
+  background: #132d2b;
+}
+#profiles #rewardTotal {
+  @apply mt-1.5;
+  font-size: 1.7rem;
+}
+#profiles #pBody #comparisonReward[data-state='same'] {
+  @apply text-chosen;
+}
+#profiles #pBody #comparisonReward[data-state='diff'] {
+  @apply text-gold;
+}
+#profiles #pBody #rewardExplain {
+  color: #e4edec;
+  @apply tabular-nums;
+}
+#profiles .rewardHelp {
+  border: 1px solid var(--hair);
+  background: var(--plate);
+  padding: 12px 15px;
+  @apply rounded-card mx-0 my-3.5;
+}
+#profiles .rewardHelp summary {
+  @apply m-0;
+}
+#profiles #pBody #rewardRows h3 {
+  margin: 22px 0 5px;
+}
+#profiles .costRow {
+  @apply px-2 py-3 gap-3;
+}
+#profiles .costRow small {
+  @apply mt-1;
+}
+#profiles #savedCards {
+  @apply grid gap-2.5 mx-0 my-4.5;
+}
+body #profiles .savedRow {
+  @apply grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 9px;
+  @apply m-0;
+  padding: 15px;
+  background: var(--plate);
+  border: 1px solid var(--hair);
+  @apply rounded-card;
+}
+#profiles #pBody .savedRow p {
+  margin: 4px 0 0;
+  font-size: 0.89rem;
+}
+#profiles .savedRow:has(b) {
+  border-color: #65a38f;
+}
+#profiles .savedRow button[data-action='remove'] {
+  background: #2c2024;
+  color: #ffbcb0;
+  border: 1px solid #82584f;
+}
+#profiles .savedRow button[data-action='load'] {
+  @apply text-chosen;
+  border-color: #508576;
+}
+#profiles .savedRow button:hover {
+  border-color: currentColor;
+}
+#profiles #saved .actions {
+  @apply grid grid-cols-2 gap-2.5;
+  border-top: 1px solid var(--hair);
+  @apply pt-4;
+}
+#profiles .noProfiles {
+  @apply p-5.5 text-center;
+  background: #122329;
+  line-height: 1.55;
+}
+body #profiles .pBottom {
+  @apply col-span-full;
+  background: #14232b;
+  border-top: 1px solid var(--hair);
+  padding: 0 var(--inner) 17px;
+}
+#profiles .pNotice {
+  @apply flex items-center gap-2;
+  margin: 0 calc(-1 * var(--inner)) 12px;
+  padding: 9px var(--inner);
+  background: #132f30;
+  color: #b7f4df;
+  border-bottom: 1px solid var(--hair);
+  @apply text-detail;
+  line-height: 1.4;
+}
+#profiles .pNotice svg {
+  flex: none;
+  @apply w-4.5 h-4.5;
+}
+body #profiles .pSave {
+  @apply grid grid-cols-[minmax(0,1fr)_auto];
+  align-items: end;
+  @apply gap-3;
+}
+body #profiles .pSave label {
+  grid-column: auto;
+  @apply text-body text-muted;
+}
+body #profiles .pSave button {
+  @apply min-h-11.5;
+  padding: 9px 17px;
+  line-height: 1.25;
+  font-size: 0.96rem;
+  @apply m-0 flex justify-center items-center;
+  gap: 9px;
+}
+body #profiles .pSave #save {
+  @apply bg-none bg-chosen text-on border border-chosen font-bold;
+}
+body #profiles .pSave #save:hover {
+  background: #cdfce8;
+}
+#profiles #status {
+  font-size: 0.91rem;
+  line-height: 1.35;
+  margin: 0 0 8px;
+  @apply text-gold;
+}
+#profiles #status:empty {
+  @apply hidden;
+}
+@media (max-width: 50rem) {
+  body #profiles[open] {
+    @apply grid-cols-1;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    --inner: 16px;
+  }
+  body #profiles .pTabs {
+    grid-area: 2/1;
+    @apply grid grid-cols-5;
+    gap: 3px;
+    @apply px-2 py-1.5;
+    border: 0;
+    border-bottom: 1px solid var(--hair);
+    @apply overflow-visible;
+  }
+  body #profiles .pTabs button {
+    @apply flex flex-col justify-center;
+    gap: 5px;
+    padding: 7px 1px;
+    line-height: 1.2;
+    @apply text-label;
+    min-height: 55px;
+    grid-column: auto;
+    @apply text-center;
+  }
+  body #profiles .pTabs button:last-child {
+    grid-column: auto;
+  }
+  body #profiles #pBody {
+    grid-area: 3/1;
+    padding-block: 16px 20px;
+  }
+  #profiles .pTabs :is(.pContext, .myPrefix, #savedNumber) {
+    @apply hidden;
+  }
+  #profiles .pTabs button > span:first-of-type:first-letter {
+    @apply uppercase;
+  }
+  body #profiles .pTop {
+    @apply gap-2.5 py-3;
+  }
+  #profiles .profileHeading #profileTitle {
+    font-size: 1.32rem;
+  }
+  #profiles .profileHeading small {
+    @apply hidden;
+  }
+  body #profiles .pSave {
+    gap: 9px;
+  }
+  body #profiles .pSave button {
+    padding-inline: 11px;
+  }
+}
+@media (max-width: 40rem) {
+  body dialog#profiles[open] {
+    @apply w-full;
+    height: 100dvh;
+    max-height: 100dvh;
+    @apply max-w-full;
+    border: 0;
+    @apply rounded-none;
+    --inner: 14px;
+  }
+  body #profiles .pTop {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    gap: 6px 10px;
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: 9px;
+  }
+  body #profiles #pClose {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  body #profiles #rewardBtn {
+    @apply col-span-full min-h-11 w-full;
+    padding: 6px 11px;
+  }
+  body #profiles #pBody .fields {
+    @apply grid-cols-1;
+    gap: 13px;
+  }
+  body #profiles #pBody .profileGroup {
+    @apply p-3.5;
+    margin-top: 13px;
+  }
+  body #profiles .savedRow {
+    @apply grid-cols-2;
+  }
+  body #profiles .savedRow > div {
+    @apply col-span-full;
+  }
+  body #profiles .pBottom {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  body #profiles .pSave {
+    @apply grid-cols-1 gap-2;
+  }
+  body #profiles .pSave button {
+    @apply text-body px-1 py-2 gap-1.5;
+  }
+  #profiles #nickname {
+    @apply mt-1;
+  }
+  body #profiles .pTabs button {
+    font-size: clamp(0.72rem, 3.2vw, 0.84rem);
+  }
+}
+@media (max-height: 36rem) {
+  body dialog#profiles[open] {
+    @apply block overflow-auto;
+  }
+  body dialog#profiles #pBody {
+    @apply overflow-visible;
+  }
+  body dialog#profiles .pTabs {
+    @apply grid grid-cols-5 p-1.5 gap-1;
+  }
+  body dialog#profiles .pTabs button {
+    @apply justify-center px-0.5 py-1.5;
+  }
+  #profiles .pContext,
+  #profiles #savedNumber {
+    @apply hidden;
+  }
+}
+@media (max-width: 50rem) {
+  #profiles .pTabs [data-screen='saved'] > span:first-of-type {
+    @apply capitalize;
+  }
+}
+@media (max-width: 30rem) {
+  body #profiles .savedRow > div {
+    @apply col-span-full;
+  }
+  body #profiles #saved .actions {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-height: 36rem) {
+  body #profiles .pTabs button:last-of-type {
+    grid-column: auto;
+  }
+  body #profiles .pTabs .pContext {
+    @apply hidden;
+  }
+}
+#profiles .pTabs button:focus-visible {
+  outline-offset: -3px !important;
+}

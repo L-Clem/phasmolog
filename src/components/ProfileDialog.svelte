@@ -22,7 +22,7 @@
 <dialog id="profiles" aria-labelledby="profileTitle">
   <div class="pTop">
     <div class="profileHeading">
-      <small><i></i> {$tr("ProfileDialog.carnet_d_enquete")}</small>
+      <small><i aria-hidden="true" class="inline-block size-2 rounded-full bg-mint"></i> {$tr("ProfileDialog.carnet_d_enquete")}</small>
       <h2 id="profileTitle">{$tr("App.reglages_contrat")}</h2>
     </div>
     <button type="button" id="rewardBtn" aria-controls="rewardPage" aria-pressed="false">

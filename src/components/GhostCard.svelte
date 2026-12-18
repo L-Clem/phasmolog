@@ -15,25 +15,25 @@
     </p>{/if}
   {#if ghost.info}<div class="meta">{@html ghost.info}</div>{/if}
   {#if ghost.hint}
-    <dl class="ghostHint">
-      <dt>
+    <dl class="m-0 border-s-2 border-hint ps-2.5 text-sm/normal">
+      <dt class="flex flex-wrap items-center gap-1.5 font-semibold text-mint [&_b]:m-0 [&_b]:px-1 [&_b]:py-0 [&_b]:text-xs">
         {$tr("GhostCard.signe_utile")}
         <Difficulty expert={ghost.hint.expert} filtering={ghost.hint.filtering} />
       </dt>
-      <dd>{ghost.hint.label}</dd>
+      <dd class="m-0 mt-1 text-muted">{ghost.hint.label}</dd>
     </dl>
   {:else}
     <p class="readPara meta">{$tr("GhostCard.aucun_test_precis_avec_ces_filtres")}</p>
   {/if}
   <div class="reason">{ghost.notes}</div>
-  <div class="entityActions">
+  <div class="entityActions @container grid grid-cols-[repeat(2,minmax(0,8rem))] justify-between gap-2 border-t border-line pt-2.5">
     <button
       type="button"
       class="readWiki"
       aria-label="{$tr('GhostCard.ouvrir_la_fiche')} · {$tr('ghost.' + ghost.name)}"
     >
       {$tr('GhostCard.ouvrir_la_fiche')}
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <svg class="@max-[16rem]:hidden" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 8h10m-5-5 5 5-5 5" />
       </svg>
     </button>
@@ -47,31 +47,3 @@
     </button>
   </div>
 </article>
-
-<style>
-  .ghostHint {
-    margin: 0;
-    padding-inline-start: 0.625rem;
-    border-inline-start: 2px solid #538d83;
-    font-size: 0.875rem;
-    line-height: 1.45;
-  }
-  dt {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.3rem;
-    color: var(--mint);
-    font-weight: 600;
-  }
-  dt :global(.difficulty), dt :global(.signTag) {
-    margin: 0;
-    padding: 0 4px;
-    font-size: 0.75rem;
-    line-height: 1.35;
-  }
-  dd {
-    margin: 0.2rem 0 0;
-    color: var(--muted);
-  }
-</style>

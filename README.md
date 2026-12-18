@@ -49,7 +49,9 @@ Phasmolog uses WebRTC with a STUN server. No TURN relay is configured, so some n
 | Path | Responsibility |
 | --- | --- |
 | `src/main.js` and `src/App.svelte` | Application startup and page layout |
-| `src/components/` and `src/app.css` | Svelte components, dialogs, and shared styles |
+| `src/components/` | Svelte components and dialogs |
+| `src/theme.css` | Tailwind theme, including the high-contrast palette and responsive breakpoints |
+| `src/app.css` and `src/styles/` | Tailwind entry point, cascade layers, and shared component rules |
 | `src/ui/` | UI controllers, event handling, and DOM updates |
 | `src/i18n/` | Language selection, i18next and lazy-loaded JSON catalogs |
 | `src/domain/catalog.js` | Ghosts, evidence, and behaviors |
@@ -99,6 +101,6 @@ The `wrangler.toml` configuration tells Wrangler to run `npm run build` and serv
 - [ ] Add project skills to guide development and document coding conventions.
 - [ ] Write a technical architecture document.
 - [ ] Create a logic matrix mapping evidence and behaviors to ghost filtering rules.
-- [ ] Integrate Tailwind CSS.
+- [x] Integrate Tailwind CSS.
 - [ ] Use only signaling and STUN for WebRTC connection setup.
 - [ ] Harden application security and test the app in Docker.

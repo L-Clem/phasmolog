@@ -1,0 +1,262 @@
+#matchTracker {
+  margin: 12px 0 0;
+  @apply min-w-0 text-paper bg-none bg-surface border border-stroke rounded-panel;
+  scroll-margin-block: 14px;
+}
+#matchJump {
+  @apply grid;
+  grid-template-columns: minmax(0, 1fr) auto auto 12px;
+  @apply items-center gap-3 min-h-13.5;
+  padding: 10px var(--pad);
+  @apply m-0 rounded-panel list-none text-paper;
+  font-weight: 650;
+  text-decoration: none;
+}
+.sessionBar #matchJump:hover {
+  @apply bg-none bg-button;
+}
+#matchJump time,
+.matchStamp,
+#matchHuntClock {
+  @apply text-chosen;
+  font: 650 0.9375rem/1.35 var(--font-mono);
+  @apply tabular-nums;
+}
+#matchJump time {
+  font-size: 1.18rem;
+}
+#matchState {
+  @apply text-muted text-detail font-medium;
+}
+#matchTracker[data-running] #matchState {
+  @apply text-chosen;
+}
+.matchChevron {
+  width: 9px;
+  height: 9px;
+  border: solid var(--color-muted);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#matchJump[aria-expanded='true'] .matchChevron {
+  transform: translateY(2px) rotate(225deg);
+}
+.matchBody {
+  @apply p-(--pad);
+  border-top: 1px solid var(--color-line);
+}
+.matchLayout {
+  @apply grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: var(--pad);
+}
+.matchJournal {
+  border-inline-start: 1px solid var(--color-line);
+  padding-inline-start: var(--pad);
+  @apply min-w-0;
+}
+.matchClockActions,
+.matchQuick {
+  @apply flex flex-wrap gap-2;
+}
+.matchFormActions {
+  @apply grid grid-cols-2 gap-2;
+}
+.matchClockActions > button {
+  flex: 1 1 9rem;
+}
+.matchQuick {
+  @apply mt-2.5;
+}
+#matchTracker button {
+  @apply min-h-11 m-0;
+}
+#matchTracker #matchSave {
+  @apply text-on bg-none bg-chosen border-chosen;
+}
+#matchTracker #matchSave:hover {
+  @apply bg-none bg-paper border-paper;
+}
+#matchTracker[data-hunting] #matchHunt {
+  @apply bg-none bg-amber border-amber;
+}
+#matchHuntLive {
+  @apply flex justify-between gap-2.5;
+  margin: 9px 0 0;
+  @apply text-amber;
+}
+#matchHuntClock {
+  color: inherit;
+}
+#matchForm {
+  margin-top: 15px;
+  @apply pt-3.5;
+  border-top: 1px solid var(--color-line);
+}
+#matchForm h2,
+.matchJournal h2 {
+  @apply m-0;
+  font-size: 1.125rem;
+}
+.matchFields {
+  @apply grid grid-cols-2 gap-2.5 my-2.5;
+}
+#matchForm[data-kind='sighting'] .matchFields label:last-child,
+#matchForm[data-kind='sanity'] label[for='matchAt'] {
+  @apply col-span-full;
+}
+#matchForm:is([data-kind='incense'], [data-kind='note']) .matchFields {
+  @apply grid-cols-1;
+}
+#matchForm label {
+  @apply block min-w-0;
+}
+#matchForm textarea {
+  @apply block w-full;
+  margin: 6px 0 10px;
+  @apply px-2.5 py-2 resize-y;
+  font: inherit;
+  @apply text-paper bg-none bg-ink border border-stroke rounded-control;
+}
+#matchForm .matchCheck {
+  @apply flex items-center gap-2 my-2.5;
+}
+#matchSightingHelp,
+#matchSanityHelp,
+#matchFeedback,
+#matchEmpty {
+  @apply text-muted;
+  margin: 10px 0 0;
+}
+#matchSightingHelp,
+#matchSanityHelp {
+  @apply mb-2.5;
+}
+#matchFilterSummary {
+  @apply flex items-center justify-between flex-wrap;
+  gap: 6px 12px;
+  @apply mt-2.5;
+}
+#matchFilterStatus {
+  @apply text-chosen m-0;
+}
+#matchFilterStatus[data-conflict],
+#matchFormError {
+  @apply text-amber;
+}
+#matchFeedback:empty {
+  @apply hidden;
+}
+.matchJournalHead {
+  @apply flex items-center justify-between flex-wrap;
+  gap: 6px 12px;
+}
+.matchCategory select {
+  @apply w-auto m-0;
+}
+.matchStamp {
+  justify-self: end;
+}
+.matchItem[data-kind='hunt'] .matchStamp {
+  @apply text-amber;
+}
+.matchItem p {
+  margin: 2px 0 0;
+  @apply text-body;
+  line-height: 1.45;
+  @apply text-muted wrap-anywhere;
+}
+#matchTracker .matchRowActions button {
+  @apply min-h-11;
+  line-height: 1.25;
+  @apply px-2 py-1 text-detail;
+}
+.matchRowActions button[aria-pressed='true'] {
+  @apply text-chosen bg-none bg-soft border-chosen;
+}
+#result #matchDiagnostic {
+  @apply w-full;
+  margin: 9px 0 0;
+  @apply text-start;
+}
+@media (max-width: 46rem) {
+  .matchLayout {
+    @apply grid-cols-1;
+  }
+  .matchJournal {
+    padding: 13px 0 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--color-line);
+  }
+}
+@media (max-width: 30rem) {
+  #matchJump {
+    @apply gap-2;
+  }
+  #matchJump time {
+    @apply text-control;
+  }
+  .matchFields {
+    @apply grid-cols-1;
+  }
+  html body #mobileNav :is(button, #jump) {
+    font-size: 0.6875rem;
+  }
+}
+.peerToolbar {
+  @apply flex items-center flex-wrap;
+  gap: 8px 12px;
+  @apply pb-3 mb-3;
+  border-bottom: 1px solid var(--color-line);
+}
+#peerOpen {
+  @apply text-chosen;
+}
+#peerBadge {
+  @apply text-muted;
+}
+#peerDialog {
+  width: min(36rem, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  @apply overflow-auto p-(--pad) border border-stroke rounded-panel text-paper bg-none bg-surface;
+}
+#peerDialog::backdrop {
+  background: #070e15cc;
+}
+#peerDialog button {
+  @apply min-h-11 m-0;
+}
+#peerInvite,
+#peerSubmit {
+  @apply bg-none bg-chosen text-on border-chosen;
+}
+#peerInvite:not(:disabled):hover,
+#peerSubmit:not(:disabled):hover {
+  @apply bg-none bg-paper border-paper;
+}
+#peerDialog button:disabled {
+  opacity: 0.65;
+  @apply cursor-default;
+}
+#peerDialog p {
+  @apply mx-0 my-2.5 text-muted;
+}
+#peerStatus:empty {
+  @apply hidden;
+}
+#peerStatus[data-error] {
+  @apply text-amber;
+}
+#peerExchange form,
+#peerOutput {
+  @apply mb-3;
+}
+#peerExchange label {
+  @apply block text-paper;
+}
+#peerExchange textarea {
+  @apply block w-full;
+  margin: 6px 0 8px;
+  @apply p-2 resize-y text-paper bg-none bg-ink border border-stroke rounded-control;
+  font: 0.875rem/1.35 var(--font-mono);
+}

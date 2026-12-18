@@ -1,0 +1,348 @@
+/* Recherche de la pièce favorite */
+body #result #findRoom {
+  @apply flex items-center gap-3;
+  padding: 11px 14px;
+  @apply text-start w-full;
+  margin: 12px 0 6px;
+  background: linear-gradient(112deg, #183632, #152a31);
+  border: 1px solid #47736a;
+  color: #ecf8ef;
+  @apply rounded-card;
+}
+#result #findRoom:hover {
+  @apply border-chosen;
+}
+#findRoom svg {
+  @apply w-6 h-6;
+  flex: none;
+  @apply text-chosen;
+}
+#findRoom span {
+  flex: 1;
+  @apply min-w-0;
+  line-height: 1.35;
+}
+#findRoom #roomLine {
+  @apply block text-aux;
+  font: 500 0.9rem/1.35 var(--font-sans);
+  letter-spacing: 0;
+  margin-top: 3px;
+}
+#findRoom b {
+  font-size: 1.5rem;
+}
+body #roomsDialog {
+  @apply text-paper;
+  background: #101b22;
+  border: 1px solid #45606c;
+  @apply rounded-dialog;
+  box-shadow: 0 24px 80px #000b;
+  @apply p-0;
+  width: min(940px, 96vw);
+  max-width: 96vw;
+  max-height: 92dvh;
+  @apply overflow-hidden;
+}
+body #roomsDialog[open] {
+  @apply flex flex-col;
+}
+.roomHeader {
+  @apply flex items-center justify-between gap-3 px-5.5 py-4.5;
+  background: linear-gradient(115deg, #183439, #112129 70%);
+  border-bottom: 1px solid var(--color-line);
+}
+#roomsDialog .roomHeader small,
+#roomQuality {
+  font: 650 0.75rem/1.45 var(--font-mono);
+  letter-spacing: 0.1em;
+  @apply text-chosen;
+}
+#roomHeading {
+  @apply mt-1;
+  font: 700 1.65rem/1.2 var(--font-sans);
+}
+#roomsDialog #roomsClose {
+  @apply rounded-full w-11 h-11 p-0;
+  flex: none;
+  font-size: 1.5rem;
+}
+#roomScroll {
+  @apply overflow-auto;
+  overscroll-behavior: contain;
+  scroll-padding: 18px;
+  @apply min-h-0;
+  padding: 20px 22px 24px;
+}
+#roomsDialog h3 {
+  @apply m-0;
+  line-height: 1.3;
+  font-size: 1.13rem;
+}
+#roomsDialog p,
+#roomsDialog li {
+  @apply text-body;
+  line-height: 1.55;
+  @apply mx-0 my-1.5 text-muted;
+}
+#roomsDialog .roomReport {
+  @apply px-4.5 py-4;
+  border: 1px solid #3b665d;
+  background: #132d2b;
+  @apply rounded-xl mb-4.5;
+}
+#roomsDialog #roomWinner {
+  font-size: 1.32rem;
+  margin: 5px 0;
+}
+#roomsDialog #roomNext {
+  @apply m-0;
+  color: #d4ede6;
+}
+.roomLayout {
+  @apply grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  @apply gap-4.5;
+}
+.roomDirectory {
+  @apply sticky top-0 min-w-0;
+}
+.roomDirectory:has(+ #roomEditor[hidden]) {
+  @apply col-span-full;
+}
+#roomEditor {
+  @apply min-w-0 p-4;
+  background: #15252d;
+  @apply border border-line rounded-xl;
+}
+#roomIntro {
+  padding-inline-start: 1.35rem;
+  margin: 10px 0 0;
+}
+#roomIntro li {
+  color: #d4ede6;
+  margin: 6px 0 0;
+  padding-inline-start: 5px;
+}
+#roomIntro li::marker {
+  @apply font-bold text-chosen;
+}
+#roomsDialog form {
+  margin: 14px 0 8px;
+}
+#roomsDialog form > div {
+  @apply grid items-stretch grid-cols-[minmax(0,1fr)_auto];
+  gap: 7px;
+  @apply mt-1.5;
+}
+#roomsDialog form input {
+  @apply m-0 min-w-0;
+}
+#roomsDialog button[type='submit'],
+#roomsDialog #roomProof {
+  @apply bg-none bg-chosen text-on border border-chosen;
+  font-weight: 650;
+}
+#roomsDialog #roomFeedback:empty {
+  @apply hidden;
+}
+#roomsDialog #roomFeedback {
+  @apply text-gold;
+}
+#roomRanks:empty {
+  @apply hidden;
+}
+#roomRanks {
+  @apply grid;
+  gap: 7px;
+  max-height: 35dvh;
+  @apply overflow-auto;
+  padding: 3px;
+  margin: 12px -3px;
+}
+#roomsDialog #roomRanks button {
+  @apply grid grid-cols-[minmax(0,1fr)_auto] items-center text-start;
+  padding: 11px 12px;
+  gap: 4px 10px;
+  border-color: #405964;
+}
+#roomRanks button[aria-pressed='true'] {
+  background: #1b3c37;
+  border-color: var(--color-chosen) !important;
+  @apply text-chosen;
+}
+#roomRanks button span {
+  font: 600 0.94rem var(--font-mono);
+}
+#roomsDialog #roomRanks small,
+#roomsDialog #roomSignals small {
+  @apply block col-span-full text-muted;
+  font: 400 0.88rem/1.45 var(--font-sans);
+  letter-spacing: 0;
+}
+#roomsDialog .roomFine {
+  @apply text-detail;
+  color: #adc2c9;
+}
+#roomSignals h4 {
+  @apply flex items-center;
+  gap: 9px;
+  @apply text-aux;
+  margin: 16px 0 5px;
+}
+#roomSignals h4:after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  @apply bg-none bg-line;
+}
+#roomSignals h4:not(:has(+ label:not([hidden]), + label + label:not([hidden]))) {
+  @apply hidden;
+}
+#roomSignals label {
+  @apply grid;
+  grid-template-columns: 20px 1fr;
+  @apply gap-2.5;
+  padding: 9px 5px;
+  line-height: 1.4;
+  @apply rounded-md text-paper;
+}
+#roomSignals label:hover,
+#roomSignals label:has(:checked) {
+  background: #1c3937;
+}
+#roomSignals input {
+  @apply mt-0.5;
+}
+#roomSignals label.roomPaused {
+  @apply text-gold;
+}
+#roomSignals label.roomPaused span:before {
+  content: var(--paused-label, 'En pause · ');
+}
+#roomsDialog #roomDelete {
+  color: #ffbcb0;
+  @apply text-detail;
+  background: #2c2024;
+  border-color: #79534d;
+}
+#roomProof {
+  @apply w-full mt-2.5;
+}
+#roomTemps {
+  @apply flex flex-wrap gap-1.5;
+}
+#roomTemps button {
+  @apply text-detail;
+  padding: 6px 9px;
+}
+#roomPhase,
+#roomContext {
+  @apply mt-4;
+  padding: 15px 16px;
+  @apply border border-line rounded-card;
+  background: #14242a;
+}
+#roomContext {
+  @apply text-gold;
+  line-height: 1.5;
+  background: #2b251e;
+}
+#roomsDialog details summary {
+  @apply m-0 text-aux;
+}
+#roomPast details {
+  @apply mx-0 my-2.5;
+}
+#roomPast #roomUndoPass {
+  @apply text-aux;
+}
+@media (max-width: 46rem) {
+  body #roomsDialog[open] {
+    @apply max-w-full w-full;
+    max-height: 100dvh;
+    height: 100dvh;
+    border: 0;
+    @apply rounded-none;
+  }
+  .roomHeader {
+    padding: 12px 15px;
+  }
+  #roomHeading {
+    font-size: 1.35rem;
+  }
+  #roomScroll {
+    padding: 14px 14px max(18px, env(safe-area-inset-bottom));
+  }
+  .roomLayout {
+    @apply grid-cols-1 gap-3;
+  }
+  .roomDirectory {
+    @apply static;
+  }
+  #roomRanks {
+    max-height: 30dvh;
+  }
+  #roomsDialog .roomReport,
+  #roomEditor {
+    padding: 13px;
+  }
+}
+@media (max-height: 30rem) {
+  body #roomsDialog[open] {
+    @apply block overflow-auto;
+  }
+  #roomScroll {
+    @apply overflow-visible;
+  }
+  .roomDirectory {
+    @apply static;
+  }
+}
+#roomReview {
+  @apply mt-2.5 w-full;
+}
+@media (min-width: 46.01rem) and (max-height: 47rem) {
+  .roomDirectory {
+    @apply static;
+  }
+}
+#roomsDialog .favStatus {
+  background: #172730;
+  border: 1px solid #405864;
+  @apply rounded-xl;
+  padding: 8px 16px 13px;
+  margin: 0 0 14px;
+}
+#roomsDialog .favStatus .levelFilter {
+  @apply m-0 min-h-11 text-paper;
+  font-weight: 650;
+  font-size: 1.04rem;
+}
+#roomsDialog #favExplanation {
+  @apply mx-0 my-0.5 text-body;
+}
+#roomsDialog #favExplanation[data-effect='active'] {
+  @apply text-chosen;
+}
+#roomsDialog #favExplanation[data-effect='warn'] {
+  @apply text-gold;
+}
+#roomsDialog #favConfirm {
+  @apply w-full;
+  margin: 12px 0 0;
+  @apply text-chosen;
+  background: #173932;
+  border: 1px solid #55887b;
+}
+#roomsDialog #favConfirm[aria-pressed='true'] {
+  @apply text-on bg-none bg-chosen;
+}
+#roomRanks .favTag {
+  @apply text-gold text-label me-1.5;
+}
+@media (max-width: 35rem) {
+  #roomsDialog .favStatus {
+    padding: 9px 12px 12px;
+  }
+}

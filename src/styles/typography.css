@@ -1,0 +1,195 @@
+body {
+  @apply font-sans;
+}
+body
+  :is(small, footer, .tag, .num, .cam, #progress, #total, #list article p span, .wchips span, .difficulty) {
+  @apply font-sans;
+}
+main section h2,
+:is(#wikiTitle, #learnTitle, #profileTitle),
+.whero h2,
+#list article strong {
+  @apply font-serif font-normal;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  @apply text-balance text-paper;
+}
+main section h2 {
+  font-size: 1.5rem;
+}
+#list article strong {
+  font-size: 1.3125rem;
+}
+body :is(#wikiTitle, #learnTitle, #profileTitle) {
+  font-size: 1.75rem;
+}
+body .whero h2 {
+  @apply text-heading mx-0 my-2.5;
+}
+body h3,
+body :is(#wiki, #learn) h3,
+body #profiles .pPage h3,
+body .locker h3 {
+  @apply font-sans font-semibold;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+body #profiles .pPage h3 {
+  @apply text-aux;
+}
+main #guide h3 {
+  @apply text-paper text-balance;
+}
+body :is(.whead .top small, .pTop small, .whero small, .twocol small) {
+  font: 600 0.75rem/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  color: #a4d3c5;
+}
+body .whero > small:first-child {
+  @apply inline-flex w-auto;
+  padding: 3px 10px;
+  @apply rounded-full bg-none bg-soft text-chosen;
+  letter-spacing: 0.06em;
+}
+body footer {
+  @apply text-detail;
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+html body :is(label, .fields label, label.levelFilter) {
+  @apply font-medium;
+}
+html body button,
+#ev .row span {
+  @apply font-semibold;
+}
+html body :is(button, #ev .row button, #entryPanel nav button, #profiles .pTabs button)[aria-pressed='true'],
+body #profiles #save {
+  @apply font-bold;
+}
+html body #guide .answers button span {
+  @apply font-medium;
+}
+main :is(section, .frame, #result, #cards),
+body :is(#wiki, #learn, #profiles) {
+  @apply rounded-panel;
+}
+body :is(button, select, input:not([type='checkbox']), textarea) {
+  @apply rounded-control;
+}
+body :is(#list article p span, .wchips span, .difficulty) {
+  @apply rounded-tag;
+}
+#entryPanel > nav {
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+}
+#entryPanel > section {
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+}
+main #notice {
+  border: 1px solid #6e5634;
+  @apply px-3.5 py-3;
+}
+main #notice.warn {
+  border-color: #80504a;
+}
+html:not(.highContrast) #guide .answers button:first-child:not(:hover) {
+  @apply bg-none bg-soft text-paper border-stroke;
+}
+html:not(.highContrast) #guide .answers button:first-child:not(:hover) span {
+  color: #eaf3f6;
+}
+@media (max-width: theme(--breakpoint-phone)) {
+  main section h2 {
+    font-size: 1.3125rem;
+  }
+  body :is(#wikiTitle, #learnTitle, #profileTitle) {
+    @apply text-heading;
+  }
+}
+/* Lecture des fiches */
+.readPara {
+  max-width: 40rem;
+  line-height: 1.68;
+  margin: 0 0 0.9rem;
+  @apply text-control text-muted;
+}
+.whero .readPara {
+  color: #d8e8e8;
+}
+.pitfalls .readPara {
+  color: #e6d9c8;
+}
+:is(#wiki, #learn) h3 {
+  margin-top: 1.15rem;
+  margin-bottom: 0.35rem;
+}
+:is(#wikiBody, #learnContent) .whero {
+  margin-bottom: 0.25rem;
+}
+#list .meta,
+#list .reason,
+.traitRow label,
+.obs small {
+  line-height: 1.55;
+  @apply text-body;
+}
+#traits > p:not([hidden]),
+#proofHelp,
+#baseline,
+#obsHint {
+  max-width: 40rem;
+  line-height: 1.62;
+}
+#list article > p.readPara {
+  margin: 0.5rem 0 0;
+  @apply text-muted;
+}
+/* Boutons du rail : icône et libellé centrés ensemble */
+/* Contrat : même carte que les autres panneaux */
+/* Outils du diagnostic : une couleur et une icône par action */
+#guide .guideTools {
+  @apply gap-2;
+  margin: 12px 0 0;
+  @apply pt-3;
+}
+#guide .guideTools button.link {
+  @apply flex items-center justify-start gap-2;
+  min-height: 2.75rem;
+  @apply px-2.5 py-2 border border-line bg-none bg-ink text-paper;
+  text-decoration: none;
+  @apply font-semibold;
+  line-height: 1.25;
+}
+#guide .guideTools button.link svg {
+  @apply w-4.5 h-4.5;
+  flex: none;
+}
+#guide .guideTools button[data-a='skip'] {
+  @apply text-muted;
+}
+#guide .guideTools button[data-action='learn'] {
+  @apply text-aux;
+  border-color: #3d6a60;
+  background: #132824;
+}
+#guide .guideTools button[data-action='traits'] {
+  color: #d5e8f6;
+  border-color: #3c5c72;
+  background: #122028;
+}
+#guide .guideTools button[data-action='retry'] {
+  @apply text-gold;
+  border-color: #6e5634;
+  background: #241c12;
+}
+#guide .guideTools button.link[data-action='undo'] {
+  @apply col-span-full justify-center text-center;
+  color: #ffc7bb;
+  border-color: #80504a;
+  background: #2a1818;
+}
+#guide .guideTools button.link:hover {
+  border-color: currentColor;
+}

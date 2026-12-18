@@ -25,7 +25,7 @@
   <a class="skipTo" href="#entryPanel">{$tr("App.aller_a_la_saisie")}</a><a class="skipTo" href="#result">
     {$tr("App.aller_au_diagnostic")}
   </a>
-  <div class="mast">
+  <div class="col-span-full min-w-0 max-wide:mb-(--gap)">
     <Header />
     <Tracker rows={view.rows} />
   </div>
@@ -84,7 +84,7 @@
       </svg><span id="jumpLabel">{$tr("App.fiches")}</span><b id="jumpCount"></b>
     </button>
   </div>
-  <div class="grid">
+  <div class="flex max-w-full flex-col gap-(--gap) dashboard:grid dashboard:grid-cols-2 dashboard:items-start wide:col-span-full wide:row-start-2 wide:grid-cols-subgrid">
     <div class="frame" id="entryPanel" tabindex="-1" role="region" aria-label="{$tr("App.saisie_des_indices")}">
       <h2>
         <svg
@@ -101,7 +101,7 @@
         <span id="progress" role="status"></span>
         <span id="total" role="status"></span>
       </h2>
-      <nav aria-label="{$tr("App.observations")}">
+      <nav class="mx-(--pad) grid grid-cols-2 gap-2 border-0 bg-surface p-0 shadow-none" aria-label="{$tr("App.observations")}">
         <button aria-pressed="true" data-panel="proof" aria-controls="proof">{$tr("App.preuves")}</button>
         <button aria-pressed="false" data-panel="traits" aria-controls="traits">
           {$tr("App.comportements")}

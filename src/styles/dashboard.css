@@ -1,0 +1,443 @@
+/* Cadre du carnet et commandes de partie */
+body main {
+  --pad: 18px;
+  --gap: 14px;
+}
+.sessionBar {
+  @apply relative;
+  background: #101e25;
+  @apply border border-frame;
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+}
+.sessionBar #matchTracker {
+  @apply grid grid-cols-[minmax(0,1fr)_auto] items-center m-0;
+  border: 0;
+  @apply bg-none bg-transparent;
+}
+.sessionBar .matchBody {
+  @apply col-span-full min-w-0;
+}
+.sessionBar #matchJump {
+  @apply flex bg-none bg-transparent;
+  border: 0;
+  @apply text-control w-fit min-h-16;
+  border-radius: 0 0 0 14px;
+  @apply px-5.5 py-2.5 gap-4;
+}
+.sessionTitle {
+  @apply inline-flex items-center;
+  gap: 9px;
+}
+.sessionBar .sessionTitle svg {
+  width: 21px;
+  height: 21px;
+  @apply text-aux;
+  flex: none;
+}
+.sessionBar #matchClock {
+  border-inline-start: 1px solid var(--color-stroke);
+  @apply ps-4;
+}
+#matchTracker[data-hunting] :is(#matchState, #matchClock) {
+  @apply text-amber;
+}
+.sessionBar .peerToolbar {
+  @apply items-center flex flex-nowrap m-0;
+  padding: 8px var(--pad) 8px 0;
+  border: 0;
+  @apply gap-2.5;
+}
+#peerBadge {
+  order: -1;
+  max-width: 13rem;
+  @apply text-detail;
+  line-height: 1.3;
+}
+#peerBadge:empty {
+  @apply hidden;
+}
+.sessionBar #matchTracker .peerToolbar button {
+  @apply grid;
+  place-items: center;
+  flex: none;
+  @apply min-w-11.5 min-h-11.5 m-0 p-0 rounded-card touch-manipulation;
+}
+.sessionBar .peerToolbar button svg {
+  @apply block w-5.5 h-5.5 pointer-events-none;
+}
+.sessionBar #openProfiles,
+.sessionBar #peerOpen {
+  @apply text-aux bg-none bg-button border-stroke;
+}
+.sessionBar #matchToggle {
+  @apply text-on bg-none bg-chosen border-chosen;
+}
+#matchTracker[data-running] #matchToggle {
+  @apply text-chosen bg-none bg-soft;
+}
+#matchTracker[data-running] .playIcon,
+#matchTracker:not([data-running]) .pauseIcon {
+  @apply hidden;
+}
+.sessionBar .peerToolbar button:hover {
+  @apply border-chosen brightness-115;
+}
+#matchTracker .matchQuick {
+  @apply grid grid-cols-2;
+}
+#matchTracker .matchQuick button {
+  line-height: 1.25;
+}
+#matchTracker .matchQuick button[aria-pressed='true'] {
+  @apply border-chosen bg-none bg-soft text-chosen;
+}
+#matchTracker #matchHunt {
+  border-color: #9e794e;
+  @apply text-amber;
+}
+#matchTracker[data-hunting] #matchHunt {
+  color: #20170d;
+}
+#matchTracker [data-match-action='delete'] {
+  @apply text-denied bg-none bg-transparent;
+  border-color: transparent;
+}
+#matchTracker [data-match-action='delete']:hover {
+  border-color: currentColor;
+}
+.matchJournalHead .matchCategory select {
+  @apply m-0;
+}
+#matchTracker #matchForm :is(input:not([type='checkbox']), select, textarea) {
+  @apply border-stroke bg-none bg-ink;
+}
+#matchTracker #matchForm :is(input, textarea)::placeholder,
+body dialog :is(input, textarea)::placeholder {
+  color: #a3b8c2;
+  opacity: 1;
+}
+body :is(button, input, select, textarea, summary, a):focus-visible {
+  @apply outline-2 outline-focus outline-offset-2;
+}
+body :is(button, input, select, textarea, summary) {
+  @apply scroll-my-3;
+}
+body :is(button, summary) {
+  @apply touch-manipulation;
+}
+body :is(dialog, #guide, #list article) {
+  @apply wrap-anywhere;
+}
+body dialog::backdrop {
+  background: #030a10c9;
+}
+body dialog :is(.whead, .pTop, .roomHeader) {
+  @apply border-b-line;
+}
+body dialog :is(.whead, .pTop, .roomHeader) button {
+  @apply min-h-11;
+}
+body dialog :is(#directory, .learnGrid) button {
+  @apply p-3.5 text-start;
+}
+body dialog :is(.readPara, .whero p) {
+  line-height: 1.6;
+}
+body main :is(#entryPanel, #result, #cards) {
+  box-shadow: none;
+}
+body main #entryPanel > section {
+  @apply pt-3;
+}
+html:not(.highContrast) body main #entryPanel > nav button[aria-pressed='true'] {
+  @apply bg-none bg-soft border-aux text-chosen;
+}
+html:not(.highContrast) body main #entryPanel > nav button[aria-pressed='false']:not(:hover) {
+  background: #16272f;
+  border: 1px solid #39505b;
+  @apply text-muted;
+}
+html body main #entryPanel > nav button {
+  @apply rounded-control text-body;
+  box-shadow: none;
+}
+body main #entryPanel > nav button[aria-pressed='false']:hover {
+  @apply text-paper bg-none bg-button;
+}
+body main :is(#entryPanel, #result, #cards) > h2 {
+  font-size: 1.22rem;
+  letter-spacing: -0.02em;
+  min-height: 1.75rem;
+  margin: 0 0 12px;
+}
+body main #entryPanel.frame > h2 {
+  margin-top: var(--pad);
+  margin-inline: var(--pad);
+}
+#entryPanel:has(> #proof[hidden]) #progress,
+#entryPanel:has(> #traits[hidden]) #total {
+  @apply hidden;
+}
+body main :is(#entryPanel, #result) > h2 {
+  @apply flex-wrap gap-y-1.5;
+}
+#entryPanel :is(#progress, #total),
+#result #count {
+  @apply ms-auto;
+  padding: 5px 11px;
+  @apply rounded-full bg-none bg-soft text-aux text-detail font-semibold;
+  line-height: 1.4;
+  letter-spacing: normal;
+  @apply tabular-nums;
+}
+body main :is(#guide, #list article) {
+  background: #16272f;
+  border-color: #39505b;
+}
+body main #guide {
+  @apply p-3.5 mb-0;
+}
+body main #guide h3 {
+  font-size: 1.075rem;
+}
+body main #guide p {
+  margin: 5px 0 12px;
+}
+body main #guide .guideTools {
+  margin-top: 9px;
+  @apply pt-2;
+}
+body main #guide .guideTools button.link {
+  @apply bg-none bg-transparent;
+  border-color: transparent;
+  @apply text-muted m-0 text-balance;
+}
+body main #guide .answers {
+  @apply items-stretch;
+  grid-auto-rows: 1fr;
+}
+body main #guide .answers button {
+  @apply flex flex-col justify-center items-center m-0;
+  line-height: 1.3;
+  @apply text-balance;
+}
+body main #guide .guideTools button.link:hover {
+  @apply bg-none bg-button text-chosen;
+}
+.diagnosticTools {
+  @apply mt-4.5 pt-4;
+  border-top: 1px solid var(--color-line);
+}
+body main #result #findRoom {
+  margin: 0 0 4px;
+  background: #15292d;
+  padding: 9px 13px;
+}
+body main #result #findRoom span {
+  @apply flex flex-wrap items-baseline;
+  gap: 2px 12px;
+}
+body main #result #roomLine {
+  @apply m-0 text-aux;
+}
+body main #result .levelFilter {
+  @apply m-0 min-h-11;
+}
+body main #result #notice:not(:empty) {
+  margin: 12px 0 0;
+  border-inline-start-width: 1px;
+}
+body main #cards #list {
+  @apply pe-1;
+}
+body main #list article strong {
+  font-size: 1.2rem;
+}
+body main #entryPanel #ev .row {
+  padding: 7px 0;
+  min-height: 59px;
+}
+body main #proofHelp:empty {
+  @apply hidden;
+}
+body main #proofHelp {
+  margin: 0 0 12px;
+  @apply text-muted;
+}
+#proofResult {
+  @apply hidden;
+}
+#huntDetails details {
+  @apply mx-0 my-2.5 px-3 py-2.5 border border-line rounded-card;
+}
+#huntDetails summary {
+  @apply font-semibold text-chosen cursor-pointer;
+}
+#huntDetails p, #huntTrends {
+  @apply text-detail;
+  line-height: 1.5;
+}
+#huntTrends {
+  @apply whitespace-pre-line rounded-control bg-soft px-3 py-2 text-chosen;
+}
+@media (min-width: theme(--breakpoint-wide)) {
+  main #entryPanel > section,
+  main #cards #list {
+    overscroll-behavior: auto;
+  }
+}
+@media (min-width: theme(--breakpoint-wide)) and (max-width: 99.999rem) {
+  body main #right {
+    @apply static h-auto;
+  }
+  body main #right > #result {
+    max-height: none;
+    @apply overflow-visible;
+  }
+  body main #right > #cards {
+    flex: auto;
+  }
+  body main #right > #cards #list {
+    max-height: 76dvh;
+  }
+}
+@media (width < theme(--breakpoint-dashboard)) {
+  body main {
+    --pad: 15px;
+    --gap: 12px;
+  }
+  body main #right {
+    @apply contents;
+  }
+  body main #result {
+    order: 0;
+  }
+  body main #proofResult {
+    @apply block w-full mt-2.5 bg-none bg-soft text-chosen;
+    border-color: #55887b;
+  }
+  body main #entryPanel {
+    @apply m-0;
+  }
+  html body #mobileNav :is(button, #jump) {
+    @apply text-caption;
+  }
+  body main :is(input:not([type='checkbox']), textarea, select),
+  body dialog :is(input:not([type='checkbox']), textarea, select) {
+    @apply text-control;
+  }
+}
+@media (max-width: 56rem) {
+  .sessionBar #matchTracker {
+    @apply grid-cols-1;
+  }
+  .sessionBar #matchJump {
+    @apply w-full min-h-13;
+    padding: 9px 15px;
+    @apply gap-2.5;
+  }
+  .sessionBar #matchClock {
+    @apply ms-auto p-0;
+    border: 0;
+  }
+  .sessionBar .peerToolbar {
+    @apply grid grid-cols-4;
+    padding: 0 var(--pad) 12px;
+    @apply gap-2;
+  }
+  .sessionBar #peerBadge {
+    @apply col-span-full;
+    order: 1;
+    max-width: none;
+    @apply text-center;
+  }
+}
+@media (max-width: 40rem) {
+  .sessionBar #matchJump {
+    @apply text-body;
+  }
+  .sessionBar #matchClock {
+    @apply text-control;
+  }
+  .sessionTitle {
+    @apply gap-1.5;
+  }
+  html body main #entryPanel > nav button {
+    @apply text-detail;
+  }
+  body main #entryPanel #ev .row {
+    @apply gap-1.5;
+  }
+  body main #entryPanel #ev .row span {
+    line-height: 1.3;
+  }
+  .matchFields {
+    @apply gap-3;
+  }
+  #matchTracker .matchRowActions button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 26rem) {
+  .sessionBar #matchJump {
+    @apply grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 3px 12px;
+    @apply text-start;
+  }
+  .sessionBar .sessionTitle {
+    grid-column: 1 / 3;
+  }
+  .sessionBar #matchClock {
+    @apply m-0;
+  }
+  .sessionBar .matchChevron {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+}
+@media (max-width: 23rem) {
+  .sessionTitle svg {
+    @apply hidden;
+  }
+  html body main #entryPanel > nav button {
+    font-size: 0.78rem;
+  }
+  html body main #entryPanel > nav:not(:has([hidden])) {
+    @apply gap-1;
+  }
+  html body main #entryPanel > nav button {
+    @apply min-w-0;
+    padding-inline: 1px;
+  }
+  html body #mobileNav :is(button, #jump) {
+    font-size: 0.65rem;
+    @apply px-0;
+  }
+  :root body #mobileNav {
+    gap: 1px;
+    @apply px-0.5;
+    grid-template-columns: 1fr 0.85fr 1.25fr 1fr;
+  }
+  #jumpCount {
+    @apply start-auto end-0;
+    width: max-content;
+    @apply whitespace-nowrap;
+    padding-inline: 3px;
+  }
+  body main #entryPanel #ev .row {
+    grid-template-columns: minmax(0, 1fr) repeat(2, 4.2rem);
+  }
+  body main #entryPanel #ev .row span {
+    grid-column: auto;
+    @apply wrap-anywhere;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body *,
+  html {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

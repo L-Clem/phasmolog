@@ -6,8 +6,12 @@
   ]);
 </script>
 
-<header>
-  <svg class="scene" viewBox="0 0 1100 220" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<header class="relative isolate overflow-hidden rounded-t-panel border border-frame bg-night
+  after:pointer-events-none after:absolute after:inset-0 after:-z-10 after:bg-scanlines after:opacity-55 forced-colors:after:hidden">
+  <svg
+    class="absolute top-0 -end-17 -z-20 aspect-[900/190] h-full w-auto max-w-none forced-colors:hidden
+      sm:-end-[8%] header:end-[clamp(18rem,50%_-_7rem,22rem)] header:mask-r-from-80%"
+    viewBox="0 0 1100 220" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <radialGradient id="fog" cx=".62" cy=".53" r=".55">
         <stop stop-color="#b6d6c6" /><stop offset=".35" stop-color="#5a8787" /><stop
@@ -252,17 +256,23 @@
       d="M0 0h1100v220H0Z"
     />
   </svg>
-  <div class="copy">
-    <div>
-      <h1>{$tr("Header.carnet_d_enquete")}</h1>
-      <small class="sub"><i></i> {$tr("Header.phasmophobia_version_0_21")}</small>
+  <div class="relative flex flex-wrap items-center justify-between gap-3.5 bg-linear-to-r from-night max-header:via-night/80 max-header:via-49% to-transparent to-90% px-4 py-4
+    sm:max-header:via-night/90 sm:max-header:via-27% sm:to-62% sm:px-6 sm:py-4.5 header:from-[14rem] header:to-[26rem]">
+    <div class="flex max-w-full flex-col gap-2">
+      <h1 class="m-0 font-sans text-title leading-[1.07] font-[720] tracking-[-0.035em] text-balance text-ivory text-shadow-title max-sm:text-title-small">{$tr("Header.carnet_d_enquete")}</h1>
+      <small class="order-first m-0 flex items-center gap-2 text-caption leading-[1.35] font-bold tracking-[0.12em] text-chosen uppercase max-sm:text-[0.65rem] max-sm:tracking-[0.07em]">
+        <i aria-hidden="true" class="me-6 h-3 w-1 shrink-0 rounded-[1px] bg-mint shadow-meter"></i> {$tr("Header.phasmophobia_version_0_21")}</small>
     </div>
-    <div class="wikiLinks" role="group" aria-labelledby="wikiLinksTitle">
-      <span id="wikiLinksTitle">{$tr("Header.wiki")}</span>
+    <div class="flex items-center gap-1.5 rounded-xl border border-stroke bg-night/95 p-1.5 max-header:w-full" role="group" aria-labelledby="wikiLinksTitle">
+      <span id="wikiLinksTitle" class="px-2 font-mono text-xs font-bold tracking-widest text-chosen uppercase max-compact:px-1">{$tr("Header.wiki")}</span>
       {#each wikiLinks as link}
-        <button id={link.id} type="button" aria-label={link.label + (" " + $tr("Header.wiki_2"))}
+        <button
+          class="flex min-h-11 items-center justify-center gap-2 rounded-control border border-stroke bg-button px-3 py-2 font-sans text-body font-semibold text-paper
+            hover:border-chosen hover:bg-soft hover:text-chosen focus-visible:border-chosen focus-visible:bg-soft focus-visible:text-chosen
+            max-header:flex-auto max-header:p-1.5 max-header:text-sm max-compact:flex-col max-compact:gap-1 max-compact:text-xs"
+          id={link.id} type="button" aria-label={link.label + (" " + $tr("Header.wiki_2"))}
           aria-haspopup="dialog" aria-controls={link.dialog}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          <svg class="text-aux" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
             <path d={link.icon} />
           </svg>
@@ -272,80 +282,3 @@
     </div>
   </div>
 </header>
-
-<style>
-  .copy {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 14px;
-  }
-  header .copy .wikiLinks {
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-    padding: 5px;
-    border: 1px solid var(--stroke);
-    border-radius: 12px;
-    background: #0b151af2;
-  }
-  #wikiLinksTitle {
-    padding: 0 8px;
-    font: 700 0.8rem var(--mono);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--chosen);
-  }
-  .wikiLinks :is(#openWiki, #learnHeader) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    min-height: 44px;
-    padding: 8px 12px;
-    font: 650 0.93rem var(--sans);
-    color: var(--paper);
-    background: var(--btn);
-    border: 1px solid var(--stroke);
-    border-radius: 8px;
-  }
-  .wikiLinks svg {
-    color: var(--aux);
-  }
-  .wikiLinks :is(#openWiki, #learnHeader):is(:hover, :focus-visible) {
-    background: var(--soft);
-    border-color: var(--chosen);
-    color: var(--chosen);
-  }
-  @media (width > 52rem) {
-    header svg.scene {
-      right: clamp(18rem, 50% - 7rem, 22rem);
-      mask-image: linear-gradient(to right, black 80%, transparent);
-    }
-    header .copy {
-      background: linear-gradient(to right, #0b141a 14rem, transparent 26rem);
-    }
-  }
-  @media (max-width: 52rem) {
-    header .copy .wikiLinks {
-      width: 100%;
-    }
-    .wikiLinks :is(#openWiki, #learnHeader) {
-      flex: 1 0 auto;
-      font-size: 0.87rem;
-      padding: 6px;
-    }
-  }
-  @media (max-width: 24rem) {
-    .wikiLinks :is(#openWiki, #learnHeader) {
-      flex-direction: column;
-      gap: 3px;
-      font-size: 0.8rem;
-    }
-    #wikiLinksTitle {
-      padding: 0 3px;
-    }
-  }
-</style>

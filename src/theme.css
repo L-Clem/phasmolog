@@ -1,0 +1,92 @@
+@theme static {
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+
+  --text-title: 2.45rem;
+  --text-title-small: 1.65rem;
+  --text-shadow-title: 0 3px 20px #0008;
+  --shadow-meter: 6px 0 #9cf0bf, 12px 0 #dcf094, 18px 0 #ffce75, 24px 0 #ef8775;
+  --background-image-scanlines: repeating-linear-gradient(0deg, #0002 0 1px, transparent 1px 4px);
+  --color-ivory: #f5f4e9;
+  --text-caption: 0.75rem;
+  --text-label: 0.8125rem;
+  --text-detail: 0.875rem;
+  --text-body: 0.9375rem;
+  --text-control: 1rem;
+  --text-heading: 1.375rem;
+
+  --color-frame: #42535a;
+  --color-canvas: #091115;
+  --color-haze: #14262d;
+  --color-night: #0b141a;
+  --color-ink: #0c1419;
+  --color-surface: #121c22;
+  --color-paper: #eef3ef;
+  --color-muted: #b7c8ce;
+  --color-stroke: #506570;
+  --color-line: #324650;
+  --color-button: #1a2931;
+  --color-soft: #183630;
+  --color-aux: #95e4cd;
+  --color-chosen: #a2f5cf;
+  --color-mint: var(--color-chosen);
+  --color-on: #09201a;
+  --color-denied: #ffae9f;
+  --color-offbg: #131c21;
+  --color-off: #97a9b0;
+  --color-focus: #ffda8b;
+  --color-placeholder: #baced8;
+  --color-amber: #ffcf85;
+  --color-gold: var(--color-amber);
+  --color-hint: #538d83;
+
+  --radius-tag: 5px;
+  --radius-control: 8px;
+  --radius-card: 11px;
+  --radius-panel: 14px;
+  --radius-dialog: 16px;
+  --spacing-control: 2.875rem;
+  --breakpoint-compact: 24rem;
+  --breakpoint-phone: 36rem;
+  --breakpoint-header: 52rem;
+  --breakpoint-dashboard: 62rem;
+  --breakpoint-wide: 75rem;
+  --breakpoint-studio: 100rem;
+
+  --animate-reveal: reveal 160ms ease-out;
+  @keyframes reveal {
+    from { opacity: 0.85; transform: perspective(60rem) translateZ(-0.75rem); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer theme {
+  @media (color-gamut: p3) {
+    @supports (color: color(display-p3 1 1 1)) {
+      :root { --color-chosen: color(display-p3 0.69 0.96 0.82); }
+    }
+  }
+
+  html.highContrast {
+    --color-canvas: #080e12;
+    --color-haze: #172c32;
+    --color-ink: #0b1419;
+    --color-surface: #101b21;
+    --color-paper: #f4f9fa;
+    --color-muted: #d0e0e5;
+    --color-stroke: #90acb8;
+    --color-line: #455e69;
+    --color-focus: #ffdc76;
+    --color-button: #152832;
+    --color-aux: #b3f5dd;
+    --color-soft: #203b3d;
+    --color-off: #c4d2da;
+    --color-offbg: #1c2933;
+    --color-chosen: #a2f5da;
+    --color-denied: #ffc7bb;
+    --color-on: #10252b;
+    --color-mint: #9aebca;
+    --color-gold: #ffce85;
+  }
+}
