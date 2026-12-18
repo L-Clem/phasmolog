@@ -5,6 +5,7 @@
 <dialog id="wiki" aria-labelledby="wikiTitle">
   <div class="whead">
     <div class="top">
+      <button id="wikiBack">{$tr("wiki.back")}</button>
       <h2 id="wikiTitle" tabindex="-1">{$tr("GhostDialog.wiki_des_entites")}</h2>
       <button id="wikiClose" aria-label="{$tr("GhostDialog.fermer_le_wiki_des_entites")}">
         <svg
@@ -19,9 +20,6 @@
           <path d="M6 6l12 12M6 18L18 6" />
         </svg>
       </button>
-    </div>
-    <div class="wtools">
-      <button id="wikiBack">{$tr("GhostDialog.retour")}</button><button id="wikiHome">{$tr("GhostDialog.les_30_fiches")}</button>
     </div>
   </div>
   <div id="wikiScroll">

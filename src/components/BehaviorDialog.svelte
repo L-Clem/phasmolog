@@ -5,6 +5,7 @@
 <dialog id="learn" aria-labelledby="learnTitle">
   <div class="whead">
     <div class="top">
+      <button id="learnBack">{$tr("wiki.back")}</button>
       <h2 id="learnTitle" tabindex="-1">{$tr("BehaviorDialog.wiki_des_comportements")}</h2>
       <button id="learnClose" aria-label="{$tr("BehaviorDialog.fermer_le_wiki_des_comportements")}">
         <svg
@@ -20,7 +21,6 @@
         </svg>
       </button>
     </div>
-    <div class="wtools"><button id="learnBack">{$tr("BehaviorDialog.index")}</button></div>
   </div>
   <div id="learnScroll">
     <div id="learnTools">

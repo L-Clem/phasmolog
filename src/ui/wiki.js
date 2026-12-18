@@ -94,7 +94,7 @@ export function setupWiki(context) {
       line(
         (both
           ? tr('wiki.preuves_restantes_qui_departagent_quota') + ' '
-          : tr('wiki.comparaison_theorique_hors_observations_quota') + ' ') + n,
+          : tr('wiki.comparaison_theorique_hors_observations_quota') + ' ') + n + '/3',
         exclusive(a, b),
         exclusive(b, a),
       ) +
@@ -141,7 +141,6 @@ export function setupWiki(context) {
   function wikiPage(t) {
     activeName = t;
     $('wikiBack').hidden = !t;
-    $('wikiHome').hidden = !t;
     $('wikiIndex').hidden = !!t;
     $('wikiBody').hidden = !t;
     $('wikiTitle').textContent = t ? ghostName(t) : tr('GhostDialog.wiki_des_entites');
@@ -165,46 +164,46 @@ export function setupWiki(context) {
         ((scopeFor(x, live).direct.includes(t) && canMark(x, live)) || seen.has(x.id)),
     );
     let selected = w.links.find((x) => viable.includes(x)) || viable.find((x) => x !== t) || links[0];
-    let proofLine =
-      (n === 0
-        ? tr('wiki.ce_contrat_n_affiche_aucune_preuve')
-        : n < 3
-          ? tr('contractEvidence', { count: n })
-          : tr('wiki.les_3_preuves_ordinaires_peuvent_apparaitre')) +
-      (t === 'Le Mimic' ? ' ' + tr('wiki.orbes_bonus_en_plus') : '') +
-      (remaining ? ' ' + proofText(remaining) : '');
+    const quota = n === 0 ? tr('wiki.ce_contrat_n_affiche_aucune_preuve')
+      : n < 3 ? tr('contractEvidence', { count: n }) : '';
+    const proofLine = [
+      quota,
+      t === 'Le Mimic' && quota ? tr('wiki.orbes_bonus_en_plus') : '',
+      remaining && (n || t === 'Le Mimic') && keys.some((k) => context.states[k])
+        ? proofText(remaining) : '',
+    ].filter(Boolean).join(' ');
+    const acceleration = t === 'Le Mimic' ? '' : fixed.includes(t)
+      ? tr('investigation.pas_d_acceleration_progressive_en_te')
+      : tr('investigation.peut_accelerer_en_te_voyant');
+    const possible = viable.includes(t);
+    const steps = w.test.split(/(?<=[.!?])\s+/);
     $('wikiBody').innerHTML =
-      '<div class="whero"><small>' +
-      (viable.includes(t) ? tr('wiki.encore_possible') : tr('wiki.ecartee_ici')) +
-      '</small><h2>' +
-      w.title +
-      ('</h2><small>' + tr('wiki.preuves_du_wiki') + '</small><div class="wchips">') +
-      tagList(clueList(t)) +
-      '</div>' +
-      plainRead(proofLine) +
-      ('<div class="twocol"><div><small>' + tr('wiki.vitesse_contrat') + '</small>') +
-      speedsFor(t) +
-      ('</div><div><small>' + tr('wiki.chasse_naturelle') + '</small>') +
-      threshold(t) +
-      '</div></div>' +
-      plainRead(
-        (female.includes(t) ? tr('wiki.feminin_seulement') : tr('wiki.homme_ou_femme')) +
-          ' ' +
-          (t === 'Le Mimic'
-            ? tr('wiki.vitesse_selon_imitation')
-            : fixed.includes(t)
-              ? tr('investigation.pas_d_acceleration_progressive_en_te')
-              : tr('investigation.peut_accelerer_en_te_voyant')),
-      ) +
-      ('</div><h3>' + tr('wiki.en_bref') + '</h3>') +
-      plainRead(w.how) +
-      ('<h3>' + tr('wiki.comment_verifier') + '</h3>') +
-      plainRead(w.test) +
-      ('<div class="pitfalls"><h3>' + tr('wiki.a_ne_pas_confondre') + '</h3>') +
-      plainRead(w.trap) +
-      '<div class="relatedEntities">' +
+      `<div class="ghostOverview">
+        <div class="ghostHeadline">
+          <h3>${w.title}</h3>
+          <span class="ghostStatus" data-possible="${possible}">${possible ? tr('wiki.encore_possible') : tr('wiki.ecartee_ici')}</span>
+        </div>
+        <dl class="ghostFacts">
+          <div class="ghostEvidence">
+            <dt>${tr('wiki.preuves_du_wiki')}</dt>
+            <dd class="wchips">${tagList(clueList(t))}</dd>
+            ${proofLine ? '<dd class="proofNote">' + proofLine + '</dd>' : ''}
+          </div>
+          <div><dt>${tr('wiki.vitesse_contrat')}</dt><dd>${speedsFor(t)}</dd></div>
+          <div><dt>${tr('wiki.chasse_naturelle')}</dt><dd>${threshold(t)}</dd></div>
+        </dl>
+        <p>${acceleration} ${female.includes(t) ? tr('wiki.feminin_seulement') : tr('wiki.homme_ou_femme')}</p>
+      </div>
+      <h3>${tr('wiki.comment_verifier')}</h3>
+      <ol class="fieldTest">${steps.map((step) => '<li>' + step + '</li>').join('')}</ol>
+      <h3>${tr('wiki.en_bref')}</h3>
+      <p>${w.how}</p>
+      <div class="pitfalls"><h3>${tr('wiki.a_ne_pas_confondre')}</h3>
+      <p>${w.trap}</p>
+      <div class="relatedEntities">` +
       w.links.map((u) => '<button data-entity="' + u + '">' + ghostName(u) + ' ↗</button>').join('') +
-      ('</div></div><h3>' + tr('wiki.tests_du_carnet') + '</h3><div class="wchecks">') +
+      ('</div></div><details id="wikiChecks"><summary>' + tr('wiki.tests_du_carnet') +
+        ' (' + applicable.length + ')</summary><div class="wchecks">') +
       (applicable.length
         ? ''
         : '<p class="readPara">' + tr('wiki.aucun_test_disponible_avec_ces_filtres') + '</p>') +
@@ -228,9 +227,9 @@ export function setupWiki(context) {
             ('">' + tr('wiki.guide_pas_a_pas') + '</button>'),
         )
         .join('') +
-      ('</div><h3>' +
+      ('</div></details><details id="wikiCompare"><summary>' +
         tr('wiki.comparer') +
-        '</h3><select aria-label="' +
+        '</summary><select aria-label="' +
         tr('compareGhost') +
         '" id="versus">') +
       links
@@ -248,7 +247,7 @@ export function setupWiki(context) {
         .join('') +
       '</select><div id="comparison">' +
       comp(t, selected) +
-      '</div>';
+      '</div></details>';
     $('versus').onchange = () => {
       $('comparison').innerHTML = comp(t, val('versus'));
     };
@@ -265,19 +264,17 @@ export function setupWiki(context) {
   $('openWiki').onclick = () => openWiki();
   $('wikiClose').onclick = () => dialog.close();
   $('wikiQuery').oninput = indexWiki;
-  $('wikiHome').onclick = () => {
-    backStack = [];
-    $('wikiQuery').value = '';
-    wikiPage('');
-  };
   $('wikiBack').onclick = () => {
     let entry = backStack.pop();
     wikiPage(entry?.name || '');
     if (entry?.other) {
+      $('wikiCompare').open = entry.compare;
+      $('wikiChecks').open = entry.checks;
       $('versus').value = entry.other;
       $('versus').onchange();
     }
     $('wikiScroll').scrollTop = entry?.scroll || 0;
+    dialog.scrollTop = entry?.scroll || 0;
   };
   $('wikiScroll').onclick = (e) => {
     let learnButton = e.target.closest('button[data-read]');
@@ -306,7 +303,9 @@ export function setupWiki(context) {
     backStack.push({
       name: activeName,
       other: activeName ? val('versus') : '',
-      scroll: $('wikiScroll').scrollTop,
+      compare: $('wikiCompare')?.open,
+      checks: $('wikiChecks')?.open,
+      scroll: $('wikiScroll').scrollTop + dialog.scrollTop,
     });
     wikiPage(b.dataset.entity);
     $('wikiBack').focus();
@@ -374,6 +373,7 @@ export function setupWiki(context) {
   function lessonIndex() {
     lessonId = '';
     $('learnBack').hidden = true;
+    $('learnTitle').hidden = false;
     $('learnTools').hidden = false;
     let r = activePicks(),
       cat = val('learnCat'),
@@ -429,6 +429,7 @@ export function setupWiki(context) {
     lessonId = id;
     $('learnTools').hidden = true;
     $('learnBack').hidden = false;
+    $('learnTitle').hidden = true;
     let relatedItems = checks
       .filter(
         (z) =>
@@ -486,7 +487,7 @@ export function setupWiki(context) {
     learn.showModal();
     if (id) {
       lessonPage(id);
-      moveFocus('learnTitle');
+      moveFocus('learnBack');
     } else moveFocus('learnSearch');
   }
   $('learnHeader').onclick = () => openLearn('', '');
