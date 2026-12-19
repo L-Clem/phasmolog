@@ -88,11 +88,13 @@ body:has(dialog[open]) { overflow: hidden; }
 dialog {
   @apply border border-stroke rounded-dialog bg-surface text-paper shadow-dialog;
   max-width: calc(100vw - 1.5rem);
-  overscroll-behavior: contain;
+}
+dialog, dialog :is(#wikiScroll, #learnScroll, #pBody, #roomScroll) {
+  overscroll-behavior: none;
 }
 dialog::backdrop { @apply bg-scrim backdrop-blur-xs; }
 dialog :is(.whead, .pTop, .roomHeader, .teamHeader) {
-  background: var(--heading-band);
+  background: var(--heading-band) var(--color-surface);
   @apply border-b border-line;
 }
 dialog :is(#wikiTitle,#learnTitle,#profileTitle,#roomHeading,#peerTitle,#playersTitle,#reviewTitle) {
@@ -103,6 +105,13 @@ dialog :is(.whead, .roomHeader, .teamHeader) {
   padding: var(--spacing-stack) var(--pad);
 }
 .teamHeader { margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) var(--spacing-inset); }
+dialog .teamHeader { @apply sticky z-10; top: calc(-1 * var(--pad)); }
+@media (max-height: 36rem) {
+  #profiles .pTop { @apply sticky top-0 z-10; }
+}
+@media (max-height: 30rem) {
+  #roomsDialog .roomHeader { @apply sticky top-0 z-10; }
+}
 #peerExchange :is(form,#peerOutput) {
   @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-inline;
 }

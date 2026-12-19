@@ -23,7 +23,6 @@
   max-height: calc(100dvh - 1.5rem);
   @apply p-(--pad) overflow-auto;
 }
-#playersDialog .teamHeader { @apply sticky z-10; top: calc(-1 * var(--pad)); }
 #playersDialog :is(input,select) { scroll-margin-block: 6rem; }
 .playerRow {
   @apply min-w-0 mx-0 my-3 rounded-card border border-line bg-raised px-3 pb-3;

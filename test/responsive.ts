@@ -79,6 +79,15 @@ async function directory(page, id) {
         const key=button.dataset.lesson || button.dataset.entity;
         button.click();
         const article=dialog.querySelector(id === 'learn' ? '#learnContent' : '#wikiBody');
+        const scroll=document.getElementById(id+'Scroll');
+        const header=dialog.querySelector('.whead');
+        const top=header.getBoundingClientRect().top;
+        scroll.scrollTop=scroll.scrollHeight;
+        dialog.scrollTop=dialog.scrollHeight;
+        if (dialog.scrollTop || header.getBoundingClientRect().top !== top ||
+            (CSS.supports('overscroll-behavior-y', 'none') &&
+              getComputedStyle(scroll).getPropertyValue('overscroll-behavior-y') !== 'none'))
+          failures.push(key+' scroll');
         if (!article?.offsetWidth || dialog.scrollWidth > dialog.clientWidth+2 ||
             !article.innerText.trim() || /(?:wiki|book|sign|ghost)\.[A-Za-z]+\./.test(article.innerText) ||
             [...dialog.querySelectorAll('button,summary,.whero')].some(el=>el.clientWidth && el.scrollWidth>el.clientWidth+2))

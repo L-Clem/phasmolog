@@ -424,7 +424,7 @@ textarea {
   box-shadow: 0 25px 80px #000b;
 }
 :is(#wiki, #learn)[open] {
-  @apply flex flex-col;
+  @apply flex flex-col overflow-hidden;
 }
 :is(#wiki, #learn)::backdrop {
   background: #020b10c9;
@@ -434,6 +434,7 @@ body:has(:is(#wiki, #learn)[open]) {
   @apply overflow-hidden;
 }
 .whead {
+  @apply shrink-0;
   background: #12272d;
   @apply px-5 py-3.5;
   border-bottom: 1px solid #385057;
@@ -449,8 +450,7 @@ body:has(:is(#wiki, #learn)[open]) {
   flex: 1;
 }
 :is(#wikiScroll, #learnScroll) {
-  @apply overflow-auto;
-  overscroll-behavior: contain;
+  @apply min-h-0 overflow-auto;
   @apply px-5 py-4.5;
 }
 #directory,

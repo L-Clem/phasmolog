@@ -288,7 +288,6 @@
   max-height: calc(100dvh - 1.5rem);
   @apply overflow-auto p-(--pad) wrap-anywhere;
 }
-#reviewDialog .teamHeader { @apply sticky z-10; top: calc(-1 * var(--pad)); }
 #reviewDialog :is(button,select,input) { scroll-margin-block: 5rem; }
 #reviewDialog button { @apply min-w-0 whitespace-normal wrap-anywhere; }
 #reviewRevision { @apply w-full max-w-full m-0; }

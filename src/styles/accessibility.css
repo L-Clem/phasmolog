@@ -318,17 +318,9 @@ body .moon {
   }
 }
 @media (max-width: 44rem), (max-height: 42rem) {
-  #profiles[open],
   #learn[open],
   #wiki[open] {
-    @apply block overflow-auto;
-    overscroll-behavior: contain;
     max-height: 94dvh;
-  }
-  #profiles #pBody,
-  #learnScroll,
-  #wikiScroll {
-    @apply overflow-visible;
   }
   #profiles .pSave {
     grid-template-columns: 1fr 1fr;
