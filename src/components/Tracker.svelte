@@ -1,4 +1,6 @@
 <script>
+  import EventFields from './EventFields.svelte';
+  import { types } from '../ui/events.js';
   import PlayerBar from './PlayerBar.svelte';
   import Feedback from './ui/Feedback.svelte';
   import SessionToolbar from './SessionToolbar.svelte';
@@ -9,7 +11,7 @@
   import { translate as tr } from '../i18n/index.js';
   import { matchTime } from '../domain/journal.js';
   import HuntPanel from './HuntPanel.svelte';
-  let { team, players, onsaveplayers, rows, clock, locked, expanded = $bindable(), newEvent, onselect,
+  let { team, entry, players, onsaveplayers, rows, clock, locked, expanded = $bindable(), newEvent, onselect,
     onteam, ontoggle, onsettings, onreset } = $props();
 </script>
 
@@ -41,6 +43,10 @@
                 {$tr('Tracker.' + key)}
               </Button>
             {/each}
+            <Button icon="plus" class="col-span-full whitespace-normal" data-match-new="note"
+              aria-pressed={newEvent === 'note'} onclick={event => onselect('note',event.currentTarget)}>
+              {$tr('events.add')}
+            </Button>
           </div>
           <form id="matchForm" hidden>
             <Title id="matchFormTitle" tabindex="-1">{$tr("Tracker.ajouter_un_evenement")}</Title>
@@ -108,6 +114,9 @@
             <label class="matchCheck" data-match-for="incense">
               <input type="checkbox" id="matchIncense" />{$tr("Tracker.encens_reussi_hors_chasse")}
             </label>
+            {#if entry}
+              {#key entry}<EventFields {entry} {players} />{/key}
+            {/if}
             <Feedback id="matchFormError" alert hidden />
             <div class="matchFormActions">
               <Button variant="confirm" icon="check" type="submit" id="matchSave">{$tr("ProfileDialog.enregistrer")}</Button>
@@ -130,6 +139,19 @@
                 </option><option value="sighting">{$tr("Tracker.apparitions")}</option><option value="incense">
                   {$tr("Tracker.encens")}
                 </option>
+                {#each [...types,'team','scene'] as key}
+                  <option value={key}>{$tr('events.'+key)}</option>
+                {/each}
+              </select>
+            </label>
+            <label class="matchCategory">
+              <span class="sr-only">{$tr('events.author')}</span>
+              <select id="matchAuthor">
+                <option value="">{$tr('events.all')}</option>
+                <option value="0">{$tr('events.anonymous')}</option>
+                {#each [1,2,3,4] as id}
+                  <option value={id}>{$tr('players.short')}{id} {players.members[id]?.name || ''}</option>
+                {/each}
               </select>
             </label>
           </div>
@@ -144,10 +166,12 @@
           <ol id="matchTimeline"
             class="relative m-0 mt-2 grid max-h-80 list-none grid-cols-[max-content_minmax(0,1fr)_auto] gap-x-3 overflow-auto p-0 @max-[31rem]:grid-cols-[max-content_minmax(0,1fr)] @max-[31rem]:gap-x-2" aria-label="{$tr("Tracker.historique_du_plus_recent_au_plus")}">
             {#each rows as { event, title, facts, labels } (event.id)}
-              <li class="matchItem col-span-full grid grid-cols-subgrid items-baseline gap-y-2 border-t border-line py-3" data-id={event.id} data-kind={event.kind}>
+              <li class="matchItem col-span-full grid grid-cols-subgrid items-baseline gap-y-2 border-t border-line py-3" data-id={event.id} data-kind={event.kind} data-fact={event.fact?.type}>
                 <time class="matchStamp" datetime="PT{event.at}S">{matchTime(event.at)}</time>
                 <div>
                   <strong>{title}</strong>
+                  {#if event.author}<span class="text-aux text-detail"> · {$tr('events.author')} {$tr('players.short')}{event.author}</span>{/if}
+                  {#if event.note}<p class="whitespace-pre-wrap">{event.note}</p>{/if}
                   {#if facts.length}<p>{facts.join(' · ')}</p>{/if}
                   {#if labels.length}<p>{labels.join(' · ')}</p>{:else if event.enabled}<p>
                       {$tr("Tracker.filtre_en_pause_contexte_insuffisant")}

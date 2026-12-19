@@ -61,3 +61,10 @@ Le parcours [responsive.cjs](../../test/responsive.cjs) lit la compilation Vite 
 - Utiliser les cartes et contrôles partagés dans `PlayerBar.svelte`. La grille de saisie passe de quatre à deux puis une colonne. Conserver les commandes de réorganisation accessibles au clavier.
 - Dans `TeamDialog.svelte`, associer sa propre place à un joueur disponible ou retirer le lien. Attendre la présence renvoyée par le salon avant d’afficher le changement.
 - Vérifier les vues `players`, `cards` et `presence` de la recette Playwright avec quatre fiches, des pseudonymes longs et une reconnexion.
+
+## Journal d’événements
+
+- Conserver les raccourcis de chasse et de relevé. Le bouton « Événement ou note » ouvre les champs complémentaires dans le formulaire de Suivi.
+- Afficher le texte complet du signe choisi pour un témoignage, y compris si le sélecteur tronque son libellé. Accepter une annotation partagée de 240 caractères au plus.
+- Réserver les filtres locaux de type et d’auteur à l’historique. Distinguer les commandes qui modifient le diagnostic et celles qui changent uniquement la vue.
+- Contrôler les vues Playwright `event` et `history`, le retour de focus et la correction concurrente en session.

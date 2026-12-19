@@ -83,6 +83,10 @@ function phase(e) {
   return 1;
 }
 
+export function compareEvents(a,b) {
+  return a.at - b.at || phase(a) - phase(b) || a.id - b.id;
+}
+
 export function eventLog(journal, until = Infinity, active = null) {
   const events = [];
   for (const e of Object.values(journal)) {
@@ -92,7 +96,7 @@ export function eventLog(journal, until = Infinity, active = null) {
     if (e.kind === 'hunt' && e.end !== null && e.end <= until)
       events.push({ id: e.id, at: e.end, kind: 'huntEnd', instant: e.at === e.end });
   }
-  events.sort((a,b) => a.at - b.at || phase(a) - phase(b) || a.id - b.id);
+  events.sort(compareEvents);
   const reports = new Map();
   for (const { fact, author } of events) {
     if (fact?.type !== 'witness') continue;

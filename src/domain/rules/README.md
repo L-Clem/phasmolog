@@ -97,6 +97,8 @@ e.recordFact(2, 10, { type: 'player', player: 2, status: 'alive', sanity: 60 }, 
 console.log(e.replayAt(60).ghostStates.current.Obambo)
 ```
 
+L’historique de l’interface utilise `compareEvents` en sens inverse sur le journal brut. Il inclut les notes libres. La projection `eventLog` écarte ces notes, insère les fins virtuelles et regroupe les témoignages par signe et occurrence avec dédoublonnage des auteurs. Les filtres de consultation sont locaux.
+
 `recordFact(id, seconde, fait, auteur?)` ajoute une note validée. Un doublon identique est sans effet. Réutiliser un identifiant avec un contenu différent est interdit lors de l’ajout. Corriger ou supprimer via `replace` ou `merge`. Le consommateur transmet les événements bruts. Le DAG reconstruit toutes les projections. L’horloge ne fait évoluer les états entre deux événements que sur requête explicite via `replayAt`. Ce rejeu renvoie les quatre projections temporelles, sans recalcul du diagnostic complet.
 
 | Type de fait | Champs et conventions |

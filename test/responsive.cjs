@@ -11,6 +11,10 @@ if (capture) mkdirSync('output/ui', { recursive: true });
 async function check(page, name) {
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
+    if (name.endsWith('-history') || name.endsWith('-event')) {
+      const selector = name.endsWith('-history') ? '.matchJournalHead' : '#matchForm';
+      await page.locator(selector).evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
+    }
     const problems = await page.evaluate(() => {
       const issues = [];
       const area = document.querySelector('dialog[open]') || document.body;
@@ -45,13 +49,18 @@ async function run(browser, locale) {
     return route.fulfill({ path });
   });
   const identities = {};
+  let relay;
+  const handshake = Promise.withResolvers();
   await page.routeWebSocket('**/api/room', socket => {
     socket.send(JSON.stringify({ kind: 'welcome', rulesVersion: '4.2', number: 1, code: 'K7MX42QW', token: 'a'.repeat(64) }));
+    relay = packet => socket.send(JSON.stringify(packet));
     const presence = () => socket.send(JSON.stringify({ kind: 'presence', online: [1,2], away: [3], identities }));
     presence();
     socket.onMessage(msg => {
       if (msg === 'ping') return socket.send('pong');
-      const {kind, name, player} = JSON.parse(msg);
+      const packet = JSON.parse(msg);
+      const {kind, name, player} = packet;
+      if (kind === 'state') handshake.resolve(packet.round);
       if (kind === 'identity') {
         identities[1] = {name, player};
         presence();
@@ -128,6 +137,60 @@ async function run(browser, locale) {
   await page.click('#playersSave');
   assert.equal((await facts()).at(-1).fact.status, 'dead');
   assert.equal(await page.locator('.playerCard[data-player="2"] .presence').count(), 1);
+  await page.click('[data-match-new=note]');
+  assert.equal(await page.inputValue('#eventAuthor'), '2');
+  await page.selectOption('#eventType','witness');
+  await page.selectOption('[name=eventValue]','shape');
+  await page.fill('[name=occurrence]','7');
+  await page.fill('#eventNote','A'.repeat(240));
+  await screen('event');
+  await page.fill('#eventNote',locale === 'fr-FR' ? 'Près du garage' : 'Near the garage');
+  await page.click('#matchSave');
+  await page.selectOption('#matchCategory','witness');
+  await page.selectOption('#matchAuthor','1');
+  await page.waitForSelector('#matchEmpty');
+  await page.selectOption('#matchAuthor','2');
+  await page.waitForSelector('[data-fact=witness]');
+  assert.equal(await page.locator('.matchItem').count(),1);
+  await screen('history');
+  const edit = '[data-fact=witness] [data-match-action=edit]';
+  await page.click(edit);
+  assert.equal(await page.inputValue('[name=eventValue]'),'shape');
+  await page.fill('#eventNote','Local');
+  const before = (await facts()).at(-1);
+  relay({kind:'hello',number:2,from:'guest',sent:Date.now()});
+  const round = await Promise.race([handshake.promise, page.waitForTimeout(4000)]);
+  assert.ok(Number.isInteger(round));
+  relay({kind:'edit',from:'guest',round,serial:1,changes:[
+    ['journal',String(before.id),before,{...before,note:'Remote'}],
+  ]});
+  await page.waitForSelector('.matchItem:has-text("Remote")');
+  await page.click('#matchSave');
+  await page.waitForSelector('#matchFormError');
+  assert.equal((await facts()).at(-1).note,'Remote');
+  await page.click('#matchCancel');
+  await page.click(edit);
+  await page.fill('#eventNote','Correction');
+  await page.click('#matchSave');
+  await page.waitForSelector('.matchItem:has-text("Correction")');
+  assert.equal((await facts()).at(-1).id,before.id);
+  page.once('dialog',dialog=>dialog.accept());
+  await page.click('[data-fact=witness] [data-match-action=delete]');
+  await page.waitForSelector('#matchEmpty');
+  await page.click('[data-match-new=note]');
+  await page.selectOption('#eventType','manifestation');
+  await page.fill('#matchAt','00:30');
+  await page.fill('[name=eventValue]','00:20');
+  await page.click('#matchSave');
+  await page.waitForSelector('#matchFormError');
+  await page.fill('[name=eventValue]','00:45');
+  await page.click('#matchSave');
+  await page.waitForSelector('[data-fact=manifestation]');
+  assert.equal((await facts()).at(-1).fact.until,45);
+  await page.click('[data-match-new=note]');
+  await page.fill('#eventNote','Test solo');
+  await page.click('#matchSave');
+  await page.waitForSelector('.matchItem:has-text("Test solo")');
   await page.click('[data-match-new=hunt]');
   await page.locator('#huntContext summary').focus();
   await page.keyboard.press('Enter');
@@ -143,6 +206,9 @@ async function run(browser, locale) {
   await page.reload();
   await page.waitForSelector('.playerCard[data-player="2"] .text-denied');
   assert.equal(await page.locator('.playerCard .presence').count(), 0);
+  await page.click('#matchJump');
+  await page.waitForSelector('.matchItem:has-text("Test solo")');
+  assert.equal(await page.locator('[data-fact=witness]').count(),0);
   assert.deepEqual(errors, []);
   await page.close();
   console.log(locale, sizes.length, 'viewports OK');

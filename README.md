@@ -34,6 +34,8 @@ On first use the app checks browser language preferences and defaults to French.
 4. Open **Favorite room** from **Results**. Choose rooms or areas from the list and add them one at a time. Compare readings across passes, then confirm the favorite room when you're sure.
 5. Start the session timer and log hunts, sightings, and sanity readings. When an entry offers **Use to filter**, select it to apply that observation to the candidate list.
 
+In the tracker, choose **Event or note** to log a timed event or a shared note. Filter history by type and author. For witness reports, select a player and reuse the incident number for the same observation. Reports do not change the observation checkboxes. Editing a timestamp replays the investigation.
+
 ### Share an investigation over WebSocket
 
 1. The host opens the team panel, creates a session and privately shares the eight-character code. Anyone with the code can join and edit the journal until the room fills or closes.

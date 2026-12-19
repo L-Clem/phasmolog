@@ -229,3 +229,18 @@
   letter-spacing: .15em;
   text-transform: uppercase;
 }
+
+.eventFields {
+  @apply grid gap-2.5 my-3 border-t border-line pt-3;
+  grid-template-columns: minmax(0,1fr);
+}
+.eventFields p { @apply m-0 text-muted text-detail; }
+.matchJournalHead .matchCategory { @apply min-w-0 max-w-full; }
+.matchJournalHead .matchCategory select { @apply max-w-full; }
+.matchItem > div { @apply min-w-0 wrap-anywhere; }
+.matchItem[data-fact] .matchStamp { @apply text-aux; }
+@container (width < 31rem) {
+  .matchJournalHead .matchCategory,
+  .matchJournalHead .matchCategory select { @apply w-full; }
+  #matchTimeline { max-height: min(60dvh, 30rem); }
+}

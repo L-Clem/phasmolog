@@ -1,4 +1,5 @@
 import { playerView, playerDraft, playerFacts, playerEntries } from '../src/ui/players.js';
+import { journalRecord, journalEntries, types, categoryOf } from '../src/ui/events.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
@@ -269,4 +270,58 @@ test('Les deux pairs convergent sur des profils et relevés indépendants', () =
     {type:'player',player:2,status:'alive',sanity:101},
     {type:'roster',players:[1,1]},
   ]) assert.throws(() => factEvent(2,1,fact),TypeError);
+});
+
+test('Journal 4.3, chaque saisie traverse le protocole et se rejoue sans dérive', () => {
+  const values = {
+    note:null, door:null, protection:'crucifix', blowout:'no', flameAttempt:null, object:'42',
+    manifestation:'01:04', witness:'shape', map:'large', age:'0', gallu:'enraged', imitation:'Démon',
+  };
+  assert.deepEqual(Object.keys(values),types);
+  const a = createEngine(), b = createEngine();
+  let id = 100;
+  for (const [type,value] of Object.entries(values)) {
+    const before = a.snapshot();
+    const entry = journalRecord({...event(++id,10,'note'),trigger:'unknown'},
+      {type,value,occurrence:'1',note:'test',author:2});
+    const after = a.snapshot();
+    after.journal[id] = entry;
+    a.replace(after);
+    assert.equal(b.merge(JSON.parse(JSON.stringify(a.diff(before)))).conflict,false);
+    compareNodes(a,b,type);
+    compareNodes(a,createEngine(after),type+' recalcul');
+    assert.equal(journalEntries(after.journal,type,'2')[0].id,id);
+    assert.equal(journalEntries(after.journal,type,'1').length,0);
+    if (type === 'note') {
+      assert.deepEqual(a.read('eventLog').events,[]);
+      assert.deepEqual(names(a),names(createEngine()));
+    }
+  }
+  assert.equal(a.read('eventLog').events.length,types.length-1);
+  assert.deepEqual(journalEntries(a.snapshot().journal,'','').map(categoryOf),[...types].reverse());
+  for (const [type,value] of [['manifestation','00:01'],['witness','shape'],['age','11'],['imitation','Le Mimic']])
+    assert.throws(() => journalRecord(event(1,10,'note'),{type,value,occurrence:1}),TypeError);
+});
+
+test('Plusieurs témoins, corrections concurrentes, suppression et restauration', () => {
+  const initial = newRound();
+  const report = {type:'witness',occurrence:7,sign:'shape'};
+  for (const id of [1,2,3]) initial.journal[id] = factEvent(id,10,report,id === 1 ? 1 : 2);
+  const host = createEngine(initial), guest = createEngine(initial);
+  assert.deepEqual(host.read('eventLog').reports,[{...report,authors:[1,2]}]);
+  assert.deepEqual(host.read('observations'),{});
+  const first = host.snapshot(), second = guest.snapshot();
+  first.journal[1].note = 'A';
+  second.journal[1].note = 'B';
+  host.replace(first);
+  guest.replace(second);
+  assert.equal(host.merge(guest.diff(initial)).conflict,true);
+  assert.equal(host.snapshot().journal[1].note,'A');
+  const removed = host.snapshot();
+  delete removed.journal[1];
+  host.replace(removed);
+  assert.deepEqual(host.read('eventLog').reports[0].authors,[2]);
+  assert.deepEqual(host.replayAt(9).eventLog.reports,[]);
+  host.replace(initial);
+  compareNodes(host,createEngine(initial),'restauration');
 });

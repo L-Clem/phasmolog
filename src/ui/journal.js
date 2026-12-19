@@ -13,6 +13,8 @@ import {
   matchValidEvent,
 } from '../domain/journal.js';
 import { playerView, playerFacts, playerEntries, nextEventId } from './players.js';
+import { journalEntries, factDetails, journalRecord } from './events.js';
+import { protocol } from '../domain/rules/contract.js';
 import { playerState } from '../domain/rules/players.js';
 
 export function setupJournal(context) {
@@ -156,7 +158,7 @@ export function setupJournal(context) {
       players: Array.from({ length: +val('huntCount') }, (_, i) => numberOrNull('huntPlayer' + (i + 1))),
     };
   }
-  function matchRow(event, test) {
+  function matchRow(event, test, reports) {
     const active = event.id === match.active;
     let title = matchKinds[event.kind],
       facts = [];
@@ -193,17 +195,20 @@ export function setupJournal(context) {
       facts.push(
         event.confirmed ? tr('journal.reussi_hors_chasse') : tr('journal.effet_ou_contexte_incertain'),
       );
-    return { event, title, facts, labels: test.labels };
+    if (event.fact) {
+      title = tr('events.' + event.fact.type);
+      facts = factDetails(event.fact, tr, reports);
+    }
+    return { event, title, facts, labels: test?.labels ?? [] };
   }
   function matchPaintJournal(result = read('timeline')) {
     const events = read('journal');
     const criteria = new Map(result.criteria.map(c => [c.id, c]));
-    const ordered = result.criteria.map(c => events[c.id]);
-    const category = val('matchCategory');
-    const shown = [...ordered].reverse().filter((event) => !category || event.kind === category);
-    view.rows = shown.map((e) => matchRow(e, criteria.get(e.id)));
+    const shown = journalEntries(events, val('matchCategory'), val('matchAuthor'));
+    const { reports } = read('eventLog');
+    view.rows = shown.map(e => matchRow(e, criteria.get(e.id), reports));
     $('matchEmpty').hidden = !!shown.length;
-    $('matchEmpty').textContent = ordered.length
+    $('matchEmpty').textContent = Object.keys(events).length
       ? tr('journal.aucun_evenement_de_ce_type')
       : tr('Tracker.demarre_le_chrono_puis_note_ta');
   }
@@ -283,15 +288,17 @@ export function setupJournal(context) {
     moveFocus('matchJump');
   }
   function matchEdit(kind, event = null, origin = null) {
-    matchEditor = event || { ...matchNewEvent(kind), id: null };
+    matchEditor = event ? structuredClone(event) : { ...matchNewEvent(kind), id: null };
+    view.entry = structuredClone(matchEditor);
+    flushSync();
     matchReturn = origin;
     const form = $('matchForm'),
       editing = !!event;
     form.hidden = false;
     form.dataset.kind = kind;
     $('matchFormTitle').textContent = editing
-      ? tr('journal.modifier') + ' ' + matchKinds[kind]
-      : kind === 'hunt'
+      ? tr('journal.modifier') + ' ' + (event.fact ? tr('events.'+event.fact.type) : matchKinds[kind])
+      : kind === 'note' ? tr('events.add') : kind === 'hunt'
         ? tr('journal.ajouter_une_chasse_passee')
         : tr('journal.ajouter') + ' ' + matchKinds[kind];
     for (const field of form.querySelectorAll('[data-match-for]')) {
@@ -320,6 +327,7 @@ export function setupJournal(context) {
     matchFormError('');
     matchSightingHelp();
     const firstField = {
+      note: editing ? 'matchAt' : 'eventType',
       sanity: 'matchSanity',
       hunt: 'matchAt',
       sighting: 'matchSighting',
@@ -331,6 +339,7 @@ export function setupJournal(context) {
   function matchClose(returnFocus = true) {
     $('matchForm').hidden = true;
     view.newEvent = null;
+    view.entry = null;
     matchEditor = null;
     if (returnFocus) (matchReturn?.isConnected ? matchReturn : $('matchJump')).focus({ preventScroll: true });
     matchReturn = null;
@@ -392,10 +401,12 @@ export function setupJournal(context) {
       matchAnnounce(tr('journal.debut_de_chasse_enregistre'));
     }
     if (val('matchCategory') && val('matchCategory') !== 'hunt') $('matchCategory').value = '';
+    $('matchAuthor').value = '';
     if (active) {
       expandTracker();
       const ended = match.events.find((e) => e.id === active.id);
       if (matchEditor?.id === active.id) {
+        matchEditor = structuredClone(ended);
         $('matchEnd').disabled = false;
         $('matchEnd').value = matchTime(ended.end);
       } else if (!matchEditor) matchEdit('hunt', ended, $('matchHunt'));
@@ -403,7 +414,7 @@ export function setupJournal(context) {
     draw();
   };
   $('matchSighting').onchange = matchSightingHelp;
-  $('matchCategory').onchange = () => matchPaintJournal();
+  $('matchAuthor').onchange = $('matchCategory').onchange = () => matchPaintJournal();
   $('matchCancel').onclick = () => matchClose();
   $('matchDiagnostic').onclick = matchOpen;
   $('matchSeeResult').onclick = () => moveFocus('result');
@@ -429,7 +440,8 @@ export function setupJournal(context) {
     const sanity = kind === 'sanity' || (kind === 'hunt' && value !== '') ? Number(value) : null;
     const old = match.events.find((e) => e.id === matchEditor.id);
     if (matchEditor.id && !old) return matchFormError(tr('journal.cet_evenement_a_ete_retire_de'));
-    const record = {
+    if (old && !protocol.peerEqual(old, matchEditor)) return matchFormError(tr('events.stale'));
+    let record = {
       ...(old || matchNewEvent(kind)),
       at,
       end,
@@ -453,16 +465,34 @@ export function setupJournal(context) {
       if (!matchValidEvent(record))
         return matchFormError(tr('controller.saisis_une_vitesse_positive_de_8'), $('speed'));
     }
+    const author = Number(val('eventAuthor')) || undefined;
+    record.note = val('eventNote').trim();
+    if (author) record.author = author;
+    else delete record.author;
+    if (kind === 'note') {
+      const fields = new FormData(event.currentTarget);
+      try {
+        record = journalRecord(record, {
+          type: fields.get('eventType'), value: fields.get('eventValue'),
+          occurrence: fields.get('occurrence'), author, note: record.note,
+        });
+      } catch {
+        return matchFormError(tr('events.invalid'));
+      }
+    }
+    if (!matchValidEvent(record) || record.note.length > 240) return matchFormError(tr('events.invalid'));
     matchPut(record);
-    if (val('matchCategory') && val('matchCategory') !== kind) $('matchCategory').value = '';
+    if (!journalEntries([record], val('matchCategory'), '').length) $('matchCategory').value = '';
+    if (val('matchAuthor') !== String(author ?? 0)) $('matchAuthor').value = '';
     matchClose();
     draw();
+    flushSync();
     const savedRow = $('matchTimeline').querySelector('[data-id="' + record.id + '"]');
     if (savedRow) $('matchTimeline').scrollTop = savedRow.offsetTop;
     matchAnnounce(
       (old ? tr('journal.mis_a_jour') : tr('journal.ajoute')) +
         ' · ' +
-        matchKinds[kind] +
+        (record.fact ? tr('events.'+record.fact.type) : matchKinds[kind]) +
         (' ' + tr('Tracker.a') + ' ') +
         matchTime(at),
     );
