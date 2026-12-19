@@ -131,7 +131,7 @@
 <tr><td>Réponse de l’hôte</td><td>L’invité retire les éditions acquittées et rejoue les éditions en attente. Un changement de manche vide cette file. Une manche antérieure est ignorée.</td></tr>
 </table>
 <h3>Limites d’exploitation</h3>
-<p>Les messages sont limités à 128 Kio par invité et 2 000 000 octets côté hôte. Une rupture ou une absence d’acquittement rend le carnet solo à l’invité. Les modifications en attente peuvent être perdues. Le rôle d’hôte reste fixe.</p>
+<p>Les messages sont limités à 128 Kio par invité et 2 000 000 octets côté hôte. Le salon répond automatiquement aux pings de 20 s. Après 45 s de silence ou une coupure, la place reste réservée 60 s. Un jeton en mémoire permet la reprise et la resynchronisation. En cas d’échec, l’invité retrouve son carnet solo. Les modifications en attente peuvent être perdues. Le rôle d’hôte reste fixe.</p>
 <p class="small">Références internes · worker/room.js · src/sync/session.js · src/sync/protocol.js</p>
 </main>
 <footer><span>APP · Phase 3</span><a href="#p1">Sommaire</a><span>05 / 07</span></footer>

@@ -38,9 +38,11 @@ On first use the app checks browser language preferences and defaults to French.
 
 1. The host opens the team panel, creates a session and privately shares the eight-character code. Anyone with the code can join and edit the journal until the room fills or closes.
 2. Up to three guests choose **Join**, enter the same code and wait for confirmation. No account is required.
-3. Keep the host tab open. Leaving or losing the connection restores the guest's own journal. The host keeps the shared investigation. To reconnect, join again using the active code.
+3. Keep the host tab open. The team panel lists connected players, reserved seats and open slots. Use **Leave** to release a seat immediately. Ending the session as host restores each guest's solo journal.
 
-The host validates edits and resolves conflicts. Cloudflare relays the messages over WebSocket. The relay can read their contents but does not store the investigation. An initial snapshot is followed by per-guest changes, with full snapshots for new rounds, conflicts or large changes. Closing the host ends the room.
+When switching networks, leave the tab open. Both guests and the host retry automatically after 1, 2, 4, 8 and then 15 seconds between attempts, for up to one minute. A private token held in tab memory restores the same seat. Reloading the page loses this token. After the host returns, guests receive a fresh snapshot and replay compatible pending edits from the same round.
+
+The host validates edits and resolves conflicts. Cloudflare relays the messages over WebSocket. The relay can read their contents but does not store the investigation. An initial snapshot is followed by per-guest changes, with full snapshots for new rounds, conflicts or large changes. If the host does not return before the reservation expires, the room closes.
 
 For local multiplayer, run `npx wrangler dev --local --port 8787` from the repository root. Open the Wrangler URL in separate browser profiles, or use the Vite development server with Wrangler running on port 8787. The static preview alone supports solo play.
 
@@ -105,9 +107,9 @@ npx wrangler deploy
 Verify **Workers Free** in the Cloudflare dashboard before deployment. Wrangler cannot select or enforce the account plan. The first deployment registers the SQLite-backed `Room` class. Do not remove the migration on later builds.
 
 - Wrangler builds `dist/`. The page, scripts, styles and translations use static asset delivery. Only `/api/room` explicitly runs the Worker first. No multiplayer requests are made on startup.
-- A room uses the WebSocket Hibernation API. Connection metadata lives on the sockets. No polling, periodic timer messages or journal writes are needed on the server.
+- A room uses the WebSocket Hibernation API. Browsers ping every 20 seconds. Automatic pong replies do not wake the object. One room alarm checks for 45 seconds of silence and expires temporary reservations after 60 seconds. Only the seat number, private token, connection ID and expiration are kept in SQLite during recovery. Alarms and storage operations count toward the free quotas.
 - Upgrade attempts are limited to 20 per IP per minute per Cloudflare location. Each guest can send up to 12 messages per second, the host up to 60. These limits reduce abuse but cannot prevent quota exhaustion.
-- If an upgrade fails, the user can continue in solo mode. A closed socket or missing acknowledgement after 15 seconds ends sharing. Unsynchronized edits can be lost. There is no automatic retry loop.
+- If an upgrade fails, the user can continue in solo mode. An interrupted established connection or a 15-second acknowledgement timeout starts bounded recovery. Unsent guest edits may be lost if recovery fails. Initial connection failures do not trigger retries.
 - To check fallback, block `/api/room` in the browser, reload the app and try to create a room. Verify that evidence selection and the session timer still work.
 
 See [Durable Objects quotas](https://developers.cloudflare.com/durable-objects/platform/pricing/) and [static asset billing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
@@ -121,3 +123,5 @@ See [Durable Objects quotas](https://developers.cloudflare.com/durable-objects/p
 - [ ] Create a logic matrix mapping evidence and behaviors to ghost filtering rules.
 - [x] Integrate Tailwind CSS.
 - [ ] Harden application security and test the app in Docker.
+- [ ] When finish multiplayer game delete the durable object associated with it.
+- [ ] Deactivate observability in the cloudflare project workers and durable objects.
