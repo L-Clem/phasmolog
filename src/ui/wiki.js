@@ -142,7 +142,6 @@ export function setupWiki(context) {
     const possible = viable.includes(t);
     const steps = w.test.split(/(?<=[.!?])\s+/);
     view.ghostPage = {
-      explanation: view.trace?.byName[t],
       name: t, title: w.title, possible, clues: clueList(t), proofLine, steps, history,
       speed: speedsFor(t), threshold: threshold(t), acceleration, how: w.how, trap: w.trap,
       sex: female.includes(t) ? tr('wiki.feminin_seulement') : tr('wiki.homme_ou_femme'),
@@ -216,7 +215,6 @@ export function setupWiki(context) {
       else moveFocus('result');
       return;
     }
-    if (e.target.closest('details')) return;
     let card = e.target.closest('article');
     if (card) openWiki(card.querySelector('[data-dismiss]').dataset.dismiss);
   };

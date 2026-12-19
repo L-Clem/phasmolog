@@ -282,21 +282,3 @@
 .stateGrid .stateWarning { @apply text-amber; }
 .stateGrid article > div { @apply mt-auto flex flex-wrap gap-1 pt-2; }
 .stateGrid article > div:empty { display: none; }
-
-#diagnosticTrace { @apply text-body wrap-anywhere; }
-#diagnosticTrace p, #guideImpact p { @apply text-detail text-muted my-2; }
-#diagnosticTrace .traceCause, .ghostOverview .traceCause,
-.traceConflict > strong { @apply text-amber; }
-.traceFlow { @apply list-none m-0 p-0; }
-.traceFlow .disclosure { @apply my-0 bg-raised; }
-.traceFlow summary, .traceStep { @apply flex items-center gap-2 min-w-0; }
-.traceStep { @apply px-3 py-2 text-muted; }
-.traceFlow b { @apply ms-auto font-mono text-mint; }
-.traceFlow li + li::before {
-  content: '↓';
-  @apply block ms-4 text-aux;
-}
-.traceItem, .traceFix, .traceLimits { @apply border-t border-line mt-2 pt-2 min-w-0; }
-.traceLimits select { @apply w-full min-w-0 max-w-full; }
-.traceItem button { @apply max-w-full whitespace-normal; }
-.traceConflict { @apply bg-raised rounded-card p-3; }

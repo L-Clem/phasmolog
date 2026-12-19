@@ -24,7 +24,7 @@ li {padding-left:1mm; margin-bottom:1.5mm}
 li::marker {color:var(--accent); font-weight:bold}
 .lead {font-size:12.4pt; line-height:1.4; color:var(--muted); margin:0 0 6mm}
 a {color:var(--accent); text-decoration:none}
-nav a {border-bottom:1px solid var(--rule); padding:1.9mm 0; font-weight:600}
+nav a {border-bottom:1px solid var(--rule); padding:2.5mm 0; font-weight:600}
 nav span {font:10pt Consolas, monospace}
 table {border-collapse:collapse; width:100%; margin:3mm 0 4mm; font-size:10pt; line-height:1.36; table-layout:fixed}
 td,th {padding:2.45mm 2.7mm; border-bottom:1px solid var(--rule); vertical-align:top; text-align:left; overflow-wrap:anywhere}

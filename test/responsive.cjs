@@ -15,15 +15,13 @@ async function check(page, name) {
       const selector = name.endsWith('-history') ? '.matchJournalHead' : '#matchForm';
       await page.locator(selector).evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
     }
-    if (name.endsWith('-trace') || name.endsWith('-fix'))
-      await page.locator('#diagnosticTrace').evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
     if (name.endsWith('-states'))
       await page.locator('#entityStates').evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
     const problems = await page.evaluate(() => {
       const issues = [];
       const area = document.querySelector('dialog[open]') || document.body;
       if (document.documentElement.scrollWidth > innerWidth) issues.push('page');
-      for (const el of [area, ...area.querySelectorAll('button, summary, form, #diagnosticTrace, .traceItem, .stateGrid, [data-entity-state], [role=group], .matchBody, .pPage, #roomScroll, #pBody, #wikiScroll, #learnScroll')]) {
+      for (const el of [area, ...area.querySelectorAll('button, summary, form, .stateGrid, [data-entity-state], [role=group], .matchBody, .pPage, #roomScroll, #pBody, #wikiScroll, #learnScroll')]) {
         if (!el.clientWidth || !el.getClientRects().length) continue;
         if (el.scrollWidth > el.clientWidth + 2)
           issues.push((el.id || el.textContent.trim().slice(0,20)) + ' +' + (el.scrollWidth-el.clientWidth));
@@ -79,19 +77,6 @@ async function run(browser, locale) {
   await page.click('[data-k=e][data-v="1"]');
   await page.waitForFunction(() => document.querySelectorAll('#list [data-dismiss]').length === 13);
   assert.ok(await page.locator('#list .proof-chip.yes').count());
-  await page.click('#diagnosticTrace > summary');
-  await page.click('[data-stage=evidencePool] summary');
-  assert.equal(await page.locator('[data-trace-ghost]').count(),17);
-  await page.locator('[data-trace-ghost]').first().click();
-  await page.waitForSelector('[data-wiki-cause]');
-  await page.keyboard.press('Escape');
-  await page.click('[data-stage=evidencePool] summary');
-  await page.selectOption('#traceObservation','Goryo');
-  await page.waitForSelector('.traceLimits:has-text("DOTS")');
-  await screen('trace');
-  await page.click('#diagnosticTrace > summary');
-  await page.locator('#list details summary').first().click();
-  assert.equal(await page.locator('#wiki[open]').count(),0);
   await page.click('[data-k=e][data-v="1"]');
   await page.click('[data-panel=traits]');
   await screen('traits');
@@ -303,26 +288,6 @@ async function run(browser, locale) {
   const paused = await page.innerText(countdown);
   await page.waitForTimeout(1100);
   assert.equal(await page.innerText(countdown),paused);
-  // Distinct peers can contribute a combination that a single UI would block.
-  const signs = ['Goryo','shape','Banshee'];
-  relay({kind:'edit',from:'guest',round,serial:6,
-    changes:signs.map(key=>['observations',key,null,true])});
-  await page.click('#diagnosticTrace > summary');
-  await page.click('#findCorrections');
-  await page.waitForSelector('[data-fix=observations]');
-  assert.equal(await page.locator('#list [data-dismiss]').count(),0);
-  // A concurrent edit must invalidate the preview even if the same conflict remains.
-  relay({kind:'edit',from:'guest',round,serial:7,
-    changes:[['exclusions','Esprit',null,true]]});
-  await page.waitForSelector('#findCorrections');
-  assert.equal(await page.locator('[data-fix]').count(),0);
-  await page.click('#findCorrections');
-  await page.waitForSelector('[data-fix=observations]');
-  await screen('fix');
-  await page.click('[data-fix=observations]');
-  await page.waitForSelector('#list [data-dismiss="Le Mimic"]');
-  assert.equal(await page.locator('#list [data-dismiss]').count(),1);
-  assert.equal(await page.locator('[data-fix]').count(),0);
   await page.reload();
   await page.waitForSelector('.playerCard[data-player="2"] .text-denied');
   assert.equal(await page.locator('.playerCard .presence').count(), 0);

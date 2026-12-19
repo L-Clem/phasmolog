@@ -26,12 +26,6 @@
   {:else}
     <p class="readPara meta">{$tr("GhostCard.aucun_test_precis_avec_ces_filtres")}</p>
   {/if}
-  {#if ghost.combinations.length}
-    <details class="disclosure">
-      <summary>{$tr('trace.combinations')} · {ghost.combinations.length}</summary>
-      {#each ghost.combinations as combination}<p>{combination}</p>{/each}
-    </details>
-  {/if}
   <div class="reason">{ghost.notes}</div>
   <div class="entityActions @container flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
     <Button
