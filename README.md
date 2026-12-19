@@ -103,6 +103,8 @@ For a quick manual check, start a fresh investigation with the default settings.
 
 ## Deploy to Cloudflare
 
+The Wrangler build uses `npx` to run a pinned Deno version, so Cloudflare only needs Node.js and npm preinstalled.
+
 After installing dependencies, run a dry run from the repository root to verify the configuration without publishing.
 
 ```sh

@@ -5,7 +5,7 @@ compatibility_date = "2026-12-16"
 # Use deno run -A npm:wrangler preview for non-production branches.
 
 [build]
-command = "deno install --frozen && deno task check && deno task build"
+command = 'npx --yes --package=deno@2.9.9 -c "deno install --frozen && deno task check && deno task build"'
 
 [assets]
 directory = "./dist"
