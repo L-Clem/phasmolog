@@ -1,6 +1,7 @@
 import { tr } from '../i18n/index.js';
 import { protocol } from '../domain/rules/contract.js';
-import { decode, endpoint, maxBytes, validCode, version } from './wire.js';
+import { maxBytes, validCode } from './wire.js';
+import { openLink } from './link.js';
 
 const { peerEqual, peerDiff, peerMerge, peerValidSnapshot } = protocol;
 
@@ -10,22 +11,26 @@ export function createSession({
 }) {
   const members = new Map();
   let socket = null, code = '', requested = '', joining = false, guest = false;
+  let link, number, roster = [], reconnecting = false, syncing = false;
   let confirmed = null;
   let local = null, baseline = null, offset = 0, round = 0, serial = 0, edits = [];
   let queued = false, sent = 0, waiting = 0, deadline;
 
   function peerRender() {
     render({
-      code, joining, guest, ready: !!local, busy: !!socket && !code,
-      members: [...members.values()].map(m => m.number),
+      code, joining, guest, ready: !!local, busy: !!link && !code, number, reconnecting, syncing, roster,
     });
   }
 
   function disconnect(failed = false) {
-    const old = socket;
+    link?.stop();
+    link = null;
+    number = null;
+    roster = [];
+    syncing = reconnecting = false;
     socket = null;
     clearTimeout(deadline);
-    old?.close();
+
     const saved = local;
     confirmed = local = baseline = null;
     offset = serial = waiting = sent = 0;
@@ -47,15 +52,19 @@ export function createSession({
   // A silent outage must not leave the UI claiming an edit was synchronized.
   function watch() {
     clearTimeout(deadline);
-    if (waiting || !code) deadline = setTimeout(() => disconnect(true), 15000);
+    if (waiting) deadline = setTimeout(() => link?.retry(), 15000);
   }
 
   function send(packet) {
     const text = JSON.stringify(packet);
     if (new TextEncoder().encode(text).length > (guest ? 128 * 1024 : maxBytes) ||
-        socket.bufferedAmount > maxBytes * 4) {
+        socket?.bufferedAmount > maxBytes * 4) {
       disconnect(true);
       peerSetStatus(tr('transport.le_carnet_est_trop_volumineux_pour'), true);
+      return false;
+    }
+    if (!socket || socket.readyState !== 1) {
+      link?.retry();
       return false;
     }
     socket.send(text);
@@ -78,10 +87,10 @@ export function createSession({
   function peerChanged() {
     if (queued || !(local || members.size)) return;
     queued = true;
-    const current = socket;
+    const current = link;
     queueMicrotask(() => {
       queued = false;
-      if (!current || current !== socket || !(local || members.size)) return;
+      if (!current || current !== link || !(local || members.size)) return;
       try {
         const next = peerSnapshot();
         const changes = baseline && peerDiff(baseline, next);
@@ -89,7 +98,8 @@ export function createSession({
         baseline = next;
         if (local) {
           const edit = { kind: 'edit', round, serial: ++serial, changes };
-          if (send(edit)) edits.push(edit);
+          edits.push(edit);
+          if (!reconnecting && !syncing) send(edit);
         } else broadcast(next);
       } catch {
         disconnect(true);
@@ -101,6 +111,8 @@ export function createSession({
     if (msg.kind !== 'state' || !Number.isSafeInteger(msg.round) || msg.round < 0)
       return disconnect(true);
     if (local && msg.round < round) return;
+    const refreshing = syncing && msg.sent === sent && !!sent;
+    if (syncing && !refreshing) return;
     if (msg.changes) {
       if (!confirmed || msg.round !== round) return disconnect(true);
       const merged = peerMerge(confirmed, msg.changes);
@@ -110,17 +122,23 @@ export function createSession({
       if (!peerValidSnapshot(msg.state)) return disconnect(true);
       confirmed = msg.state;
     }
+    if (refreshing && !Number.isSafeInteger(msg.time)) return disconnect(true);
     if (!local) {
-      if (msg.sent !== sent || !Number.isSafeInteger(msg.time)) return disconnect(true);
+      if (!refreshing) return disconnect(true);
       local = { ...saveLocal(), round };
       round = msg.round;
-      offset = Math.round((Date.now() + sent) / 2 - msg.time);
       code = requested;
       joining = false;
       waiting = 0;
       roundChanged(false);
-      peerSetStatus(tr('session.partie_synchronisee_en_quittant_tu_retrouveras'));
+    }
+    if (refreshing) {
+      offset = Math.round((Date.now() + sent) / 2 - msg.time);
+      syncing = false;
+      waiting = 0;
+      sent = 0;
       peerRender();
+      peerSetStatus(tr('session.partie_synchronisee_en_quittant_tu_retrouveras'));
     }
     if (msg.round !== round) {
       roundChanged(edits.length);
@@ -132,10 +150,26 @@ export function createSession({
       waiting = edits.length;
       watch();
     }
-    const next = edits.reduce((state, edit) => peerMerge(state, edit.changes).state, confirmed);
-    if (!baseline || !peerEqual(baseline, next)) peerApply(next);
+    let collision = msg.conflict;
+    let next = confirmed;
+    for (const edit of edits) {
+      const merged = peerMerge(next, edit.changes);
+      next = merged.state;
+      collision ||= merged.conflict;
+    }
+    if (refreshing || !baseline || !peerEqual(baseline, next)) peerApply(next);
+    if (refreshing && edits.length) {
+      // Rebase unsent changes and discard edits already present on the host.
+      const changes = peerDiff(confirmed, next);
+      edits = [];
+      if (changes.length) {
+        const edit = { kind: 'edit', round, serial: ++serial, changes };
+        edits.push(edit);
+        if (!send(edit)) return;
+      }
+    }
     baseline = peerSnapshot();
-    if (msg.conflict) {
+    if (collision) {
       peerSetStatus(tr('session.une_modification_concurrente_a_ete_conservee'), true);
       conflict();
     }
@@ -149,15 +183,13 @@ export function createSession({
     }
     if (msg.kind === 'left') {
       members.delete(msg.from);
-      peerRender();
       return;
     }
     if (msg.kind === 'hello') {
       const state = peerSnapshot();
       members.set(msg.from, { number: msg.number, last: 0, state, round });
       baseline = state;
-      if (send({ kind: 'state', to: msg.from, state, round, sent: msg.sent, time: Date.now() }))
-        peerRender();
+      send({ kind: 'state', to: msg.from, state, round, sent: msg.sent, time: Date.now() });
       return;
     }
     const member = members.get(msg.from);
@@ -174,53 +206,69 @@ export function createSession({
     broadcast(baseline, msg.from, msg.serial, merged.conflict);
   }
 
+  function presence(msg) {
+    roster = [1, 2, 3, 4].map(slot => ({
+      number: slot,
+      status: msg.online.includes(slot) ? 'connected' : msg.away.includes(slot) ? 'reconnecting' : 'available',
+    }));
+    if (guest && !msg.online.includes(1)) {
+      syncing = true;
+      waiting = sent = 0;
+      watch();
+      peerSetStatus(tr('online.waitHost'));
+    } else if (guest && (msg.resync || (syncing && !sent))) {
+      // A replacement host socket has no incremental history for the guests.
+      syncing = true;
+      sent = Date.now();
+      waiting = 0;
+      peerSetStatus(tr('online.syncing'));
+      send({ kind: 'hello', sent });
+    }
+    peerRender();
+  }
+
   function connect(invite) {
-    if (socket) return;
+    if (link) return;
     guest = !!invite;
     requested = invite || '';
     joining = guest;
     peerSetStatus(tr('online.connecting'));
-    try {
-      const url = new URL(endpoint, location.href);
-      url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const ws = new WebSocket(url, invite ? [version, invite] : [version]);
-      socket = ws;
-      watch();
-      peerRender();
-      ws.onclose = ws.onerror = () => { if (socket === ws) disconnect(true); };
-      ws.onmessage = event => {
-        if (socket !== ws) return;
-        try {
-          const msg = decode(event.data);
-          if (!msg) return disconnect(true);
-          if (msg.kind === 'welcome') {
-            if (!validCode(msg.code) || code || sent || (guest && msg.code !== invite))
-              return disconnect(true);
-            if (guest) {
-              sent = Date.now();
-              send({ kind: 'hello', sent });
-            } else {
-              code = msg.code;
-              watch();
-              peerSetStatus(tr('online.share'));
-              peerRender();
-              focus('peerCopy');
-            }
-          } else if (guest) receiveState(msg);
-          else receiveHost(msg);
-        } catch {
-          disconnect(true);
+    link = openLink(invite, {
+      welcome(ws, msg) {
+        socket = ws;
+        number = msg.number;
+        reconnecting = false;
+        syncing = guest;
+        if (!guest) {
+          code = msg.code;
+          peerSetStatus(tr('online.share'));
+          peerRender();
+          focus('peerCopy');
         }
-      };
-    } catch {
-      disconnect(true);
-    }
+      },
+      paused() {
+        socket = null;
+        waiting = sent = 0;
+        watch();
+        reconnecting = true;
+        members.clear();
+        peerSetStatus(tr('online.reconnecting'));
+        peerRender();
+      },
+      packet(msg) {
+        if (msg.kind === 'presence') presence(msg);
+        else if (guest) receiveState(msg);
+        else receiveHost(msg);
+      },
+      ended() { disconnect(true); },
+    });
+    peerRender();
   }
 
   return {
     invite() { connect(); },
     join() {
-      if (socket) return;
+      if (link) return;
       joining = true;
       clearInput();
       peerSetStatus('');
@@ -245,7 +293,7 @@ export function createSession({
     },
     peerChanged, peerRender,
     peerResetRound() {
-      if (!members.size) return;
+      if (!code || guest) return;
       round++;
       baseline = null;
     },
