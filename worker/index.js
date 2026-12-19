@@ -12,8 +12,9 @@ export default {
 
     // Keep room codes out of request URLs. Only the server can mint a room.
     const protocols = headers.get('Sec-WebSocket-Protocol')?.split(',').map(p => p.trim()) ?? [];
-    const [clientVersion, invite] = protocols;
-    if (clientVersion !== version || protocols.length > 2 || (invite !== undefined && !validCode(invite)))
+    const [clientVersion, invite, resume] = protocols;
+    if (clientVersion !== version || protocols.length > 3 ||
+        (resume !== undefined && !/^[a-f0-9]{64}$/.test(resume)) || (invite !== undefined && !validCode(invite)))
       return new Response(null, { status: 400 });
 
     const ip = headers.get('CF-Connecting-IP') || 'local';
@@ -24,6 +25,8 @@ export default {
     const internal = new URL(invite ? '/join' : '/create', url);
     const forwarded = new Headers(headers);
     forwarded.set('X-Room-Code', code);
+    // Never accept a client-supplied internal header.
+    forwarded.set('X-Resume', resume || '');
     return room.fetch(internal, { headers: forwarded });
   },
 };

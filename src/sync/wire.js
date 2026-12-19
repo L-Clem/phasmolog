@@ -1,5 +1,10 @@
 export const endpoint = '/api/room';
-export const version = 'phasmo.v1';
+export const version = 'phasmo.v2';
+export const ping = 'ping';
+export const pong = 'pong';
+export const heartbeatMs = 20_000;
+export const silenceMs = 45_000;
+export const graceMs = 60_000;
 export const maxBytes = 2_000_000;
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 

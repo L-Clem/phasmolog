@@ -1,31 +1,101 @@
-import { decode, version } from '../src/sync/wire.js';
+import { decode, version, ping, pong, silenceMs, graceMs } from '../src/sync/wire.js';
 
-// All membership and throttling state survives hibernation on the sockets.
-// The host keeps the journal. Nothing is written to the storage API.
+// Only disconnected seats need temporary storage. The journal lives on the host.
 export class Room {
   constructor(ctx) {
     this.ctx = ctx;
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(ping, pong));
   }
 
   active(tag) {
-    return this.ctx.getWebSockets(tag).filter(socket => socket.readyState === 1);
+    return this.ctx.getWebSockets(tag).filter(s => s.readyState === 1 && !s.deserializeAttachment().retired);
+  }
+
+  get reserved() {
+    return this.ctx.storage.kv.get('reserved') ?? [];
+  }
+
+  reserve(seats) {
+    if (seats.length) this.ctx.storage.kv.put('reserved', seats);
+    else this.ctx.storage.kv.delete('reserved');
+  }
+
+  lastSeen(socket) {
+    return Math.max(socket.deserializeAttachment().seen,
+      this.ctx.getWebSocketAutoResponseTimestamp(socket)?.getTime() ?? 0);
+  }
+
+  // One alarm per room, never one per player. Auto-pongs do not wake the object.
+  schedule() {
+    const next = Math.min(...this.active().map(s => this.lastSeen(s) + silenceMs),
+      ...this.reserved.map(seat => seat.expires));
+    if (Number.isFinite(next)) return this.ctx.storage.setAlarm(next);
+    return this.ctx.storage.deleteAlarm();
+  }
+
+  retire(socket, code = 4001) {
+    socket.serializeAttachment({ retired: true });
+    if (socket.readyState === 1) socket.close(code);
+  }
+
+  finish() {
+    for (const socket of this.active()) this.retire(socket, 4000);
+    this.reserve([]);
+    this.ctx.storage.deleteAlarm();
+  }
+
+  announce(resync = false) {
+    const sockets = this.active();
+    const online = sockets.map(s => s.deserializeAttachment().number);
+    const away = this.reserved.map(s => s.number);
+    const packet = JSON.stringify({ kind: 'presence', online, away, resync });
+    for (const socket of sockets) socket.send(packet);
+  }
+
+  expire() {
+    const seats = this.reserved;
+    const valid = seats.filter(s => s.expires > Date.now());
+    if (valid.length === seats.length) return;
+    if (seats.some(s => s.number === 1 && s.expires <= Date.now())) return this.finish();
+    this.reserve(valid);
+    this.announce();
+  }
+
+  alarm() {
+    this.expire();
+    for (const socket of this.active()) {
+      if (Date.now() - this.lastSeen(socket) >= silenceMs) this.depart(socket, false);
+    }
+    return this.schedule();
   }
 
   fetch(request) {
-    const { pathname } = new URL(request.url);
-    const hosting = pathname === '/create';
+    this.expire();
+    const hosting = new URL(request.url).pathname === '/create';
+    const resume = request.headers.get('X-Resume');
     const sockets = this.active();
-    if (hosting && sockets.length) return new Response(null, { status: 409 });
-    if (!hosting && !this.active('host').length) return new Response(null, { status: 404 });
-    const used = sockets.map(s => s.deserializeAttachment().number);
-    const number = hosting ? 1 : [2, 3, 4].find(n => !used.includes(n));
+    const seats = this.reserved;
+    const old = resume && sockets.find(s => s.deserializeAttachment().token === resume);
+    const seat = old ? old.deserializeAttachment() : resume && seats.find(s => s.token === resume);
+    if (resume && !seat) return new Response(null, { status: 403 });
+    if (hosting && (sockets.length || seats.length)) return new Response(null, { status: 409 });
+    if (!hosting && !seat && !this.active('host').length) return new Response(null, { status: 404 });
+
+    const used = [...sockets.map(s => s.deserializeAttachment().number), ...seats.map(s => s.number)];
+    const number = seat?.number ?? (hosting ? 1 : [2,3,4].find(n => !used.includes(n)));
     if (!number) return new Response(null, { status: 409 });
 
     const [client, socket] = Object.values(new WebSocketPair());
-    const id = crypto.randomUUID();
-    this.ctx.acceptWebSocket(socket, [hosting ? 'host' : 'guest', id]);
-    socket.serializeAttachment({ id, number, start: Date.now(), count: 0 });
-    socket.send(JSON.stringify({ kind: 'welcome', number, code: request.headers.get('X-Room-Code') }));
+    const id = seat?.id ?? crypto.randomUUID();
+    const token = seat?.token ?? (crypto.randomUUID() + crypto.randomUUID()).replaceAll('-', '');
+    if (old) this.retire(old, 4002);
+    else if (seat) this.reserve(seats.filter(s => s.id !== id));
+
+    this.ctx.acceptWebSocket(socket, [number === 1 ? 'host' : 'guest', id]);
+    socket.serializeAttachment({ id, token, number, seen: Date.now(), start: Date.now(), count: 0 });
+    socket.send(JSON.stringify({ kind: 'welcome', number, token, code: request.headers.get('X-Room-Code') }));
+    this.announce(number === 1);
+    this.schedule();
     return new Response(null, {
       status: 101, webSocket: client, headers: { 'Sec-WebSocket-Protocol': version },
     });
@@ -33,20 +103,22 @@ export class Room {
 
   webSocketMessage(socket, text) {
     const meta = socket.deserializeAttachment();
+    if (meta.retired) return;
     const host = meta.number === 1;
     const now = Date.now();
     if (now - meta.start >= 1000) {
       meta.start = now;
       meta.count = 0;
     }
-    if (++meta.count > (host ? 60 : 12)) return socket.close(1008, 'Rate limit');
+    if (++meta.count > (host ? 60 : 12)) return this.depart(socket, true);
+    meta.seen = now;
     socket.serializeAttachment(meta);
     const msg = decode(text, host ? undefined : 128 * 1024);
-    if (!msg) return socket.close(1008, 'Invalid message');
+    if (!msg || msg.kind === 'leave') return this.depart(socket, true);
 
     if (host) {
       if (msg.kind !== 'state' || typeof msg.to !== 'string' || !/^[a-f0-9-]{36}$/.test(msg.to))
-        return socket.close(1008, 'Invalid state');
+        return this.depart(socket, true);
       const target = this.active(msg.to)[0];
       if (target) target.send(text);
       socket.send('{"kind":"receipt"}');
@@ -54,30 +126,33 @@ export class Room {
     }
 
     const owner = this.active('host')[0];
-    if (!owner) return socket.close(1000, 'Room closed');
-    if (msg.kind === 'hello' && !meta.joined && Number.isSafeInteger(msg.sent)) {
+    if (!owner) return; // Pending edits are replayed after the host returns.
+    if (msg.kind === 'hello' && Number.isSafeInteger(msg.sent)) {
       meta.joined = true;
       socket.serializeAttachment(meta);
     } else if (msg.kind !== 'edit' || !meta.joined || !Array.isArray(msg.changes) ||
                !Number.isSafeInteger(msg.serial) || !Number.isSafeInteger(msg.round)) {
-      return socket.close(1008, 'Invalid edit');
+      return this.depart(socket, true);
     }
-    // Never trust a client-supplied identity.
     owner.send(JSON.stringify({ ...msg, from: meta.id, number: meta.number }));
   }
 
-  webSocketClose(socket) {
-    const { number, id } = socket.deserializeAttachment();
-    if (number === 1) {
-      for (const guest of this.active('guest')) guest.close(1000, 'Room closed');
-    } else {
-      this.active('host')[0]?.send(JSON.stringify({ kind: 'left', from: id }));
-    }
+  depart(socket, permanent) {
+    const { id, number, token, retired } = socket.deserializeAttachment();
+    if (retired) return;
+    this.retire(socket, permanent ? 4000 : 4001);
+    if (permanent && number === 1) return this.finish();
+    if (!permanent) this.reserve([...this.reserved, { id, number, token, expires: Date.now() + graceMs }]);
+    if (number !== 1) this.active('host')[0]?.send(JSON.stringify({ kind: 'left', from: id }));
+    this.announce();
+    this.schedule();
+  }
 
+  webSocketClose(socket, code) {
+    this.depart(socket, code === 1000 || code === 1001);
   }
 
   webSocketError(socket) {
-    socket.close(1011, 'Connection error');
-    this.webSocketClose(socket);
+    this.depart(socket, false);
   }
 }
