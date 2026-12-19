@@ -82,3 +82,11 @@ Le parcours [responsive.cjs](../../test/responsive.cjs) lit la compilation Vite 
 - Conserver les états inconnus, les hypothèses, les confirmations et les refus explicites dans le texte. Les vitesses correspondent au facteur de base de 100 %.
 - Masquer les raccourcis en consultation historique et les désactiver pendant une saisie. Seule la validation d’un formulaire modifie le journal.
 - Contrôler la vue Playwright `states` en français et en anglais, la pause du chrono et une correction distante sur une chasse sélectionnée.
+
+## Diagnostic explicable · 4.6
+
+Le volet DiagnosticTrace présente les cinq étapes dans une colonne. Déplier une étape permet de consulter les motifs puis la fiche détaillée. Le sélecteur d’observation conserve l’accès aux conditions indisponibles du mode courant. Les combinaisons des cartes et les conséquences proposées dans le guide se déplient sur place.
+
+Le contrôleur reconstruit les libellés depuis le moteur. Seule une proposition encore présente dans la prévisualisation peut être appliquée. En salon, le joueur est averti du partage. La sélection, le dépliage et la prévisualisation restent locaux.
+
+La recette responsive couvre les deux langues, le détail des éliminations, les dépendances, les combinaisons et un conflit reçu par WebSocket simulé. Une seconde édition distante doit effacer les propositions avant toute application.

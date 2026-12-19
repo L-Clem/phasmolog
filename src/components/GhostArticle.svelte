@@ -15,6 +15,7 @@
       {page.possible ? $tr('wiki.encore_possible') : $tr('wiki.ecartee_ici')}
     </span>
   </div>
+  {#if page.explanation}<p class="traceCause" data-wiki-cause>{page.explanation}</p>{/if}
   <dl class="ghostFacts">
     <div class="ghostEvidence">
       <dt>{$tr('wiki.preuves_du_wiki')}</dt>

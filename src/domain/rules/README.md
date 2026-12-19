@@ -137,3 +137,9 @@ Révision documentaire du 18 décembre 2026. La [mise à jour officielle 0.21.0.
 | Site | Comparaison des 81 observations une par une avec le modèle historique. Vérification du classement, des actions sur les preuves, des profils, des pièces et des échanges WebSocket sur des scénarios représentatifs. |
 
 Les faits structurés complètent le journal. Les formulaires dédiés restent à créer. Les machines du [Gallu](https://phasmophobia.wattle.wiki/wiki/Gallu), de l’[Onryo](https://phasmophobia.wattle.wiki/wiki/Onryo) et du [Thayé](https://phasmophobia.wattle.wiki/wiki/Thaye) dépendent des protections, souffles et niveaux rapportés. Les probabilités internes, les interactions physiques et les exceptions non représentées dans le catalogue ou le journal ne sont pas simulées. Les comparaisons au site ne constituent pas une validation indépendante de chacun des comportements en jeu.
+
+## Diagnostic explicable · 4.6
+
+Le nœud `diagnosticTrace` expose les motifs par entité, les preuves requises, l’impact direct des observations décisives et celui de la question du guide. Les motifs suivent la première étape éliminatoire. Le journal conserve aussi les rejets suspendus dans `timeline.rejected`.
+
+En cas de contradiction, `engine.corrections()` simule séparément chaque retrait individuel dans un moteur isolé. Chaque proposition contient `group`, `id` et les `names` compatibles après retrait. Le journal conserve les événements et désactive seulement leur filtre. Ces résultats dérivés ne sont ni persistés ni transmis.

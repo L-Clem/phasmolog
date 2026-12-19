@@ -460,7 +460,7 @@ export function createInvestigation(state, tr = translate) {
         signs.push(sign);
         labels.push(signCaption(sign));
       }
-      criteria.set(event.id, { context, signs, health, labels, spacing, hunt: event.kind === 'hunt' ? event : null });
+      criteria.set(event.id, { id:event.id, context, signs, health, labels, spacing, hunt: event.kind === 'hunt' ? event : null });
     }
     return criteria;
   }
@@ -472,16 +472,29 @@ export function createInvestigation(state, tr = translate) {
     );
     const comparison = compareHunts(hunts, mult(), mindEnabled(), tr);
     const signs = active.flatMap((test) => test.signs);
-    const filtered = signPool(pool, signs).filter((ghost) =>
-      comparison.allows(ghost.name) &&
-      active.every(test => {
+    const rejected = {};
+    const admitted = signPool(pool, signs);
+    for (const ghost of pool) {
+      if (admitted.some(g => g.name === ghost.name)) continue;
+      const cause = active.find(test => !signPool([ghost],test.signs).length);
+      rejected[ghost.name] = {kind:'sighting', id:cause?.id};
+    }
+    const filtered = admitted.filter(ghost => {
+      if (!comparison.allows(ghost.name)) {
+        rejected[ghost.name] = {kind:'speed'};
+        return false;
+      }
+      return active.every(test => {
         const profile = test.context?.[ghost.name];
-        if (test.hunt?.trigger === 'natural' && profile?.blocked) return false;
-        return !test.health || mindAllowed(ghost.name, test.health, test.hunt.observation, profile);
-      }),
-    );
+        const blocked = test.hunt?.trigger === 'natural' && profile?.blocked;
+        if (!blocked && (!test.health || mindAllowed(ghost.name, test.health, test.hunt.observation, profile)))
+          return true;
+        rejected[ghost.name] = {kind:blocked ? 'occupied' : 'sanity', id:test.hunt.id};
+        return false;
+      });
+    });
     return {
-      pool: filtered.length ? filtered : pool,
+      rejected, pool: filtered.length ? filtered : pool,
       active: active.length,
       paused: enabled.length - active.length,
       conflict: pool.length > 0 && !filtered.length,

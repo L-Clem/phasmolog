@@ -2,6 +2,7 @@
   import Counter from './components/ui/Counter.svelte';
   import Feedback from './components/ui/Feedback.svelte';
   import Button from './components/ui/Button.svelte';
+  import DiagnosticTrace from './components/DiagnosticTrace.svelte';
   import Guide from './components/Guide.svelte';
   import MobileNav from './components/MobileNav.svelte';
   import Title from './components/ui/Title.svelte';
@@ -26,7 +27,7 @@
     panel: 'proof', screen: 'base', guide: {}, directory: [], ghostPage: null, lesson: null, groups: [],
     rewardRows: [], rewardLeads: null, rooms: [], roomId: null, history: [], canUndo: false,
     signals: { checked: [], paused: [] }, favorite: { choices: [], id: 0 },
-    entityFrame: null, spatial: {}, trackerOpen: false, newEvent: null, entry: null,
+    trace: null, entityFrame: null, spatial: {}, trackerOpen: false, newEvent: null, entry: null,
     readings: [], hideExpert: false, clock: 'ready', locked: false,
     team: { roster: [] }, players: { members: {}, roster: null },
   });
@@ -85,6 +86,11 @@
           onrestore={(name) => controller.restore(name)} onuncheck={(id) => controller.uncheck(id)} />
         <Guide guide={view.guide} onanswer={(action) => controller.answer(action)} />
         <Feedback id="notice" />
+        {#if view.trace}
+          <DiagnosticTrace trace={view.trace} shared={!!view.team.code}
+            oninspect={name => controller.wiki.openWiki(name)} onlesson={id => controller.wiki.openLearn(id)}
+            onsuggest={() => controller.findCorrections()} onapply={item => controller.applyCorrection(item)} />
+        {/if}
         <div class="diagnosticTools">
           <Button variant="link" id="matchDiagnostic" type="button" aria-controls="matchTracker" hidden>
             {$tr("App.suivi_de_partie")}

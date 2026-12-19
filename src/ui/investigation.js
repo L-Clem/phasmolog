@@ -18,6 +18,7 @@ export function createInvestigationView(messages = {}) {
   const enabled = id => read('observation.' + id + '.enabled');
   return {
     sync, read, scopeFor, enabled,
+    corrections: () => engine.corrections(),
     replayAt: at => engine.replayAt(at),
     setScope: scope => engine.preferences({ scope: scope || 'live' }),
     replaceRooms: rooms => engine.replace({ ...engine.snapshot(), rooms }),

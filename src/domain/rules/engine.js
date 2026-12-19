@@ -1,3 +1,4 @@
+import { diagnosticTrace, corrections } from './diagnostic.js';
 import { createDag, resolve } from './dag.js';
 import { checks, data, keys, lookup } from '../catalog.js';
 import { createInvestigation } from '../investigation.js';
@@ -174,6 +175,9 @@ function definitions(messages) {
     );
   }
   const stages = ['evidencePool','roomPool','signPool','timeline','candidates'];
+  nodes.push(node('diagnosticTrace',
+    ['settings','activeProof','context','evidencePool','timeline','eliminations','guide','candidates'],
+    (o,p,...args) => diagnosticTrace(rulesFor(o,p),o,p,...args)));
   nodes.push(node('eliminations', stages, (...values) => {
     const remaining = values.map(v => new Set((v.pool ?? v).map(g => g.name)));
     return Object.fromEntries(data.map(([name]) => {
@@ -227,6 +231,15 @@ export function createEngine(snapshot = newRound(), round = 0, messages = {}) {
       const players = playerState(log), spatial = spatialContext(log, players);
       return { eventLog: log, playerState: players, spatialContext: spatial,
         ghostStates: ghostStates(log, players, spatial, dag.read('settings')) };
+    },
+    corrections() {
+      if (dag.read('candidates').length && !dag.read('timeline').conflict) return [];
+      const sandbox = createEngine(current,round,messages);
+      return corrections(current, trial => {
+        sandbox.replace(trial);
+        if (sandbox.read('timeline').conflict) return [];
+        return sandbox.read('candidates').map(g => g.name);
+      });
     },
     snapshot: () => structuredClone(current),
     diff: before => protocol.peerDiff(before, structuredClone(current)),

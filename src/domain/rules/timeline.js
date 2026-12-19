@@ -43,14 +43,19 @@ export function timeline(rules, pool, states) {
     cooldowns.push({ id, spacing });
   }
   const kind = name => ({ 'Démon': 'demon', Esprit: 'spirit', 'Le Mimic': 'mimic' })[name] ?? 'normal';
-  const allowed = pool.filter(g =>
-    tests.every(t => !t.blocked.includes(kind(g.name))) &&
-    cooldowns.every(t => t.spacing >= 20 && (g.name === 'Démon' ||
-      (g.name === 'Le Mimic' && states?.hunts[t.id]?.model !== 'blank'))));
+  const rejected = {};
+  const allowed = pool.filter(g => {
+    const incense = tests.find(t => t.blocked.includes(kind(g.name)));
+    const cooldown = cooldowns.find(t => t.spacing < 20 || !(g.name === 'Démon' ||
+      (g.name === 'Le Mimic' && states?.hunts[t.id]?.model !== 'blank')));
+    if (incense) rejected[g.name] = {kind:'incense',id:incense.id};
+    else if (cooldown) rejected[g.name] = {kind:'cooldown',id:cooldown.id};
+    return !incense && !cooldown;
+  });
   const result = rules.matchFilterPool(allowed, criteria);
   const conflict = result.conflict || (pool.length > 0 && !allowed.length);
   return {
-    ...result, tests, cooldowns, conflict, pool: conflict ? pool : result.pool,
+    ...result, rejected:{...rejected,...result.rejected}, tests, cooldowns, conflict, pool: conflict ? pool : result.pool,
     removed: conflict ? 0 : pool.length - result.pool.length,
     criteria: [...criteria].map(([id, c]) => ({
       id, signs: c.signs.map(s => s.id), health: c.health, spacing: c.spacing, labels: c.labels,

@@ -23,6 +23,12 @@
       {question.title}
     </h3>
     <p>{question.help}</p>
+    {#if question.affected?.length}
+      <details class="disclosure" id="guideImpact">
+        <summary>{$tr(question.key === 'sex' ? 'trace.ifMale' : 'trace.ifYes')} · {question.affected.length}</summary>
+        <p>{question.affected.map(name => $tr('ghost.'+name)).join(' · ')}</p>
+      </details>
+    {/if}
     <div class="answers">
       {#each question.buttons as [value, label, count]}
         <Button variant={value === 'yes' ? 'select' : 'neutral'} class="flex-col gap-1 px-2 whitespace-normal" data-q={question.key} data-a={value}

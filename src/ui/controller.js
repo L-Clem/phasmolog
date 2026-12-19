@@ -1,4 +1,5 @@
 import { tr, ghostName, locale, decimal, language } from '../i18n/index.js';
+import { diagnosticView, correctionLabel } from './diagnostic.js';
 import { setupWiki } from './wiki.js';
 import { setupRooms } from './rooms.js';
 import { setupJournal } from './journal.js';
@@ -220,6 +221,7 @@ export function start(view) {
       question: q && {
         key: q[0], title: q[1], help: q[2], buttons: q[3], lesson,
         difficulty: check && difficulty(check),
+        affected: view.trace.guide,
       },
       showTraits: !q && r.length > 1,
       hideExpert: view.hideExpert,
@@ -330,6 +332,31 @@ export function start(view) {
     return hint ? { label: hint.label, ...difficulty(hint) } : null;
   }
 
+  function findCorrections() {
+    view.trace.choices = rules.corrections().map(item => ({...item,label:correctionLabel(item,read)}));
+  }
+  function applyCorrection(item) {
+    // Every draw, including remote updates, invalidates the displayed previews.
+    if (!view.trace.choices?.includes(item)) return;
+    const {group,id} = item;
+    if (group === 'journal') {
+      const entry = journal.match.events.find(e => String(e.id) === id);
+      if (!entry?.enabled) return;
+      entry.enabled = false;
+      journal.matchSave();
+    } else if (group === 'proof') {
+      delete states[id];
+      delete held[id];
+    } else if (group === 'observations') {
+      seen.delete(id);
+      skip.delete('check:'+id);
+    } else if (group === 'exclusions') dismissedGhosts.delete(id);
+    else return;
+    trail.length = 0;
+    draw();
+    flushSync();
+    moveFocus('result');
+  }
   function draw(languageChanged = false) {
     syncRules(languageChanged);
     constraints();
@@ -343,6 +370,7 @@ export function start(view) {
       r = read('ranking'),
       hints = read('hints'),
       c = r.length;
+    view.trace = diagnosticView(read);
     journal.matchPaint(timelineResult, c);
     showEvidence(n, dismissedGhosts.size ? r : proofPool);
     renderSigns();
@@ -463,6 +491,7 @@ export function start(view) {
     view.cards = r.map((g) => ({
       name: g.name,
       marked: hints[g.name].marked,
+      combinations: g.options.map(v => v.map(k => E[k]).join(' + ')).filter(Boolean),
       info: isFriendly() ? [] : plainRead(g.info),
       hint: liveHint(hints[g.name].id),
       notes: g.notes.join(' · '),
@@ -1337,6 +1366,7 @@ export function start(view) {
   return {
     wiki,
     observe,
+    findCorrections, applyCorrection,
     answer,
     navigate,
     resetRound,
