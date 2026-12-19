@@ -35,7 +35,19 @@
       {team.guest ? $tr('TeamDialog.quitter_la_partie_partagee') : $tr('TeamDialog.arreter_le_partage')}
     </Button>
   </div>
-  <ul id="peerMembers" class="mb-0 ps-5" aria-label={$tr('TeamDialog.joueurs_connectes')} hidden={!team.members.length}>
-    {#each team.members as number}<li>{$tr('ProfileDialog.joueur')} {number} {$tr('TeamDialog.connecte')}</li>{/each}
+  <ul id="peerMembers" class="mb-0 mt-3 list-none p-0" aria-label={$tr('TeamDialog.joueurs_connectes')}
+    aria-live="polite" hidden={!team.code}>
+    {#each team.roster ?? [] as slot (slot.number)}
+      {@const status = team.reconnecting && slot.number === team.number ? 'reconnecting' : slot.status}
+      <li class="flex flex-wrap justify-between gap-2 py-1">
+        <span>
+          {slot.number === 1 ? $tr('online.host') : $tr('ProfileDialog.joueur') + ' ' + slot.number}
+          {#if slot.number === team.number} · {$tr('online.you')}{/if}
+        </span>
+        <span class:text-amber={status === 'reconnecting'} class:text-muted={status === 'available'}>
+          {$tr('online.' + status)}
+        </span>
+      </li>
+    {/each}
   </ul>
 </dialog>

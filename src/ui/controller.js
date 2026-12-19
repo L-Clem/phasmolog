@@ -1205,13 +1205,11 @@ export function start(view) {
     },
     render(team) {
       view.team = team;
-      $('peerBadge').textContent = team.ready
-        ? tr('controller.partie_synchronisee')
-        : team.members.length
-          ? team.members.length + 1 + (' ' + tr('controller.joueurs'))
-          : team.code
-            ? tr('online.host')
-            : '';
+      const count = team.roster.filter(slot => slot.status === 'connected').length;
+      $('peerBadge').textContent = team.reconnecting ? tr('online.reconnecting')
+        : team.syncing ? tr('online.syncing')
+        : team.code ? count + '/4 · ' + tr(team.guest ? 'controller.partie_synchronisee' : 'online.host')
+        : '';
     },
     focus(id) {
       flushSync();

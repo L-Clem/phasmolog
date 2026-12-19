@@ -26,7 +26,7 @@
     signals: { checked: [], paused: [] }, favorite: { choices: [], id: 0 },
     trackerOpen: false, newEvent: null,
     readings: [], hideExpert: false, clock: 'ready', locked: false,
-    team: { members: [], total: 0 },
+    team: { roster: [] },
   });
   const expertFilter = $derived({
     checked: view.hideExpert,
