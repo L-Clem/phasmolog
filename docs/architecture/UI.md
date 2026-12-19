@@ -1,0 +1,56 @@
+# Interface de Phasmolog
+
+Le carnet conserve sa bannière illustrée, ses panneaux sombres, ses icônes de preuve et sa navigation mobile. L’utilisateur doit pouvoir distinguer une saisie, une déduction et une alerte en lisant leur libellé, même sans couleurs.
+
+## Choisir un style
+
+Définir les valeurs partagées dans [theme.css](../../src/theme.css). La variante de contraste élevé et le rendu P3 y sont centralisés. Employer les utilitaires Tailwind issus du thème ou les propriétés CSS correspondantes.
+
+| Usage | Référence | Convention |
+| --- | --- | --- |
+| Fond et panneaux | canvas, surface, raised | Réserver la surface en relief au guide et aux cartes internes |
+| Texte | paper, muted, placeholder | Conserver les précisions lisibles en contraste élevé |
+| Sélection | chosen, on, soft, aux | Menthe sur fond sombre, texte sombre sur action pleine |
+| Attention | amber, gold | Reprise réseau ou point à vérifier, avec libellé |
+| Erreur | danger, danger-line, danger-ink | Conflit ou saisie refusée, avec message de correction |
+| Focus | focus | Contour visible au clavier, préservé en couleurs forcées |
+| Typographie | sans, mono | Titres et texte en sans sérif, temps et codes en chasse fixe |
+| Taille | caption, label, detail, body, control, subheading, section, heading | Réserver les petites tailles aux mentions courtes. Conserver 1 rem pour la saisie mobile |
+| Espace | inline, stack, inset, panel | 8, 12, 14 et 18 px à taille de texte standard |
+| Rayon | tag, control, card, panel, dialog | 5, 8, 11, 14 et 16 px |
+
+Dans [app.css](../../src/app.css), la couche `components` règle la disposition propre aux écrans. [system.css](../../src/styles/system.css) porte les règles transversales. La couche `controls` détaille les boutons. Les utilitaires règlent les écarts locaux. Vérifier les règles historiques de `accessibility.css` avant tout changement de focus.
+
+## Réutiliser les composants de src/components/ui
+
+- **Button** accepte `variant`, `size`, `selected`, `disabled` et `loading`. Employer `primary` pour l’action principale, `confirm` pour valider, `warning` pour attirer l’attention et `danger` pour quitter ou supprimer. Donner un libellé traduit aux actions réduites à une icône. La taille standard fait 44 px.
+- **Tag** affiche une preuve ou une indication de difficulté. Une preuve confirmée reçoit une coche. **Counter** annonce le résultat d’un calcul, par exemple le nombre de pistes compatibles.
+- **Feedback** conserve une région stable pour le contrôleur. Utiliser `alert` uniquement pour une erreur immédiate. Garder un texte explicite et localisé. Un message vide se replie.
+- **Disclosure** conserve le comportement natif de `details`. Le titre est fourni par le fragment `heading`. Garder les attributs `id` et `open` lorsque le contrôleur restaure une fiche. Vérifier Entrée, Espace et le retour du focus.
+- **DialogHeader**, **WikiDialog** et **CloseButton** composent les fenêtres. Lier chaque dialogue à son titre par `aria-labelledby`. Préserver la fermeture par Échap et le retour à l’action d’origine.
+
+```svelte
+<Disclosure id="huntContext">
+  {#snippet heading()}{$tr('HuntPanel.conditions_de_la_chasse')}{/snippet}
+  <!-- Champs existants de la chasse -->
+</Disclosure>
+```
+
+## Adapter la mise en page
+
+À moins de 62 rem, le tableau passe à une colonne. La navigation fixe réserve un dégagement sous le dernier contrôle. À moins de 36 rem, empiler la commande et le sélecteur de pièce ou de code. Sur ordinateur, conserver les colonnes du tableau et les limites de défilement existantes. Vérifier le format paysage avec le clavier de navigation.
+
+Le salon utilise les valeurs `connected`, `reconnecting` et `available` de la session WebSocket. Un point plein, un point ambre et un cercle vide accompagnent les textes localisés. Les modifications de présentation et l’ouverture des volets restent locales. La présence réseau ne change aucun état de joueur dans le moteur.
+
+## Recette reproductible
+
+Après `npm ci`, lancer les tests Node et le parcours facultatif Chromium. Playwright est une dépendance locale de vérification. Il reste hors du paquet livré.
+
+```sh
+npm test
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+npm run test:ui -- --screenshots
+```
+
+Le parcours [responsive.cjs](../../test/responsive.cjs) lit la compilation Vite et simule le salon sans joindre Cloudflare. Il vérifie les vues française et anglaise à 320, 390, 768, 844, 992, 1 280 et 1 680 px, les débordements horizontaux, les changements de preuve, la navigation, les fenêtres, les présences, la reprise et le focus clavier. Les captures à 390 et 1 280 px sont enregistrées dans `output/ui/` pour revue visuelle. Elles ne constituent pas une comparaison automatique pixel par pixel.

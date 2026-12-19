@@ -1,8 +1,4 @@
 /* Cadre du carnet et commandes de partie */
-body main {
-  --pad: 18px;
-  --gap: 14px;
-}
 .sessionBar {
   @apply relative;
   background: #101e25;
@@ -86,12 +82,6 @@ body :is(button, summary) {
 body :is(dialog, #guide, #list article) {
   @apply wrap-anywhere;
 }
-body dialog::backdrop {
-  background: #030a10c9;
-}
-body dialog :is(.whead, .pTop, .roomHeader) {
-  @apply border-b-line;
-}
 body dialog :is(.whead, .pTop, .roomHeader) button {
   @apply min-h-11;
 }
@@ -108,7 +98,7 @@ body main #entryPanel > section {
   @apply pt-3;
 }
 body main :is(#entryPanel, #result, #cards) > h2 {
-  font-size: 1.22rem;
+  font-size: var(--text-section);
   letter-spacing: -0.02em;
   min-height: 1.75rem;
   margin: 0 0 12px;
@@ -124,24 +114,11 @@ body main #entryPanel.frame > h2 {
 body main :is(#entryPanel, #result) > h2 {
   @apply flex-wrap gap-y-1.5;
 }
-#entryPanel :is(#progress, #total),
-#result #count {
-  @apply ms-auto;
-  padding: 5px 11px;
-  @apply rounded-full bg-none bg-soft text-aux text-detail font-semibold;
-  line-height: 1.4;
-  letter-spacing: normal;
-  @apply tabular-nums;
-}
-body main :is(#guide, #list article) {
-  background: #16272f;
-  border-color: #39505b;
-}
 body main #guide {
   @apply p-3.5 mb-0;
 }
 body main #guide h3 {
-  font-size: 1.075rem;
+  font-size: var(--text-subheading);
 }
 body main #guide p {
   margin: 5px 0 12px;
@@ -174,10 +151,6 @@ body main #result #roomLine {
 body main #result .levelFilter {
   @apply m-0 min-h-11;
 }
-body main #result #notice:not(:empty) {
-  margin: 12px 0 0;
-  border-inline-start-width: 1px;
-}
 body main #cards #list {
   @apply pe-1;
 }
@@ -197,12 +170,6 @@ body main #proofHelp {
 }
 #proofResult {
   @apply hidden;
-}
-#huntDetails details {
-  @apply mx-0 my-2.5 px-3 py-2.5 border border-line rounded-card;
-}
-#huntDetails summary {
-  @apply font-semibold text-chosen cursor-pointer;
 }
 #huntDetails p, #huntTrends {
   @apply text-detail;
@@ -233,10 +200,6 @@ body main #proofHelp {
   }
 }
 @media (width < theme(--breakpoint-dashboard)) {
-  body main {
-    --pad: 15px;
-    --gap: 12px;
-  }
   body main #right {
     @apply contents;
   }

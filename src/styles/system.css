@@ -1,0 +1,143 @@
+/* Contrats visuels communs. La géométrie propre à chaque écran reste dans components. */
+:root {
+  --pad: var(--spacing-panel);
+  --gap: var(--spacing-inset);
+  --heading-band: linear-gradient(115deg, var(--color-soft), var(--color-haze) 70%);
+}
+body { @apply font-sans text-paper; }
+:where(#roomsDialog, #profiles, #guide, #wiki, #learn) h3 {
+  @apply font-sans text-subheading font-semibold text-paper leading-snug;
+}
+:is(#roomWinner, .ghostHeadline h3) { @apply text-section font-bold; }
+:where(.fields, .matchFields) label { @apply font-sans text-body font-medium text-muted; }
+.proof-chip {
+  @apply max-w-full rounded-tag border border-line bg-ink px-2 py-1 font-sans text-detail
+    font-medium leading-snug text-paper wrap-anywhere;
+}
+.proof-chip.yes { @apply bg-soft border-hint text-mint; }
+:where(#entryPanel, #cards, #result, .sessionBar) {
+  @apply border-line rounded-panel bg-surface;
+}
+.sessionBar {
+  @apply rounded-t-none;
+}
+:where(#guide, #list article, .whero, #comparison, .roomReport, .matchItem) {
+  @apply rounded-card;
+}
+:where(#guide, #list article, .whero, #comparison, .roomReport) {
+  @apply bg-raised border-raised-line;
+}
+:where(#entryPanel, #result, #cards) > h2 {
+  @apply font-sans text-section font-bold tracking-tight text-paper;
+}
+.counter {
+  @apply ms-auto min-w-0 max-w-full rounded-full bg-soft px-2.5 py-1 font-sans text-detail
+    font-semibold leading-snug tracking-normal text-aux tabular-nums wrap-anywhere;
+}
+.counter:empty, [data-feedback]:empty { display: none; }
+[data-feedback]:not(:empty) {
+  @apply my-3 rounded-control border border-line bg-haze px-3 py-2 text-detail text-paper leading-normal wrap-anywhere;
+}
+:is(#notice, #levelNote):not(:empty) {
+  @apply bg-amber/10 border-amber/45 text-amber;
+}
+[data-feedback]:is(.warn, [role=alert], [data-error]):not(:empty) {
+  @apply border-danger-line bg-danger text-danger-ink;
+}
+
+/* Conserver les commandes natives, y compris les sélecteurs de date et nombre. */
+:where(select, textarea, input:not([type=checkbox],[type=radio],[type=file],[type=hidden])) {
+  @apply min-w-0 max-w-full rounded-control border border-field-line bg-ink px-3 py-2
+    font-sans text-body font-medium leading-snug text-paper;
+  height: auto;
+  min-height: var(--spacing-control);
+}
+textarea { min-height: 6rem; }
+:where(input,textarea)::placeholder { @apply text-placeholder opacity-100; }
+:where(input,select,textarea):not(:disabled):hover { @apply border-aux; }
+:where(input,select,textarea):disabled { @apply cursor-not-allowed bg-offbg text-off opacity-100; }
+:where(input,select,textarea):is(:user-invalid,[aria-invalid=true]) { @apply border-denied; }
+input[type=checkbox] { @apply size-5 shrink-0 accent-chosen cursor-pointer; }
+input[type=checkbox]:disabled { @apply cursor-not-allowed; }
+:where(input,select,textarea,summary,a,button,[tabindex]):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.disclosure {
+  @apply min-w-0 rounded-card border border-line bg-ink/40 px-3 my-3;
+}
+.disclosure > summary {
+  @apply flex items-center justify-between gap-3 min-h-action py-2 m-0 list-none
+    text-body font-semibold text-aux leading-snug wrap-anywhere;
+}
+.disclosure > summary::-webkit-details-marker { display: none; }
+.disclosure > summary::after {
+  content: '';
+  @apply size-2 shrink-0 me-1 motion-safe:transition-transform;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-1px,-1px);
+}
+.disclosure[open] { @apply pb-3 border-raised-line; }
+.disclosure[open] > summary { @apply mb-2 border-b border-line text-mint; }
+.disclosure[open] > summary::after { transform: rotate(225deg); }
+.disclosure > summary:hover { @apply text-paper; }
+
+/* Les cinq dialogues partagent le même cadre, indépendamment de leur disposition. */
+body:has(dialog[open]) { overflow: hidden; }
+dialog {
+  @apply border border-stroke rounded-dialog bg-surface text-paper shadow-dialog;
+  max-width: calc(100vw - 1.5rem);
+  overscroll-behavior: contain;
+}
+dialog::backdrop { @apply bg-scrim backdrop-blur-xs; }
+dialog :is(.whead, .pTop, .roomHeader, .teamHeader) {
+  background: var(--heading-band);
+  @apply border-b border-line;
+}
+dialog :is(#wikiTitle,#learnTitle,#profileTitle,#roomHeading,#peerTitle) {
+  @apply m-0 font-sans font-bold tracking-tight text-paper leading-tight wrap-anywhere;
+  font-size: clamp(1.125rem, 1rem + 0.6vw, var(--text-heading));
+}
+dialog :is(.whead, .roomHeader, .teamHeader) {
+  padding: var(--spacing-stack) var(--pad);
+}
+.teamHeader { margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) var(--spacing-inset); }
+#peerExchange :is(form,#peerOutput) {
+  @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-inline;
+}
+#peerExchange label { @apply col-span-full; }
+#peerExchange input { @apply m-0 font-mono text-lg tracking-widest; }
+#peerMembers li {
+  @apply flex flex-wrap items-center justify-between gap-2 min-h-action border-t border-line text-detail;
+}
+.presence { @apply inline-flex items-center gap-2 text-muted; }
+.presence::before {
+  content: '';
+  @apply size-2 rounded-full border border-current;
+}
+[data-state=connected] .presence { @apply text-mint; }
+[data-state=reconnecting] .presence { @apply text-amber; }
+[data-state=connected] .presence::before,
+[data-state=reconnecting] .presence::before { @apply bg-current; }
+#peerBadge:not(:empty) {
+  @apply min-w-0 rounded-control bg-soft text-aux px-2 py-1 wrap-anywhere;
+}
+#peerBadge[data-error] { @apply bg-danger text-danger-ink; }
+#peerBadge[data-pending] { @apply bg-amber/10 text-amber; }
+@media (width < theme(--breakpoint-dashboard)) {
+  :root { --pad: var(--spacing-inset); --gap: var(--spacing-stack); }
+  :where(select,textarea,input:not([type=checkbox])) { @apply text-control; }
+  :where(input,select,textarea,summary,button,a) { scroll-margin-block-end: 6rem; }
+}
+@media (width < theme(--breakpoint-phone)) {
+  #roomForm > div, #peerExchange :is(form,#peerOutput), #peerDialog [role=group] {
+    @apply grid grid-cols-1 items-stretch;
+  }
+  #roomForm button, #peerDialog :is(#peerCancel,#peerLeave) { @apply w-full; }
+  .disclosure { @apply px-2.5; }
+}
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+  .disclosure > summary::after { border-color: ButtonText; }
+}

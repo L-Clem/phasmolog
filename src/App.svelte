@@ -1,4 +1,6 @@
 <script>
+  import Counter from './components/ui/Counter.svelte';
+  import Feedback from './components/ui/Feedback.svelte';
   import Button from './components/ui/Button.svelte';
   import Guide from './components/Guide.svelte';
   import MobileNav from './components/MobileNav.svelte';
@@ -55,8 +57,8 @@
   <div class="flex max-w-full flex-col gap-(--gap) dashboard:grid dashboard:grid-cols-2 dashboard:items-start wide:col-span-full wide:row-start-2 wide:grid-cols-subgrid">
     <div class="frame" id="entryPanel" tabindex="-1" role="region" aria-label="{$tr("App.saisie_des_indices")}">
       <Title icon="filters">{$tr("App.filtres")}
-        <span id="progress" role="status"></span>
-        <span id="total" role="status"></span>
+        <Counter id="progress" />
+        <Counter id="total" />
       </Title>
       <nav class="mx-(--pad) grid grid-cols-2 gap-2 border-0 bg-surface p-0 shadow-none" aria-label="{$tr("App.observations")}">
         {#each [['proof', 'App.preuves'], ['traits', 'App.comportements']] as [id, label]}
@@ -76,12 +78,12 @@
     <div id="right">
       <section id="result" tabindex="-1" aria-label="{$tr("App.diagnostic")}">
         <Title icon="results">{$tr("App.diagnostic")}
-          <span id="count" role="status"></span>
+          <Counter id="count" />
         </Title>
         <ActiveFilters exclusions={view.exclusions} signs={view.signs}
           onrestore={(name) => controller.restore(name)} onuncheck={(id) => controller.uncheck(id)} />
         <Guide guide={view.guide} onanswer={(action) => controller.answer(action)} />
-        <p id="notice" role="status"></p>
+        <Feedback id="notice" />
         <div class="diagnosticTools">
           <Button variant="link" id="matchDiagnostic" type="button" aria-controls="matchTracker" hidden>
             {$tr("App.suivi_de_partie")}
@@ -104,7 +106,7 @@
             </b>
           </Button>
           <ExpertFilter id="hideGuide" {...expertFilter} />
-          <p id="levelNote" role="status"></p>
+          <Feedback id="levelNote" />
         </div>
       </section>
       <section id="cards" tabindex="-1" aria-label="{$tr("App.fiches_des_entites_compatibles")}">

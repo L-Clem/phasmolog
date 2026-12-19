@@ -36,7 +36,7 @@
 </nav>
 <aside><b>Référence.</b> La phase 3 couvre les 30 entités. Les trois pages d’audit relient les règles vérifiées aux fiches du wiki et précisent les limites du diagnostic.</aside>
 </main>
-<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>01 / 10</span></footer>
+<footer><span>MOT · Lot 4.1</span><a href="#p1">Sommaire</a><span>01 / 10</span></footer>
 </section>
 
 <section id="p2">
@@ -60,7 +60,7 @@
 <p><code>replace</code> reçoit un état complet. <code>preferences</code> accepte une modification locale partielle. Chaque opération renvoie les identifiants recalculés. <code>read(id)</code> renvoie une copie de la valeur. <code>snapshot()</code> restitue les sept groupes partagés.</p>
 <aside><b>Manches.</b> Une manche supérieure vide les questions ignorées. L’instance refuse tout retour à une manche antérieure. L’adaptateur recrée une instance pour restaurer une session locale plus ancienne.</aside>
 </main>
-<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>02 / 10</span></footer>
+<footer><span>MOT · Lot 4.1</span><a href="#p1">Sommaire</a><span>02 / 10</span></footer>
 </section>
 
 <section id="p3">
@@ -82,7 +82,7 @@
 <aside><b>Coût réel.</b> La compilation est linéaire en nœuds et arêtes. Chaque mise à jour parcourt encore l’ordre complet. Une primitive inchangée arrête la propagation via <code>Object.is</code>. Un objet recalculé est considéré comme nouveau. Les copies et le coût métier s’ajoutent au parcours.</aside>
 <p class="small">Exemple de contrôle · Modifier uniquement <code>clock.since</code> actualise l’instantané et renvoie une liste vide de calculs métier.</p>
 </main>
-<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>03 / 10</span></footer>
+<footer><span>MOT · Lot 4.1</span><a href="#p1">Sommaire</a><span>03 / 10</span></footer>
 </section>
 
 <section id="p4">
@@ -112,7 +112,7 @@
 <p><code>ghost.Goryo</code> désigne la première étape où l’entité disparaît. <code>wikiProofs</code> fournit aussi les combinaisons théoriques du quota. Le wiki peut donc comparer une entité déjà éliminée.</p>
 <aside><b>Interprétation.</b> Un résultat unique après exclusions manuelles indique la dernière piste conservée. Il ne démontre pas à lui seul que toutes les observations la confirment.</aside>
 </main>
-<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>04 / 10</span></footer>
+<footer><span>MOT · Lot 4.1</span><a href="#p1">Sommaire</a><span>04 / 10</span></footer>
 </section>
 
 <section id="p5">
@@ -132,11 +132,11 @@
 <p>Après une fin de chasse ou un crucifix brûlé, une chasse naturelle avant 20 s crée un conflit. Entre 20 et 25 s, le Démon et le Mimic peuvent rester, sauf Mimic encore sans pouvoir avant 60 s. Une chasse maudite ignore le délai.</p>
 <h3>Priorité d’affichage</h3>
 <p><code>resolve</code> retient les décisions actives de priorité maximale. La portée <code>picked</code> ou <code>all</code> a priorité 10. Masquer un comportement expert a priorité 20. Si les décisions gagnantes se contredisent, la valeur de repli s’applique et <code>conflict</code> vaut vrai. La case conserve son intention.</p>
-<h3>Arbitrage entre pairs</h3>
+<h3>Arbitrage du salon WebSocket</h3>
 <p><code>diff(before)</code> produit des changements de la forme <code>[groupe, clé, avant, après]</code>. <code>merge(changes, round)</code> écarte une autre manche. Pour la manche courante, le protocole vérifie la valeur précédente et conserve les modifications compatibles. L’application utilise directement ce même protocole dans <code>sync/session.js</code>.</p>
-<aside><b>Invariant.</b> Les scores, décisions de visibilité et traductions sont recalculés localement. Un changement de langue ne doit jamais provoquer une édition réseau des choix métier.</aside>
+<aside><b>Invariant.</b> Compteurs et messages présentent les résultats locaux. Ouverture des volets, présence WebSocket et focus restent hors du DAG. Ces états ne modifient aucune preuve.</aside>
 </main>
-<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>05 / 10</span></footer>
+<footer><span>MOT · Lot 4.1</span><a href="#p1">Sommaire</a><span>05 / 10</span></footer>
 </section>
 
 <section id="p6">
@@ -160,7 +160,7 @@
 <p><code>replay.test.js</code> fixe les bornes temporelles et spatiales. La suite de dérive compare chaque nœud à un moteur neuf après fusion, correction et retrait. Elle teste les six permutations de trois ajouts concurrents.</p>
 <p class="small">Lancer <code>npm test</code>. Toute modification des attentes de <code>test/fixtures/observations.js</code> demande une justification métier indépendante du moteur testé.</p>
 </main>
-<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>06 / 10</span></footer>
+<footer><span>MOT · Lot 4.1</span><a href="#p1">Sommaire</a><span>06 / 10</span></footer>
 </section>
 <section id="p7">
 <header><b>Phasmolog</b> DAT · Moteur de règles</header>
@@ -184,7 +184,7 @@
 <p><code>huntConditions</code> combine taille de carte, morts observées et durée. Le filtrage naturel consulte les seuils contextualisés avec la marge du moniteur. Le classement compare les vitesses. Un profil de départ ne décrit pas les déplacements ultérieurs.</p>
 <aside><b>Limite.</b> Les transitions aléatoires non observées restent incertaines. Aucun pair ne tire un résultat local. Les états explicatifs ne déclenchent pas tous une exclusion.</aside>
 </main>
-<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>07 / 10</span></footer>
+<footer><span>MOT · Lot 4.1</span><a href="#p1">Sommaire</a><span>07 / 10</span></footer>
 </section>
 <section id="p8">
 <header><b>Phasmolog</b> DAT · Audit des entités · 1 / 3</header>
@@ -207,7 +207,7 @@
 <p class="small">D · DOTS &nbsp; E · EMF 5 &nbsp; F · Gel &nbsp; O · Orbes &nbsp; S · Spirit Box &nbsp; U · UV &nbsp; W · Écriture &nbsp; * · Preuve forcée si quota positif</p>
 <aside><b>Références.</b> La <a href="https://kineticgames.co.uk/news/phasmophobia-v02100-december-update-patch-notes">mise à jour de décembre</a> situe la version. Le tableau des <a href="https://phasmophobia.wattle.wiki/wiki/Evidence">preuves</a> est complété par la fiche du Deildegast. Les délais suivent les règles de <a href="https://phasmophobia.wattle.wiki/wiki/Hunt">chasse</a>.</aside>
 </main>
-<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>08 / 10</span></footer>
+<footer><span>MOT · Lot 4.1</span><a href="#p1">Sommaire</a><span>08 / 10</span></footer>
 </section>
 <section id="p9">
 <header><b>Phasmolog</b> DAT · Audit des entités · 2 / 3</header>
@@ -230,7 +230,7 @@
 <p class="small">D · DOTS &nbsp; E · EMF 5 &nbsp; F · Gel &nbsp; O · Orbes &nbsp; S · Spirit Box &nbsp; U · UV &nbsp; W · Écriture &nbsp; * · Preuve forcée si quota positif</p>
 <aside><b>Contrôles.</b> Les tests de <code>audit.test.js</code> vérifient les profils et les limites. <code>engine.test.js</code> couvre les quotas. <code>replay.test.js</code> vérifie les transitions et <code>drift.test.js</code> la convergence.</aside>
 </main>
-<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>09 / 10</span></footer>
+<footer><span>MOT · Lot 4.1</span><a href="#p1">Sommaire</a><span>09 / 10</span></footer>
 </section>
 <section id="p10">
 <header><b>Phasmolog</b> DAT · Audit des entités · 3 / 3</header>
@@ -253,7 +253,7 @@
 <p class="small">D · DOTS &nbsp; E · EMF 5 &nbsp; F · Gel &nbsp; O · Orbes &nbsp; S · Spirit Box &nbsp; U · UV &nbsp; W · Écriture &nbsp; * · Preuve forcée si quota positif</p>
 <aside><b>Portée.</b> Audit documentaire et tests du moteur sur les données du carnet. La position réelle, les tirages internes et les événements absents du journal restent inconnus. Les poids de classement sont propres au site.</aside>
 </main>
-<footer><span>MOT · Phase 3</span><a href="#p1">Sommaire</a><span>10 / 10</span></footer>
+<footer><span>MOT · Lot 4.1</span><a href="#p1">Sommaire</a><span>10 / 10</span></footer>
 </section>
 </body>
 </html>

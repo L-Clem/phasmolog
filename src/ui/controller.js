@@ -1198,14 +1198,18 @@ export function start(view) {
       if (pending || journal.matchEditor) journal.matchClose(false);
     },
     conflict() {
+      $('peerBadge').toggleAttribute('data-error', true);
       $('peerBadge').textContent = tr('controller.partie_synchronisee_modification_en_conflit');
     },
     interrupted() {
+      $('peerBadge').toggleAttribute('data-error', true);
       if (!$('peerBadge').textContent) $('peerBadge').textContent = tr('controller.connexion_interrompue');
     },
     render(team) {
       view.team = team;
       const count = team.roster.filter(slot => slot.status === 'connected').length;
+      $('peerBadge').removeAttribute('data-error');
+      $('peerBadge').toggleAttribute('data-pending', !!(team.reconnecting || team.syncing));
       $('peerBadge').textContent = team.reconnecting ? tr('online.reconnecting')
         : team.syncing ? tr('online.syncing')
         : team.code ? count + '/4 · ' + tr(team.guest ? 'controller.partie_synchronisee' : 'online.host')

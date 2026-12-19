@@ -227,12 +227,6 @@ body #roomsDialog[open] {
   line-height: 1.5;
   background: #2b251e;
 }
-#roomsDialog details summary {
-  @apply m-0 text-aux;
-}
-#roomPast details {
-  @apply mx-0 my-2.5;
-}
 #roomPast #roomUndoPass {
   @apply text-aux;
 }

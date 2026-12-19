@@ -1,4 +1,5 @@
 <script>
+  import Feedback from './ui/Feedback.svelte';
   import { translate as tr } from '../i18n/index.js';
   import RoomSignals from './RoomSignals.svelte';
   import RoomHistory from './RoomHistory.svelte';
@@ -63,7 +64,7 @@
             <Button variant="primary" type="submit">{$tr("RoomDialog.ajouter")}</Button>
           </div>
         </form>
-        <p id="roomFeedback" role="status"></p>
+        <Feedback id="roomFeedback" />
         <div id="roomRanks">
           {#each rooms as room (room.id)}
             <Button type="button" structured variant="neutral" data-place={room.id} aria-pressed={room.selected}>

@@ -211,17 +211,8 @@
   max-height: calc(100dvh - 24px);
   @apply overflow-auto p-(--pad) border border-stroke rounded-panel text-paper bg-none bg-surface;
 }
-#peerDialog::backdrop {
-  background: #070e15cc;
-}
 #peerDialog p {
   @apply mx-0 my-2.5 text-muted;
-}
-#peerStatus:empty {
-  @apply hidden;
-}
-#peerStatus[data-error] {
-  @apply text-amber;
 }
 #peerExchange form,
 #peerOutput {

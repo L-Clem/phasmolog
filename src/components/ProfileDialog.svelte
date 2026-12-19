@@ -1,4 +1,5 @@
 <script>
+  import Disclosure from './ui/Disclosure.svelte';
   import Button from './ui/Button.svelte';
   import { translate as tr, language, changeLanguage } from '../i18n/index.js';
   import RewardRows from './RewardRows.svelte';
@@ -133,8 +134,8 @@
       <p role="status" id="comparisonReward"></p>
       <RewardRows rows={rewardLeads} suggestions {onedit} />
       <p id="rewardExplain"></p>
-      <details class="rewardHelp">
-        <summary>{$tr("ProfileDialog.comprendre_le_calcul")}</summary>
+      <Disclosure class="rewardHelp">
+        {#snippet heading()}{$tr("ProfileDialog.comprendre_le_calcul")}{/snippet}
         <p>
           {$tr("ProfileDialog.le_carnet_part_de_1_00")}
         </p>
@@ -153,7 +154,7 @@
             {$tr("ProfileDialog.bareme_communautaire")}
           </a>{$tr("ProfileDialog.les_centiemes_sont_tronques_l_ordre")}
         </p>
-      </details>
+      </Disclosure>
       <p>{$tr("ProfileDialog.choisis_une_ligne_pour_modifier_le")}</p>
       <RewardRows rows={rewardRows} {onedit} />
     </div>

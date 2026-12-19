@@ -68,9 +68,11 @@ Start in `src/domain/` when changing a deduction rule. To change how the result 
 
 ### Reusing controls
 
-Use `Button` for standard actions. Choose a `tone` for the action and a `shape` for its size. Buttons default to `type="button"`, so set `type="submit"` explicitly in forms. Give icon-only buttons a translated accessible name.
+Use `Button` for standard actions. Choose a `variant` for the action and a `size` for its dimensions. Buttons default to `type="button"`, so set `type="submit"` explicitly in forms. Give icon-only buttons a translated accessible name.
 
 `CloseButton` closes its nearest native dialog. `RemoveButton` accepts a translated `confirmation` for two-step removal and cancels that confirmation on blur. Keep shared investigation state in the controller and local interaction state in the component. Pass display data to Svelte through `view` and use callbacks for actions.
+
+Use `Disclosure` for native expandable sections, `Counter` for live counts and `Feedback` for controller messages. The [UI reference](docs/architecture/UI.md) describes the shared tokens, states and responsive checks.
 
 ## Preview and verify a production build
 
@@ -80,6 +82,8 @@ npm run preview
 ```
 
 Vite writes the production files to `dist/`. Open the preview URL printed in the terminal. Rebuild after changing the source to see those changes in the preview.
+
+For the optional browser checks, install Playwright locally with `npm install --no-save --package-lock=false playwright`, run `npx playwright install chromium`, then `npm run test:ui`. Append `-- --screenshots` to save previews in `output/ui/`. The suite intercepts the room WebSocket locally.
 
 Run `npm test` to check translation keys and verify that Vite keeps the catalogs in separate dynamic chunks. To inspect requests manually, open the Network panel and reload the preview. Only one of `fr-*.js` and `en-*.js` should load. Select the other language and check that its file appears then.
 

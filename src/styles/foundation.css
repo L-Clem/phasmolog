@@ -168,17 +168,7 @@ nav button:hover {
 .obs label:has(:checked) {
   @apply text-mint;
 }
-#notice {
-  @apply rounded-control border border-gold/40;
-  background: #302a22;
-  color: #ffda9d;
-  padding: 11px 14px;
-}
-#notice.warn {
-  color: #ffb1a6;
-  background: #362324;
-  border-color: #eb8878;
-}
+
 #list {
   @apply overflow-auto pe-1.5;
 }
@@ -801,21 +791,6 @@ article strong {
     system-ui,
     sans-serif;
   letter-spacing: -0.3px;
-}
-article p span {
-  font:
-    500 0.9375rem/1.4 'Segoe UI',
-    system-ui,
-    sans-serif;
-  color: #d1e0e1;
-  background: #0e1a20;
-  border-color: #354b52;
-  @apply px-2 py-1;
-}
-article p span.yes {
-  background: #183c32;
-  color: #9beaca;
-  border-color: #387e64;
 }
 .obs label {
   @apply text-body;

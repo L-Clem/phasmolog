@@ -14,8 +14,19 @@
   --text-detail: 0.875rem;
   --text-body: 0.9375rem;
   --text-control: 1rem;
+  --text-section: 1.25rem;
+  --text-subheading: 1.0625rem;
   --text-heading: 1.375rem;
 
+  --color-raised: #16272f;
+  --color-raised-line: #39505b;
+  --color-scrim: #030a10cc;
+  --color-field-line: #597480;
+  --shadow-dialog: 0 24px 80px #000b;
+  --spacing-panel: 1.125rem;
+  --spacing-inset: 0.875rem;
+  --spacing-stack: 0.75rem;
+  --spacing-inline: 0.5rem;
   --color-frame: #42535a;
   --color-canvas: #091115;
   --color-haze: #14262d;
@@ -77,6 +88,9 @@
   }
 
   html.highContrast {
+    --color-raised: #152832;
+    --color-field-line: #90acb8;
+    --color-raised-line: #64828c;
     --color-canvas: #080e12;
     --color-haze: #172c32;
     --color-ink: #0b1419;

@@ -1,4 +1,5 @@
 <script>
+  import Feedback from './ui/Feedback.svelte';
   import ButtonGroup from './ui/ButtonGroup.svelte';
   import DialogHeader from './ui/DialogHeader.svelte';
   import Button from './ui/Button.svelte';
@@ -8,14 +9,14 @@
 </script>
 
 <dialog id="peerDialog" aria-labelledby="peerTitle">
-  <DialogHeader titleId="peerTitle" title={$tr('TeamDialog.partie_en_equipe')}
+  <DialogHeader class="teamHeader" titleId="peerTitle" title={$tr('TeamDialog.partie_en_equipe')}
     closeId="peerClose" closeLabel={$tr('TeamDialog.fermer_la_fenetre')} />
   <p>{$tr('TeamDialog.partage_le_carnet_en_direct_chaque')}</p>
   <ButtonGroup aria-labelledby="peerTitle">
     <Button variant="primary" icon="plus" id="peerInvite" hidden={!idle}>{$tr('online.create')}</Button>
     <Button icon="team" id="peerJoin" hidden={!idle}>{$tr('TeamDialog.rejoindre_une_partie')}</Button>
   </ButtonGroup>
-  <p id="peerStatus" role="status"></p>
+  <Feedback id="peerStatus" />
   <div id="peerExchange" class="mt-3 border-t border-line pt-3" hidden={idle}>
     <div id="peerOutput" hidden={!team.code}>
       <label for="peerCode">{$tr('online.code')}</label>
@@ -39,12 +40,12 @@
     aria-live="polite" hidden={!team.code}>
     {#each team.roster ?? [] as slot (slot.number)}
       {@const status = team.reconnecting && slot.number === team.number ? 'reconnecting' : slot.status}
-      <li class="flex flex-wrap justify-between gap-2 py-1">
+      <li data-state={status}>
         <span>
           {slot.number === 1 ? $tr('online.host') : $tr('ProfileDialog.joueur') + ' ' + slot.number}
           {#if slot.number === team.number} · {$tr('online.you')}{/if}
         </span>
-        <span class:text-amber={status === 'reconnecting'} class:text-muted={status === 'available'}>
+        <span class="presence">
           {$tr('online.' + status)}
         </span>
       </li>

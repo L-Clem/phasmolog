@@ -1,4 +1,5 @@
 <script>
+  import Disclosure from './ui/Disclosure.svelte';
   import { translate as tr } from '../i18n/index.js';
   import Button from './ui/Button.svelte';
   import Tag from './ui/Tag.svelte';
@@ -38,8 +39,8 @@
     {/each}
   </div>
 </div>
-<details id="wikiChecks" open={page.history?.checks}>
-  <summary>{$tr('wiki.tests_du_carnet')} ({page.tests.length})</summary>
+<Disclosure id="wikiChecks" open={page.history?.checks}>
+  {#snippet heading()}{$tr('wiki.tests_du_carnet')} ({page.tests.length}){/snippet}
   <div class="wchecks">
     {#each page.tests as test (test.id)}
       <Button stacked variant="neutral"
@@ -55,5 +56,5 @@
       <p class="readPara">{$tr('wiki.aucun_test_disponible_avec_ces_filtres')}</p>
     {/each}
   </div>
-</details>
+</Disclosure>
 <GhostComparison {page} {compare} />

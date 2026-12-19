@@ -1,4 +1,5 @@
 <script>
+  import Disclosure from './ui/Disclosure.svelte';
   import { untrack } from 'svelte';
   import { translate as tr } from '../i18n/index.js';
   import Button from './ui/Button.svelte';
@@ -7,8 +8,8 @@
   const comparison = $derived(compare(page.name, selected));
 </script>
 
-<details id="wikiCompare" open={page.history?.compare}>
-  <summary>{$tr('wiki.comparer')}</summary>
+<Disclosure id="wikiCompare" open={page.history?.compare}>
+  {#snippet heading()}{$tr('wiki.comparer')}{/snippet}
   <select id="versus" aria-label={$tr('compareGhost')} bind:value={selected}>
     {#each page.options as option}
       <option value={option.name}>{option.label}</option>
@@ -31,4 +32,4 @@
     <p>{$tr('wiki.les_preuves_exclusives_distinguent_ces_deux')}</p>
     <Button variant="link" class="whitespace-normal" data-entity={selected}>{$tr('wiki.ouvrir_la_fiche')} {$tr('ghost.' + selected)}</Button>
   </div>
-</details>
+</Disclosure>

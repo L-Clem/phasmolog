@@ -1,4 +1,4 @@
-@layer theme, base, components, controls, utilities;
+@layer theme, base, components, system, controls, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "./theme.css";
 @import "./styles/foundation.css" layer(components);
@@ -12,6 +12,7 @@
 @import "./styles/journal.css" layer(components);
 @import "./styles/dashboard.css" layer(components);
 @import "./styles/reference.css" layer(components);
+@import "./styles/system.css" layer(system);
 @import "./styles/buttons.css" layer(controls);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 

@@ -1,4 +1,5 @@
 <script>
+  import Disclosure from './ui/Disclosure.svelte';
   import Button from './ui/Button.svelte';
   import { translate as tr } from '../i18n/index.js';
   let { rows, suggestions = false, onedit } = $props();
@@ -18,11 +19,11 @@
 {#if suggestions}
   <div id="rewardLeads" hidden={!rows}>
     {#if rows?.length}
-      <details open>
-        <summary>{$tr('controller.ecart_possible_sur_un_seul_reglage')}{rows.length})</summary>
+      <Disclosure open>
+        {#snippet heading()}{$tr('controller.ecart_possible_sur_un_seul_reglage')}{rows.length}){/snippet}
         <p>{$tr('controller.chaque_ligne_explique_a_elle_seule')}</p>
         {@render entries()}
-      </details>
+      </Disclosure>
     {:else if rows}
       <p>{$tr('controller.aucun_reglage_isole_ne_suffit_dans')}</p>
     {/if}

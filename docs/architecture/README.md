@@ -1,11 +1,13 @@
 # Dossiers d’architecture technique de Phasmolog
 
-Les deux dossiers décrivent la phase 3 de la branche `migration`.
+Les deux dossiers décrivent le lot 4.1 de la branche `migration`.
 
 - [Application web](DAT-application.html) couvre la vue, les contrôleurs, le stockage, WebSocket et la livraison.
 - [Moteur de règles](DAT-moteur.html) couvre le contrat de données, le graphe, les déductions et leur vérification.
 
 Les pages 8 à 10 du DAT moteur détaillent les preuves, les seuils, les vitesses de base, les corrections et les limites pour les 30 entités. Le nom de chaque entité ouvre sa fiche source.
+
+La page 8 du DAT application décrit le système graphique. Le [référentiel UI](UI.md) détaille les conventions de conception et les contrôles à lancer.
 
 ## Générer les PDF
 

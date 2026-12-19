@@ -258,9 +258,6 @@ body #profiles #pBody .fields {
   padding: 12px 15px;
   @apply rounded-card mx-0 my-3.5;
 }
-#profiles .rewardHelp summary {
-  @apply m-0;
-}
 #profiles #pBody #rewardRows h3 {
   margin: 22px 0 5px;
 }

@@ -114,8 +114,7 @@ body #wiki .whead .top:has(#wikiBack:not([hidden])) {
   @apply text-body;
   color: #c1d4d7;
 }
-#wikiBody > h3,
-#wikiBody summary {
+#wikiBody > h3 {
   font: 650 1.125rem/1.4 var(--font-sans);
   @apply text-mint;
 }
@@ -150,17 +149,6 @@ body #wiki .whead .top:has(#wikiBack:not([hidden])) {
 }
 #wikiBody details {
   border-top: 1px solid var(--color-stroke);
-}
-#wikiBody summary {
-  @apply cursor-pointer px-0 py-3.5;
-}
-#wikiBody summary:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-#wikiBody summary:focus-visible {
-  outline: 2px solid var(--color-mint);
-  outline-offset: -2px;
 }
 #wikiBody .wchecks {
   margin: 0 0 16px;

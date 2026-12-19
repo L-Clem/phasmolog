@@ -1,4 +1,5 @@
 <script>
+  import Feedback from './ui/Feedback.svelte';
   import SessionToolbar from './SessionToolbar.svelte';
   import Button from './ui/Button.svelte';
   import Icon from './ui/Icon.svelte';
@@ -106,7 +107,7 @@
             <label class="matchCheck" data-match-for="incense">
               <input type="checkbox" id="matchIncense" />{$tr("Tracker.encens_reussi_hors_chasse")}
             </label>
-            <p id="matchFormError" role="alert" hidden></p>
+            <Feedback id="matchFormError" alert hidden />
             <div class="matchFormActions">
               <Button variant="confirm" icon="check" type="submit" id="matchSave">{$tr("ProfileDialog.enregistrer")}</Button>
               <Button variant="ghost" id="matchCancel">
@@ -114,7 +115,7 @@
               </Button>
             </div>
           </form>
-          <p id="matchFeedback" role="status"></p>
+          <Feedback id="matchFeedback" />
         </div>
         <div class="matchJournal @container">
           <div class="matchJournalHead">

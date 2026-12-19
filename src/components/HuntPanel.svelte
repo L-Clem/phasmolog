@@ -1,4 +1,5 @@
 <script>
+  import Disclosure from './ui/Disclosure.svelte';
   import { translate as tr } from '../i18n/index.js';
 </script>
 
@@ -32,8 +33,8 @@
       </select>
     </label>
   </div>
-  <details id="huntContext">
-    <summary>{$tr("HuntPanel.conditions_de_la_chasse")}</summary>
+  <Disclosure id="huntContext">
+    {#snippet heading()}{$tr("HuntPanel.conditions_de_la_chasse")}{/snippet}
     <div class="matchFields">
       <label>
         {$tr("HuntPanel.disjoncteur")}<select id="power">
@@ -73,9 +74,9 @@
         <input id="huntDuring" type="number" step="any" min="0" max="100" />
       </label>
     </div>
-  </details>
-  <details id="huntPlayers">
-    <summary>{$tr("HuntPanel.sante_par_joueur_et_cible")}</summary>
+  </Disclosure>
+  <Disclosure id="huntPlayers">
+    {#snippet heading()}{$tr("HuntPanel.sante_par_joueur_et_cible")}{/snippet}
     <div class="matchFields">
       <label>{$tr("HuntPanel.joueurs_en_vie")}<select id="huntCount">
         <option value="0">{$tr("HuntPanel.moyenne_seule")}</option>
@@ -92,7 +93,7 @@
       <label>{$tr("HuntPanel.joueur_3_pct")}<input type="number" min="0" max="100" step="any" id="huntPlayer3" /></label>
       <label>{$tr("HuntPanel.joueur_4_pct")}<input type="number" min="0" max="100" step="any" id="huntPlayer4" /></label>
     </div>
-  </details>
+  </Disclosure>
   <label class="matchCheck">
     <input id="huntEnabled" type="checkbox" checked />{$tr("HuntPanel.utiliser_cette_chasse_dans_le_diagnostic")}
   </label>

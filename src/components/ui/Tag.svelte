@@ -11,7 +11,7 @@
 </script>
 
 {#if kind === 'proof'}
-  <span class:yes={confirmed} class="inline-block rounded-tag">{confirmed ? '✓ ' : ''}{@render children()}</span>
+  <span class:yes={confirmed} class="proof-chip inline-block rounded-tag">{confirmed ? '✓ ' : ''}{@render children()}</span>
 {:else}
   <b class={['my-0.5 me-1.5 inline-block rounded-tag border px-1.5 py-px align-middle font-mono text-caption leading-normal font-semibold tracking-normal', tones[kind]]}>
     {@render children()}

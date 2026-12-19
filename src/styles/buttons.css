@@ -3,6 +3,7 @@
   @apply box-border touch-manipulation border border-stroke bg-none bg-button text-paper no-underline
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus
     motion-safe:transition-[background-color,border-color,color,scale] motion-safe:duration-150;
+  @apply rounded-control;
   &:is(:disabled, [aria-disabled=true]) {
     @apply cursor-not-allowed opacity-55;
   }
@@ -18,7 +19,7 @@
   --side: var(--spacing-action);
   --glyph: 1.125rem;
   @apply m-0 inline-flex min-h-(--side) min-w-0 items-center justify-center gap-2 rounded-control px-4 py-2
-    text-detail leading-snug font-semibold whitespace-nowrap;
+    text-detail leading-snug font-semibold text-balance wrap-anywhere;
   &[data-size=sm] {
     --side: var(--spacing-action-sm);
     --glyph: 1rem;
@@ -27,7 +28,7 @@
   &[data-size=lg] {
     --side: var(--spacing-action-lg);
     --glyph: 1.25rem;
-    @apply rounded-[10px] px-5 text-control;
+    @apply rounded-card px-5 text-control;
   }
   &.action-stack { @apply flex-col items-start justify-start text-start whitespace-normal; }
   &.action-spread { @apply justify-between text-start whitespace-normal; }

@@ -1,7 +1,4 @@
 /* Station de surveillance — présentation uniquement */
-body main {
-  --pad: clamp(16px, 1.42vw, 24px);
-}
 body main #result,
 body main #cards,
 #entryPanel {
@@ -35,20 +32,6 @@ body .fields label {
   @apply text-body;
   font-weight: 550;
   color: #c3d1d6;
-}
-body :is(.fields, dialog) :is(input:not([type='checkbox']), select, textarea) {
-  border: 1px solid #475f6b;
-  background: #0c151b;
-  @apply rounded-control;
-}
-body :is(.fields, dialog) :is(input, select, textarea):not(:disabled):hover {
-  @apply border-aux;
-}
-html body input[type='checkbox'] {
-  @apply accent-chosen;
-  width: 19px;
-  height: 19px;
-  @apply cursor-pointer;
 }
 #entryPanel > nav,
 body #profiles .pTabs {
@@ -277,9 +260,6 @@ body button {
   }
 }
 @media (max-width: 40rem) {
-  body main {
-    --pad: 15px;
-  }
   body main section h2 {
     font-size: 1.24rem;
   }
