@@ -137,5 +137,5 @@ See [Durable Objects quotas](https://developers.cloudflare.com/durable-objects/p
 - [ ] Create a logic matrix mapping evidence and behaviors to ghost filtering rules.
 - [x] Integrate Tailwind CSS.
 - [ ] Harden application security and test the app in Docker.
-- [ ] When finish multiplayer game delete the durable object associated with it.
-- [ ] Deactivate observability in the cloudflare project workers and durable objects.
+- [x] Delete the room's Durable Object storage and alarm when the host ends sharing or the reconnect window expires.
+- [x] Disable Cloudflare observability for the Worker and its Room Durable Objects.

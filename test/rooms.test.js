@@ -44,6 +44,10 @@ function context(...sockets) {
       kv,
       setAlarm(at) { this.next = at; },
       deleteAlarm() { this.next = null; },
+      async deleteAll() {
+        kv.clear();
+        this.next = null;
+      },
     },
     setWebSocketAutoResponse(pair) { this.pair = pair; },
     getWebSocketAutoResponseTimestamp(s) { return s.pingAt; },
@@ -72,10 +76,26 @@ test('The relay restores identities after hibernation and rejects guest broadcas
   assert.equal(other.closed, 4000);
 });
 
-test('A missing host or a full room rejects new guests', () => {
+test('Host leave deletes all room data and cancels recovery for disconnected guests', async () => {
+  const host = socket(1), guest = socket(2), away = socket(3);
+  const ctx = context(host, guest, away);
+  ctx.storage.kv.put('extra', true);
+  new Room(ctx).webSocketClose(away, 1006);
+  assert.ok(ctx.storage.next);
+  assert.equal(new Room(ctx).reserved.length, 1);
+
+  await new Room(ctx).webSocketMessage(host, JSON.stringify({ kind: 'leave' }));
+  assert.equal(host.closed, 4000);
+  assert.equal(guest.closed, 4000);
+  new Room(ctx).webSocketClose(guest, 1006);
+  assert.equal(ctx.storage.kv.size, 0);
+  assert.equal(ctx.storage.next, null);
+});
+
+test('A missing host or a full room rejects new guests', async () => {
   const req = new Request('https://example.test/join');
-  assert.equal(new Room(context()).fetch(req).status, 404);
-  assert.equal(new Room(context(...[1,2,3,4].map(socket))).fetch(req).status, 409);
+  assert.equal((await new Room(context()).fetch(req)).status, 404);
+  assert.equal((await new Room(context(...[1,2,3,4].map(socket))).fetch(req)).status, 409);
 });
 
 async function client(t, host = false) {
@@ -175,7 +195,7 @@ test('Automatic pongs extend presence across hibernation, expired guest seats ar
   assert.deepEqual(host.messages.at(-1).away, []);
 });
 
-test('Temporary host loss reserves its seat and ends sharing after the grace period', t => {
+test('Temporary host loss reserves its seat and ends sharing after the grace period', async t => {
   const tick = clock(t);
   const host = socket(1), guest = socket(2);
   const ctx = context(host, guest);
@@ -183,9 +203,10 @@ test('Temporary host loss reserves its seat and ends sharing after the grace per
   assert.deepEqual(guest.messages.at(-1).away, [1]);
   assert.equal(guest.readyState, 1);
   const forged = new Request('https://example.test/join', { headers: { 'X-Resume': 'f'.repeat(64) } });
-  assert.equal(new Room(ctx).fetch(forged).status, 403);
+  assert.equal((await new Room(ctx).fetch(forged)).status, 403);
   tick(60000);
-  new Room(ctx).alarm();
+  await new Room(ctx).alarm();
+  assert.equal(ctx.storage.kv.size, 0);
   assert.equal(guest.closed, 4000);
   assert.equal(ctx.storage.next, null);
 });
@@ -262,7 +283,7 @@ test('Failed recovery gives the guest their solo journal after 60 seconds', asyn
   assert.deepEqual(c.state(), c.solo);
 });
 
-test('A new socket replaces a ghost connection without freeing its seat twice', t => {
+test('A new socket replaces a ghost connection without freeing its seat twice', async t => {
   const host = socket(1), guest = socket(2);
   const ctx = context(host, guest);
   const identity = {name:'Ana', player:1};
@@ -283,7 +304,7 @@ test('A new socket replaces a ghost connection without freeing its seat twice', 
   const request = new Request('https://example.test/join', {
     headers: { 'X-Resume': before.token, 'X-Room-Code': 'K7MX42QW' },
   });
-  assert.equal(new Room(ctx).fetch(request).status, 101);
+  assert.equal((await new Room(ctx).fetch(request)).status, 101);
   assert.equal(guest.closed, 4002);
   assert.equal(next.deserializeAttachment().id, before.id);
   assert.equal(next.deserializeAttachment().number, 2);

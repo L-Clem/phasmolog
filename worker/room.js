@@ -41,8 +41,8 @@ export class Room {
 
   finish() {
     for (const socket of this.active()) this.retire(socket, 4000);
-    this.reserve([]);
-    this.ctx.storage.deleteAlarm();
+    // With our compatibility date, deleteAll also cancels the room alarm.
+    return this.ctx.storage.deleteAll();
   }
 
   announce(resync = false) {
@@ -68,15 +68,17 @@ export class Room {
   }
 
   alarm() {
-    this.expire();
+    const cleanup = this.expire();
+    if (cleanup) return cleanup;
     for (const socket of this.active()) {
       if (Date.now() - this.lastSeen(socket) >= silenceMs) this.depart(socket, false);
     }
     return this.schedule();
   }
 
-  fetch(request) {
-    this.expire();
+  async fetch(request) {
+    const cleanup = this.expire();
+    if (cleanup) await cleanup;
     const hosting = new URL(request.url).pathname === '/create';
     const resume = request.headers.get('X-Resume');
     const sockets = this.active();
@@ -168,7 +170,7 @@ export class Room {
   }
 
   webSocketClose(socket, code) {
-    this.depart(socket, code === 1000 || code === 1001);
+    return this.depart(socket, code === 1000 || code === 1001);
   }
 
   webSocketError(socket) {

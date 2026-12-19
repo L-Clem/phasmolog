@@ -14,15 +14,13 @@ run_worker_first = ["/api/room"]
 html_handling = "auto-trailing-slash"
 
 [observability]
-enabled = true
+enabled = false
 
 [observability.logs]
-enabled = true
-head_sampling_rate = 1
+enabled = false
 
 [observability.traces]
-enabled = true
-head_sampling_rate = 1
+enabled = false
 
 [[durable_objects.bindings]]
 name = "ROOMS"
