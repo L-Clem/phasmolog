@@ -475,9 +475,16 @@ async function run(browser, locale) {
   await page.click('#peerLeave');
   await page.click('#peerClose');
   await page.click('#openProfiles');
+  const profileName = 'Équipe / Nuit';
+  await page.fill('#nickname', profileName);
   await page.click('#save');
   await page.click('[data-screen=saved]');
   await page.waitForSelector('.savedRow');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#backup')]);
+  assert.equal(download.suggestedFilename(), 'Phasmophobia-Équipe - Nuit.json');
+  const backup = JSON.parse(await Deno.readTextFile(await download.path()));
+  assert.equal(backup.last, profileName);
+  assert.equal(backup.profiles.at(-1).name, profileName);
   await screen('savedProfile');
   await page.keyboard.press('Escape');
   await page.waitForSelector('#profiles',{state:'hidden'});

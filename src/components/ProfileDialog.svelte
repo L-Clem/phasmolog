@@ -187,7 +187,13 @@
     <div role="status" id="status"></div>
     <div class="pSave">
       <label>
-        {$tr("ProfileDialog.nom_du_profil")}<select id="nickname"></select>
+        {$tr("ProfileDialog.nom_du_profil")}
+        <input id="nickname" type="text" maxlength="60" list="profileNames" placeholder={$tr('controller.newProfile')} />
+        <datalist id="profileNames">
+          {#each profiles as profile}
+            <option value={profile.name}></option>
+          {/each}
+        </datalist>
       </label><Button variant="confirm" icon="check" id="save">{$tr("ProfileDialog.enregistrer")}
       </Button>
     </div>

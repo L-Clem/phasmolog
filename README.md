@@ -28,7 +28,7 @@ Open **Contract settings → General → Language** to switch between English an
 
 On first use the app checks browser language preferences and defaults to French. Vite loads one translation file at startup. Switching languages downloads the other file once per session. If the English download fails at startup, the app requests French.
 
-1. Choose a difficulty in **Contract settings**. Changes apply immediately. To keep them, select **New profile** and **Save** for a numbered profile, or select an existing profile and confirm the replacement.
+1. Choose a difficulty in **Contract settings**. Changes apply immediately. Enter a profile name and click **Save**, or leave the name blank for a numbered profile. Reusing an existing name requires confirmation.
 2. In **Evidence**, mark each clue as confirmed or ruled out. Select the same option again to clear it.
 3. Use **Hunt** and **Behaviors** to narrow the list. In **Results**, answer the suggested question or skip it if you're unsure. Under **Ghosts**, open a profile for more tests or exclude a ghost manually.
 4. Open **Favorite room** from **Results**. Choose rooms or areas from the list and add them one at a time. Compare readings across passes, then confirm the favorite room when you're sure.

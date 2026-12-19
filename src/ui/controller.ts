@@ -716,10 +716,6 @@ export function start(view) {
   }
   function refresh(name) {
     $('pick').value = name || '';
-    $('nickname').replaceChildren(
-      new Option(tr('controller.newProfile'), ''),
-      ...saved.map((profile) => new Option(profile.name, profile.name)),
-    );
     $('nickname').value = current;
     updateBar();
   }
@@ -876,7 +872,9 @@ export function start(view) {
     );
     let a = document.createElement('a');
     a.href = url;
-    a.download = tr('controller.phasmophobia_profils_json');
+    const name = current || (saved.length === 1 ? saved[0].name : '');
+    const safeName = name.replace(/[<>:"/\\|?*\u0000-\u001f]+/g, '-');
+    a.download = safeName ? `Phasmophobia-${safeName}.json` : tr('controller.phasmophobia_profils_json');
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
