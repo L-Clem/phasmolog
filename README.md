@@ -134,7 +134,6 @@ See [Durable Objects quotas](https://developers.cloudflare.com/durable-objects/p
 - [x] Replace WebRTC with WebSocket rooms and preserve solo play during quota failures.
 - [ ] Add project skills to guide development and document coding conventions.
 - [ ] Write a technical architecture document.
-- [ ] Create a logic matrix mapping evidence and behaviors to ghost filtering rules.
 - [x] Integrate Tailwind CSS.
 - [ ] Harden application security and test the app in Docker.
 - [x] Delete the room's Durable Object storage and alarm when the host ends sharing or the reconnect window expires.
