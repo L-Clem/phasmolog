@@ -90,3 +90,19 @@ Historique ouvre ReviewDialog. Chronologie associe le curseur à la seconde de j
 Le badge d’équipe indique les conflits en attente. TeamDialog propose de conserver la valeur du salon ou de republier explicitement sa propre version. Une édition reçue pendant la saisie dans Tracker déclenche aussi une comparaison si les valeurs ne peuvent pas fusionner.
 
 La recette navigateur vérifie la navigation dans les révisions, le classement, le maintien du point de lecture pendant une contribution distante, la comparaison et la nouvelle tentative. Elle utilise les deux langues et les sept formats de fenêtre.
+
+## Audit et finition · 4.8
+
+Après la recette de base, les outils facultatifs suivants permettent de reproduire le contrôle complet sous Node.js 24. Ils restent hors du paquet web. Les versions utilisées localement sont Playwright 1.64.1, axe-core 4.14.0 et Miniflare 5.20261104.0-beta.
+
+```sh
+npm install --no-save --package-lock=false playwright@1.64.1 axe-core@4.14.0 miniflare@5.20261104.0-beta
+npx playwright install chromium
+npm run test:audit
+node test/performance.mjs
+```
+
+- **Responsive** — Les parcours couvrent les deux langues et les sept formats de fenêtre. La vérification inclut les pages des réglages, les profils enregistrés, le comparateur, le guide, les pièces, les joueurs, les événements, les cartes, les états, la relecture et les conflits. Le mode simple et le mode expert sont vérifiés dans la liste et dans le guide.
+- **Accessibilité** — Axe examine le document ou le dialogue actif à 390 et 1 280 px. Le parcours vérifie aussi le clavier, les libellés, les identifiants, la navigation de retour et les débordements. Chaque fiche des deux répertoires est ouverte à 320 et 1 280 px dans chaque langue. Ces contrôles ne certifient pas la conformité WCAG.
+- **WebSocket** — Le scénario de [quatre clients](../../test/multiplayer.cjs) utilise le Worker et le Durable Object SQLite sur la boucle locale. Il emploie la date de compatibilité du 1er octobre 2026 pour le runtime local. Les fichiers Vite sont servis au navigateur par le banc de test. Aucune ressource Cloudflare distante n’est créée.
+- **Performances** — La mesure sur 150 contributions est indépendante du rendu. Comparer les révisions sur la même machine, au repos. Les résultats dépendent du processeur, du ramasse-miettes et de la composition du journal.

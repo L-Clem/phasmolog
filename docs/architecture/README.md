@@ -1,6 +1,6 @@
 # Dossiers d’architecture technique de Phasmolog
 
-Les deux dossiers décrivent le lot 4.7 de la branche `migration`. La relecture et les conflits sont décrits page 13 du DAT application et page 15 du DAT moteur. Le suivi des états est détaillé page 12 du DAT application et page 14 du DAT moteur. Les cartes et la localisation sont décrites page 11 du DAT application et page 13 du DAT moteur. Les deux pages précédentes de chaque dossier couvrent les joueurs et le journal.
+Les deux dossiers décrivent le lot 4.8 de la branche `migration`. Les contrôles de finition figurent page 14 du DAT application et page 16 du DAT moteur. La relecture et les conflits sont décrits page 13 du DAT application et page 15 du DAT moteur. Le suivi des états est détaillé page 12 du DAT application et page 14 du DAT moteur. Les cartes et la localisation sont décrites page 11 du DAT application et page 13 du DAT moteur. Les deux pages précédentes de chaque dossier couvrent les joueurs et le journal.
 
 - [Application web](DAT-application.html) couvre la vue, les contrôleurs, le stockage, WebSocket et la livraison.
 - [Moteur de règles](DAT-moteur.html) couvre le contrat de données, le graphe, les déductions et leur vérification.

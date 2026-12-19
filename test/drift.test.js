@@ -1,3 +1,4 @@
+import { checks } from '../src/domain/catalog.js';
 import { createHistory } from '../src/domain/rules/review.js';
 import { playerView, playerDraft, playerFacts, playerEntries } from '../src/ui/players.js';
 import { journalRecord, journalEntries, types, categoryOf } from '../src/ui/events.js';
@@ -547,4 +548,45 @@ test('4.7 · note et mesure concurrentes convergent, deux mesures concurrentes r
     assert.equal(engine.merge([['journal','7',original,null]]).conflict,true);
   }
   compareNodes(a,b,'fusion concurrente');
+});
+
+test('4.8 · sauts non chronologiques entre contributions et chronologie sans fuite du cache', () => {
+  const s = newRound(), track = createHistory(s,0);
+  for (let i=1;i<=35;i++) {
+    s.journal[i] = factEvent(i,i*5,{type:'age',level:i%10},1);
+    if (i%7===0) s.proof = i%2 ? {e:1} : {u:-1};
+    if (i===15) s.journal[45] = {...event(45,68,'hunt'),end:90};
+    if (i===30) delete s.journal[45];
+    track.record(s,i*5,{number:1});
+  }
+  const reader = track.freeze(180);
+  for (const [rev,time] of [[35,null],[null,34],[15,null],[null,100],[null,0],[20,null],[0,null],[null,179],[15,null]]) {
+    const view = reader.review(rev,time);
+    const fresh = createEngine(view.state);
+    assert.deepEqual(view.names,fresh.read('ranking').map(g => g.name));
+    assert.deepEqual(view.diagnosis,fresh.read('diagnosis'));
+    assert.deepEqual(view.frame,fresh.replayAt(view.at));
+    if (time !== null) assert.equal(view.state.journal[45],undefined);
+    view.state.proof = {};
+    view.names.length = 0;
+  }
+  assert.deepEqual(reader.review(35).state,s);
+});
+
+test('4.8 · portée simple et expert locale, indépendante du classement et du pair', () => {
+  const a=createEngine(), b=createEngine(), initial=a.snapshot();
+  const ranking=b.read('ranking');
+  for (const scope of ['all','live','picked']) {
+    for (const hideExpert of [true,false]) {
+      a.preferences({hideExpert,scope});
+      assert.deepEqual(a.read('ranking'),ranking);
+      assert.deepEqual(a.diff(initial),[]);
+      assert.equal(b.read('local').hideExpert,false);
+      for (const check of checks) {
+        const visible=a.read('observation.'+check.id+'.visible').value;
+        if (scope==='picked' || (hideExpert && check.expert)) assert.equal(visible,false,check.id);
+        else if (scope==='all') assert.equal(visible,true,check.id);
+      }
+    }
+  }
 });

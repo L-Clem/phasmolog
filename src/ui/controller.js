@@ -1,4 +1,5 @@
 import { tr, ghostName, locale, decimal, language } from '../i18n/index.js';
+import { fieldName, gameText } from './contract-labels.js';
 import { setupWiki } from './wiki.js';
 import { setupRooms } from './rooms.js';
 import { setupJournal } from './journal.js';
@@ -486,112 +487,9 @@ export function start(view) {
     }));
     rooms.roomDisplay(true);
     wiki.refreshOpen();
-    $('list').scrollTop = 0;
+    if (!peerApplying) $('list').scrollTop = 0;
   }
 
-  const rewardNames = {
-    get startSan() {
-      return tr('controller.sante_mentale_initiale');
-    },
-    get meds() {
-      return tr('controller.sante_mentale_recuperee');
-    },
-    get drain() {
-      return tr('controller.taux_de_perte_de_sante_mentale');
-    },
-    get run() {
-      return tr('controller.sprint');
-    },
-    get player() {
-      return tr('controller.vitesse_du_joueur');
-    },
-    get light() {
-      return tr('controller.lampes_de_poche');
-    },
-    get keep() {
-      return tr('controller.perte_des_objets_et_des_consommables');
-    },
-    get chosen() {
-      return tr('ProfileDialog.entite');
-    },
-    get factor() {
-      return tr('App.vitesse_de_l_entite');
-    },
-    get roam() {
-      return tr('controller.frequence_de_deplacement');
-    },
-    get room() {
-      return tr('controller.changement_de_piece_preferee');
-    },
-    get inter() {
-      return tr('controller.niveau_d_activite');
-    },
-    get event() {
-      return tr('controller.frequence_des_evenements');
-    },
-    get friendly() {
-      return tr('contracts.entite_amicale');
-    },
-    get grace() {
-      return tr('controller.periode_de_grace_s');
-    },
-    get duration() {
-      return tr('controller.duree_des_chasses_s');
-    },
-    get extend() {
-      return tr('controller.mourir_augmente_la_duree_des_chasses');
-    },
-    get limit() {
-      return tr('App.preuves_apportees');
-    },
-    get uvChance() {
-      return tr('controller.probabilite_des_empreintes');
-    },
-    get uvTime() {
-      return tr('controller.duree_des_empreintes_s');
-    },
-    get setup() {
-      return tr('controller.temps_de_preparation_s');
-    },
-    get weather() {
-      return tr('controller.meteo');
-    },
-    get doors() {
-      return tr('controller.portes_ouvertes_en_debut_de_partie');
-    },
-    get hiding() {
-      return tr('controller.caches');
-    },
-    get monitor() {
-      return tr('controller.moniteur_de_sante_mentale');
-    },
-    get activity() {
-      return tr('controller.moniteur_d_activite');
-    },
-    get breaker() {
-      return tr('controller.disjoncteur_au_debut_du_contrat');
-    },
-    get fusemap() {
-      return tr('controller.disjoncteur_visible_sur_la_carte');
-    },
-    get curse() {
-      return tr('controller.objets_maudits');
-    },
-  };
-  function fieldName(k) {
-    return rewardNames[k] || tr('controller.objet_maudit') + k.slice(4);
-  }
-  function gameText(k, v) {
-    if (!v) return tr('contracts.non_renseigne');
-    if (k === 'chosen' && v !== 'Aléatoire') return ghostName(v);
-
-    if (k === 'keep') return v === 'Oui' ? 'Off' : 'On';
-    if (k === 'factor') return v + ' %';
-    if (k === 'extend' && v === 'Aucune') return 'Off';
-    if (v === 'Oui') return 'On';
-    if (v === 'Non') return 'Off';
-    return /^\d/.test(v) ? v : tr('option.' + v);
-  }
   const times = (v) =>
     v == null ? tr('controller.a_completer') : '×' + (v / 100).toFixed(2).replace('.', decimal());
   function rewardCompare(r) {

@@ -5,6 +5,8 @@ const { mkdirSync } = require('node:fs');
 const { resolve, sep } = require('node:path');
 const root = resolve('dist');
 const sizes = [[320,680],[390,844],[844,390],[768,1024],[992,800],[1280,800],[1680,960]];
+const audit = process.argv.includes('--audit');
+const violations = new Map();
 const capture = process.argv.includes('--screenshots');
 if (capture) mkdirSync('output/ui', { recursive: true });
 
@@ -20,6 +22,11 @@ async function check(page, name) {
     const problems = await page.evaluate(() => {
       const issues = [];
       const area = document.querySelector('dialog[open]') || document.body;
+      for (const label of area.querySelectorAll('label[for]')) {
+        if (label.offsetWidth && !label.control) issues.push('label '+label.htmlFor);
+      }
+      const ids = [...document.querySelectorAll('[id]')].map(e=>e.id);
+      if (new Set(ids).size !== ids.length) issues.push('duplicate id '+ids.find((id,i)=>ids.indexOf(id)!==i));
       if (document.documentElement.scrollWidth > innerWidth) issues.push('page');
       for (const el of [area, ...area.querySelectorAll('button, summary, form, .stateGrid, [data-entity-state], [role=group], .matchBody, .pPage, #roomScroll, #pBody, #wikiScroll, #learnScroll')]) {
         if (!el.clientWidth || !el.getClientRects().length) continue;
@@ -34,8 +41,52 @@ async function check(page, name) {
       return issues;
     });
     assert.deepEqual(problems, [], name + ' ' + width + ' ' + problems.join(', '));
+    if (audit && (width === 390 || width === 1280)) {
+      if (!await page.evaluate(() => !!window.axe)) await page.addScriptTag({path:require.resolve('axe-core')});
+      const issues = await page.evaluate(async () => {
+        const scope = document.querySelector('dialog[open]') || document;
+        const {violations} = await window.axe.run(scope,{resultTypes:['violations']});
+        return violations.flatMap(v => v.nodes.map(node => [v.id,node.target.join(' '),node.failureSummary]));
+      });
+      for (const [id,target,detail] of issues) {
+        const key = id+' '+target;
+        if (!violations.has(key)) {
+          violations.set(key,name);
+          console.log(name,key,detail.slice(0,170));
+        }
+      }
+    }
     if (capture && [390,1280].includes(width))
       await page.screenshot({path: 'output/ui/' + name + '-' + width + '.png'});
+  }
+}
+
+// Exercise the real event handlers and all localized detail views. The two
+// directories are rebuilt after each Back action, so never reuse stale nodes.
+async function directory(page, id) {
+  const count = id === 'learn' ? 81 : 30;
+  if (id === 'learn') await page.selectOption('#learnMode','');
+  for (const width of [320,1280]) {
+    await page.setViewportSize({width,height:800});
+    const result = await page.evaluate(id => {
+      const dialog=document.getElementById(id);
+      const select = id === 'learn' ? '#learnContent [data-lesson]' : '#directory [data-entity]';
+      const back = document.getElementById(id+'Back');
+      const failures=[], total=dialog.querySelectorAll(select).length;
+      for (let i=0;i<total;i++) {
+        const button=dialog.querySelectorAll(select)[i];
+        const key=button.dataset.lesson || button.dataset.entity;
+        button.click();
+        const article=dialog.querySelector(id === 'learn' ? '#learnContent' : '#wikiBody');
+        if (!article?.offsetWidth || dialog.scrollWidth > dialog.clientWidth+2 ||
+            !article.innerText.trim() || /(?:wiki|book|sign|ghost)\.[A-Za-z]+\./.test(article.innerText) ||
+            [...dialog.querySelectorAll('button,summary,.whero')].some(el=>el.clientWidth && el.scrollWidth>el.clientWidth+2))
+          failures.push(key);
+        back.click();
+      }
+      return {total,failures};
+    },id);
+    assert.deepEqual(result,{total:count,failures:[]},id+' '+width+' '+result.failures);
   }
 }
 
@@ -84,12 +135,35 @@ async function run(browser, locale) {
   assert.equal(await page.locator('html').getAttribute('lang'), locale.slice(0,2));
   const screen = name => check(page, locale + '-' + name);
   await screen('home');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(()=>document.activeElement.classList.contains('skipTo')),true);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>document.activeElement.id==='entryPanel');
   await page.click('[data-k=e][data-v="1"]');
   await page.waitForFunction(() => document.querySelectorAll('#list [data-dismiss]').length === 13);
   assert.ok(await page.locator('#list .proof-chip.yes').count());
   await page.click('[data-k=e][data-v="1"]');
   await page.click('[data-panel=traits]');
   await screen('traits');
+  await page.selectOption('#scope','all');
+  const expert = page.locator('#obs .traitRow:not([hidden]) .expert');
+  assert.ok(await expert.count());
+  await page.check('#hideList');
+  assert.equal(await expert.count(),0);
+  await screen('simple');
+  await page.click('#learnHeader');
+  assert.ok(await page.isChecked('#hideWiki'));
+  assert.equal(await page.locator('#learn .expert').count(),0);
+  await page.uncheck('#hideWiki');
+  await page.waitForSelector('#learn .expert');
+  await page.locator('#learn [data-lesson]').first().click();
+  await page.waitForSelector('#learn .whero');
+  await screen('lesson');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#learn',{state:'hidden'});
+  assert.equal(await page.isChecked('#hideList'),false);
+  assert.ok(await expert.count());
+  await page.selectOption('#scope','');
   await page.click('[data-panel=proof]');
   for (const id of ['findRoom','openProfiles','learnHeader','openWiki','peerOpen']) {
     await page.click('#' + id);
@@ -100,11 +174,32 @@ async function run(browser, locale) {
       assert.ok(await page.locator('#roomName').evaluate(el =>
         el.getBoundingClientRect().bottom <= el.nextElementSibling.getBoundingClientRect().top));
     }
+    if (id === 'openProfiles') {
+      for (const section of ['p0','p1','p2','saved']) {
+        await page.click('[data-screen='+section+']');
+        await screen(section);
+      }
+      await page.click('#rewardBtn');
+      await screen('reward');
+      await page.click('[data-screen=base]');
+      const start = await page.inputValue('#language');
+      for (const lang of [start === 'fr' ? 'en':'fr',start]) {
+        await page.selectOption('#language',lang);
+        await page.waitForSelector('html[lang='+lang+']');
+        assert.equal(await page.inputValue('#mode'),'Professionnel');
+      }
+    }
+    if (audit && (id === 'learnHeader' || id === 'openWiki'))
+      await directory(page,id === 'learnHeader' ? 'learn' : 'wiki');
     if (id === 'openWiki') {
       await page.click('[data-entity=Goryo]');
       await page.click('#wikiChecks summary');
       await page.waitForSelector('#wikiChecks[open]');
       await screen('wikiChecks');
+      await page.click('#wikiCompare summary');
+      await page.selectOption('#versus','Le Mimic');
+      await page.locator('#comparison').scrollIntoViewIfNeeded();
+      await screen('comparison');
     }
     if (id === 'peerOpen') {
       await page.click('#peerJoin');
@@ -215,6 +310,7 @@ async function run(browser, locale) {
   await page.click('[data-match-new=map]');
   assert.equal(await page.locator('[name=eventValue] optgroup option').count(),17);
   await page.selectOption('[name=eventValue]','hope');
+  await screen('map');
   await page.click('#matchSave');
   await page.waitForSelector('#mapLimits:has-text("8 m")');
   await page.click('[data-match-new=scene]');
@@ -222,6 +318,10 @@ async function run(browser, locale) {
   await page.selectOption('#roomName','custom');
   await page.fill('#customRoom','Hall 2');
   await page.click('#roomForm button');
+  await page.fill('#roomTemp','4.5');
+  await page.press('#roomTemp','Enter');
+  await page.waitForSelector('#roomTemps [data-reading]');
+  await screen('roomDetail');
   await page.click('#roomsClose');
   await page.selectOption('[name=ghostRoom]','1');
   await page.selectOption('[name=power]','yes');
@@ -362,6 +462,14 @@ async function run(browser, locale) {
   assert.deepEqual(packets.filter(p=>p.kind==='edit').at(-1).changes,[['proof','e',-1,1]]);
   await page.click('#peerLeave');
   await page.click('#peerClose');
+  await page.click('#openProfiles');
+  await page.click('#save');
+  await page.click('[data-screen=saved]');
+  await page.waitForSelector('.savedRow');
+  await screen('savedProfile');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#profiles',{state:'hidden'});
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'openProfiles');
   assert.deepEqual(errors, []);
   await page.close();
   console.log(locale, sizes.length, 'viewports OK');
@@ -371,5 +479,6 @@ async function run(browser, locale) {
   const browser = await chromium.launch();
   try {
     for (const locale of ['fr-FR','en-US']) await run(browser, locale);
+    assert.equal(violations.size,0,'Accessibility findings');
   } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; });

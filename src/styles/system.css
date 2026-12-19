@@ -83,7 +83,7 @@ input[type=checkbox]:disabled { @apply cursor-not-allowed; }
 .disclosure[open] > summary::after { transform: rotate(225deg); }
 .disclosure > summary:hover { @apply text-paper; }
 
-/* Les cinq dialogues partagent le même cadre, indépendamment de leur disposition. */
+/* Les dialogues partagent le même cadre, indépendamment de leur disposition. */
 body:has(dialog[open]) { overflow: hidden; }
 dialog {
   @apply border border-stroke rounded-dialog bg-surface text-paper shadow-dialog;

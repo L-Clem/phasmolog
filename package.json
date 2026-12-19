@@ -7,6 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test test/*.test.js",
+    "test:audit": "npm run build && node test/responsive.cjs --audit && node test/multiplayer.cjs",
     "test:ui": "npm run build && node test/responsive.cjs"
   },
   "devDependencies": {

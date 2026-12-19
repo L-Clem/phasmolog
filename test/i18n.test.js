@@ -1,3 +1,7 @@
+import { fieldName, gameText } from '../src/ui/contract-labels.js';
+import { differences, formatValue } from '../src/ui/review.js';
+import { newRound } from '../src/domain/rules/contract.js';
+import { setTranslator } from '../src/domain/messages.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile, readdir } from 'node:fs/promises';
@@ -74,5 +78,29 @@ test('Vite isole chaque langue et ne précharge aucun catalogue', async () => {
     assert.ok(!html.includes(chunk.fileName));
     assert.ok(!chunks.some((other) => other.imports.includes(chunk.fileName)));
     assert.equal(Object.keys(chunk.modules).filter((id) => id.includes('/locales/')).length, 1);
+  }
+});
+
+test('4.8 · révisions et conflits reprennent les libellés de contrat des deux langues', () => {
+  for (const catalog of catalogs) {
+    const translate = key => {
+      assert.ok(Object.hasOwn(catalog,key),key);
+      return catalog[key];
+    };
+    setTranslator(translate);
+    try {
+      const initial = newRound().options;
+      for (const mode of ['Amateur','Intermédiaire','Professionnel','Cauchemar','Démence','Personnalisée']) {
+        const options = newRound(mode).options;
+        const summary = formatValue('options',options,translate);
+        assert.ok(summary.startsWith(gameText('mode',mode)));
+        for (const [k,v] of Object.entries(options)) {
+          assert.ok(fieldName(k),k);
+          assert.ok(gameText(k,v),k);
+        }
+        assert.equal(differences(initial,options,translate).length,
+          Object.keys(options).filter(k=>initial[k]!==options[k]).length);
+      }
+    } finally { setTranslator(key=>key); }
   }
 });

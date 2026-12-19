@@ -4,8 +4,9 @@ import { matchMaxTime } from '../journal.js';
 
 // A revision records what this client saw. Keep one base and bounded deltas,
 // never one full journal per slider position.
-function advance(state, changes) {
+function advance(state, changes, skipJournal = false) {
   for (const [group, key, , value] of changes) {
+    if (skipJournal && group === 'journal') continue;
     if (key === null) state[group] = structuredClone(value);
     else if (value === null) delete state[group][key];
     else state[group][key] = structuredClone(value);
@@ -45,10 +46,13 @@ export function createHistory(initial, start, capacity = 150) {
       if (e.end !== null) points.add(e.end);
     }
     const marks = [...points].sort((a,b) => a-b);
-    function revision(index) {
+    // Each open reader owns its own DAG. Moving the cursor only invalidates
+    // the inputs that changed since the preceding position.
+    let engine;
+    function revision(index, byTime) {
       if (!Number.isInteger(index) || !rows[index]) throw RangeError('Révision invalide');
-      const state = structuredClone(origin);
-      for (let i=1; i<=index; i++) advance(state, rows[i].changes);
+      const state = structuredClone(byTime ? {...origin,journal:{}} : origin);
+      for (let i=1; i<=index; i++) advance(state, rows[i].changes, byTime);
       return state;
     }
     function review(index, at = null) {
@@ -57,10 +61,9 @@ export function createHistory(initial, start, capacity = 150) {
         if (!Number.isInteger(at) || at < 0 || at > matchMaxTime) throw RangeError('Temps invalide');
         index = Math.max(0,rows.findLastIndex(row => row.at <= at));
       }
-      const state = revision(index);
+      const state = revision(index,byTime);
       if (byTime) {
         // Use the corrected event times, including entries backfilled after a hunt.
-        state.journal = {};
         state.clock = { elapsed:at*1000, since:null, active:null };
         for (const e of Object.values(journal)) {
           if (e.at > at) continue;
@@ -69,7 +72,8 @@ export function createHistory(initial, start, capacity = 150) {
           if (e.kind === 'hunt' && (open || e.id === active)) state.clock.active = e.id;
         }
       }
-      const engine = createEngine(state);
+      if (engine) engine.replace(state);
+      else engine = createEngine(state);
       return {
         at:at ?? rows[index].at, index, state,
         names:engine.read('ranking').map(g => g.name),

@@ -55,3 +55,8 @@
 @media (width < theme(--breakpoint-compact)) {
   .playerFields, .playerCards { @apply grid-cols-1; }
 }
+
+@media (width < 30rem) {
+  .playerFields label:nth-child(-n+2) { @apply col-span-full; }
+  .playerFields :is(input,select) { @apply w-full; }
+}

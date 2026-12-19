@@ -31,6 +31,7 @@
     <SessionToolbar {clock} {locked} {onteam} {ontoggle} {onsettings} {onreset} />
     <PlayerBar {players} {team} {expanded} onsave={onsaveplayers} />
     <div class="matchBody" id="matchBody" hidden={!expanded}>
+      <h2 class="sr-only">{$tr('App.suivi_de_partie')}</h2>
       <EntityStates {frame} {onselect} editing={!!entry} />
       <div class="matchLayout">
         <div class="matchEntry">

@@ -32,7 +32,6 @@
     {@const cards = link.target === 'cards'}
     <Button structured variant="ghost" id={link.id} type="button" data-target={link.target} aria-controls={link.target}
       aria-current={active === link.target ? 'true' : undefined}
-      aria-label={cards && count ? $tr('controller.fiches') + count + ')' : undefined}
       onclick={() => onnavigate(link.target)}>
       <Icon name={link.icon} />
       <span id={cards ? 'jumpLabel' : undefined}>{$tr(cards && !count ? 'controller.conflit' : link.label)}</span>

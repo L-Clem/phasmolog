@@ -1,4 +1,6 @@
 import { matchTime, matchKinds, matchSightings, matchTriggers } from '../domain/journal.js';
+import { fieldName, gameText } from './contract-labels.js';
+import { peerOptions } from '../domain/rules/contract.js';
 import { factDetails } from './events.js';
 
 export function eventLabel(e,t) {
@@ -32,7 +34,7 @@ export function formatValue(group,v,t) {
     case 'observations': return t('events.yes');
     case 'exclusions': return t('review.excluded');
     case 'journal': return eventLabel(v,t);
-    case 'options': return [t('option.'+v.mode,{defaultValue:v.mode}),v.limit+' '+t('App.preuves'),v.factor+' %'].join(' · ');
+    case 'options': return [gameText('mode',v.mode),v.limit+' '+t('App.preuves'),v.factor+' %'].join(' · ');
     case 'rooms': return v.book.map(r => (v.favorite === r.id ? '★ ' : '')+r.name).join(' · ') || t('review.absent');
     case 'clock': return matchTime(Math.floor(v.elapsed/1000))+' · '+t(v.since ? 'journal.en_cours' : 'journal.en_pause');
   }
@@ -47,6 +49,10 @@ export function actorLabel(actor,t) {
 // For complex conflicts also expose exactly which values would be replaced.
 export function differences(before,after,t) {
   const lines = [];
+  if (before && after && Object.hasOwn(before,'mode') && Object.hasOwn(after,'mode')) {
+    return [...peerOptions,'moon'].filter(key => before[key] !== after[key]).map(key =>
+      fieldName(key)+' · '+gameText(key,before[key])+' → '+gameText(key,after[key]));
+  }
   function visit(a,b,path,depth) {
     if (JSON.stringify(a) === JSON.stringify(b)) return;
     if (depth < 6 && a && b && typeof a === 'object' && typeof b === 'object') {
