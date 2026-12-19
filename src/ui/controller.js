@@ -1188,6 +1188,7 @@ export function start(view) {
       dirty = local.dirty;
       view.locked = false;
       resetGuide();
+      $('playersDialog')?.close();
       peerApply(local.state);
       rooms.roomSerial = local.roomSerial;
       refresh(current);
@@ -1195,6 +1196,7 @@ export function start(view) {
     },
     roundChanged(pending) {
       resetGuide();
+      $('playersDialog')?.close();
       if (pending || journal.matchEditor) journal.matchClose(false);
     },
     conflict() {
@@ -1338,6 +1340,8 @@ export function start(view) {
     answer,
     navigate,
     resetRound,
+    savePlayers: journal.savePlayers,
+    identify: session.identify,
     toggleClock: journal.toggleClock,
     selectEvent: journal.selectEvent,
     openProfiles,

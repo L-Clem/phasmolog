@@ -13,6 +13,7 @@
 @import "./styles/dashboard.css" layer(components);
 @import "./styles/reference.css" layer(components);
 @import "./styles/system.css" layer(system);
+@import "./styles/players.css" layer(system);
 @import "./styles/buttons.css" layer(controls);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 

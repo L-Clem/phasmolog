@@ -1,4 +1,5 @@
 <script>
+  import PlayerBar from './PlayerBar.svelte';
   import Feedback from './ui/Feedback.svelte';
   import SessionToolbar from './SessionToolbar.svelte';
   import Button from './ui/Button.svelte';
@@ -8,7 +9,7 @@
   import { translate as tr } from '../i18n/index.js';
   import { matchTime } from '../domain/journal.js';
   import HuntPanel from './HuntPanel.svelte';
-  let { rows, clock, locked, expanded = $bindable(), newEvent, onselect,
+  let { team, players, onsaveplayers, rows, clock, locked, expanded = $bindable(), newEvent, onselect,
     onteam, ontoggle, onsettings, onreset } = $props();
 </script>
 
@@ -23,6 +24,7 @@
       ></span>
     </Button>
     <SessionToolbar {clock} {locked} {onteam} {ontoggle} {onsettings} {onreset} />
+    <PlayerBar {players} {team} {expanded} onsave={onsaveplayers} />
     <div class="matchBody" id="matchBody" hidden={!expanded}>
       <div class="matchLayout">
         <div class="matchEntry">
@@ -70,11 +72,10 @@
               </label>
               <label for="matchPlayer" data-match-for="sanity">
                 {$tr("ProfileDialog.joueur")}<select id="matchPlayer" required>
-                  <option id="matchPlayerLegacy" value="team" hidden disabled>
-                    {$tr("HuntPanel.moyenne_de_l_equipe")}
-                  </option><option value="1" selected>{$tr("HuntPanel.joueur_1")}</option><option value="2">
-                    {$tr("HuntPanel.joueur_2")}
-                  </option><option value="3">{$tr("HuntPanel.joueur_3")}</option><option value="4">{$tr("HuntPanel.joueur_4")}</option>
+                  <option value="team">{$tr("HuntPanel.moyenne_de_l_equipe")}</option>
+                  {#each [1,2,3,4] as id}
+                    <option value={String(id)} selected={id === 1}>{$tr("ProfileDialog.joueur")} {id} {players.members[id]?.name || ''}</option>
+                  {/each}
                 </select>
               </label>
               <label for="matchSanity" data-match-for="sanity hunt">

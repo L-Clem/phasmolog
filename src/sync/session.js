@@ -1,6 +1,7 @@
 import { tr } from '../i18n/index.js';
 import { protocol } from '../domain/rules/contract.js';
 import { maxBytes, validCode } from './wire.js';
+import { validIdentity } from '../domain/identity.js';
 import { openLink } from './link.js';
 
 const { peerEqual, peerDiff, peerMerge, peerValidSnapshot } = protocol;
@@ -209,6 +210,7 @@ export function createSession({
   function presence(msg) {
     roster = [1, 2, 3, 4].map(slot => ({
       number: slot,
+      identity: validIdentity(msg.identities?.[slot]) ? msg.identities[slot] : null,
       status: msg.online.includes(slot) ? 'connected' : msg.away.includes(slot) ? 'reconnecting' : 'available',
     }));
     if (guest && !msg.online.includes(1)) {
@@ -256,16 +258,29 @@ export function createSession({
         peerRender();
       },
       packet(msg) {
-        if (msg.kind === 'presence') presence(msg);
+        if (msg.kind === 'identityError') peerSetStatus(tr('players.taken'), true);
+        else if (msg.kind === 'presence') presence(msg);
         else if (guest) receiveState(msg);
         else receiveHost(msg);
       },
-      ended() { disconnect(true); },
+      ended(reason) {
+        disconnect(true);
+        if (reason === 'version') peerSetStatus(tr('players.version'), true);
+      },
     });
     peerRender();
   }
 
   return {
+    identify(name, player) {
+      if (!validIdentity({ name, player })) return peerSetStatus(tr('players.invalid'), true);
+      if (!code || reconnecting || syncing || socket?.readyState !== 1)
+        return peerSetStatus(tr('online.reconnecting'), true);
+      // The room echoes identity through presence, outside the host edit/ack queue.
+      socket.send(JSON.stringify({ kind: 'identity', name, player }));
+      peerSetStatus('');
+    },
+    get author() { return roster.find(slot => slot.number === number)?.identity?.player ?? undefined; },
     invite() { connect(); },
     join() {
       if (link) return;

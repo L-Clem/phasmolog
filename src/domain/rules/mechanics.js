@@ -70,7 +70,7 @@ export function huntConditions(options, journal, players, spatial, states) {
         extension,
         base: traits({
           temperature: e.observation?.temp,
-          sanity: options.monitor === 'Oui' ? e.observation?.during ?? e.sanity : null,
+          sanity: options.monitor === 'Oui' ? e.observation?.during ?? e.sanity ?? players.hunts[e.id].average : null,
         }),
       };
     });

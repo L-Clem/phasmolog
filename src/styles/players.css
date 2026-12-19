@@ -1,0 +1,57 @@
+.playerStrip {
+  @apply col-span-full min-w-0 border-t border-line p-(--spacing-inset);
+}
+.playerHeading, .playerActions {
+  @apply flex items-center flex-wrap gap-2;
+}
+.playerHeading { @apply justify-between text-muted text-detail; }
+.playerHeading strong { @apply text-mint; }
+.playerCards {
+  @apply grid gap-2 mt-3;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.playerCard {
+  @apply grid content-start items-center gap-x-2 gap-y-1 px-3 py-2.5 text-start text-body;
+  grid-template-columns: minmax(0,1fr) auto;
+}
+.playerCard .playerName { @apply font-semibold text-paper wrap-anywhere; }
+.playerName b { @apply me-1 font-mono text-aux; }
+.playerDetail { @apply col-span-full font-normal text-detail text-muted wrap-anywhere; }
+.playerDetail .presence { @apply max-w-full; }
+#playersDialog {
+  width: min(52rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  @apply p-(--pad) overflow-auto;
+}
+#playersDialog .teamHeader { @apply sticky z-10; top: calc(-1 * var(--pad)); }
+#playersDialog :is(input,select) { scroll-margin-block: 6rem; }
+.playerRow {
+  @apply min-w-0 mx-0 my-3 rounded-card border border-line bg-raised px-3 pb-3;
+}
+.playerRow legend { @apply text-aux font-semibold px-1 text-body; }
+.playerFields, .identityForm, .playerTarget {
+  @apply grid items-end gap-3;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+}
+.playerFields label, .identityForm label, .playerTarget label { @apply min-w-0; }
+.playerActions { @apply mt-2 justify-end; }
+.playerActions:empty { @apply hidden; }
+.playerSave, .playerTarget, .identityForm { @apply mt-4 border-t border-line pt-3; }
+.playerTarget { @apply grid-cols-2 items-center; }
+.identityForm { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; }
+.identityForm p { @apply col-span-full text-detail m-0; }
+#peerMembers li > span { @apply min-w-0 wrap-anywhere; }
+@media (width < 46rem) {
+  .playerFields { @apply grid-cols-2; }
+  .playerTarget { @apply grid-cols-1; }
+}
+@media (width < theme(--breakpoint-phone)) {
+  .identityForm { @apply grid-cols-1; }
+  .playerFields { @apply gap-2; }
+  .playerCards { @apply grid-cols-2; }
+  .playerCard { @apply grid-cols-1; }
+  .playerRow { @apply px-2; }
+}
+@media (width < theme(--breakpoint-compact)) {
+  .playerFields, .playerCards { @apply grid-cols-1; }
+}

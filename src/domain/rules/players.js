@@ -1,8 +1,17 @@
 // Les numéros 1 à 4 identifient les joueurs en jeu pour toute la manche.
 // Un pair WebSocket peut saisir des données pour n'importe lequel d'entre eux.
+// Une moyenne datée exige une équipe complète et des mesures simultanées.
+function teamReading(roster, members) {
+  if (!roster || roster.some(id => !members[id] || members[id].status === 'unknown')) return null;
+  const alive = roster.map(id => members[id]).filter(p => p.status === 'alive');
+  const at = alive[0]?.measuredAt;
+  if (at == null || alive.some(p => p.measuredAt !== at)) return null;
+  return { at, value: alive.reduce((sum,p) => sum + p.sanity, 0) / alive.length };
+}
+
 export function playerState(log) {
   const members = {}, hunts = {}, history = [], deaths = [], scenes = {};
-  let target = null, roster = null, retargetAt = null;
+  let target = null, suspected = null, roster = null, retargetAt = null;
   function advance(at) {
     if (retargetAt === null || at < retargetAt || !roster) return;
     for (const id of roster) {
@@ -21,17 +30,27 @@ export function playerState(log) {
   for (const e of log.events) {
     advance(e.at);
     const f = e.fact;
-    if (f?.type === 'roster') roster = f.players;
+    if (f?.type === 'roster') {
+      roster = f.players;
+      if (!roster.includes(target)) target = null;
+      if (!roster.includes(suspected)) suspected = null;
+    }
+    if (f?.type === 'profile') {
+      Object.assign(member(f.player), { name: f.name, location: f.location });
+    }
     if (f?.type === 'target') {
       retargetAt = null;
-      target = f.player;
-      if (target && ['dead','disconnected'].includes(member(target).status)) target = null;
+      const eligible = f.player && (!roster || roster.includes(f.player)) &&
+        !['dead','disconnected'].includes(member(f.player).status);
+      suspected = eligible && f.confirmed === false ? f.player : null;
+      target = eligible && f.confirmed !== false ? f.player : null;
     }
     if (f?.type === 'player' || (e.kind === 'sanity' && e.player)) {
       const p = member(f?.player ?? e.player);
       if (f) {
         if (f.status === 'dead' && p.status !== 'dead') deaths.push({ at: e.at, player: p.player, id: e.id });
-        if (p.status !== f.status) p.sanity = p.measuredAt = null;
+        if (p.player === suspected && f.status !== 'alive') suspected = null;
+        if (f.sanity === null || (p.status !== f.status && !(p.status === 'unknown' && f.status === 'alive'))) p.sanity = p.measuredAt = null;
         p.status = f.status;
         if (target === p.player && p.status !== 'alive') {
           target = null;
@@ -53,13 +72,15 @@ export function playerState(log) {
     if (e.kind !== 'hunt') continue;
     // Les anciennes listes anonymes ne donnent pas l'identité des joueurs.
     const victim = members[target];
+    const reading = teamReading(roster, members);
     hunts[e.id] = {
       members: structuredClone(members), target,
+      average: reading?.at === e.at ? reading.value : null,
       living: roster?.filter(id => !['dead','disconnected'].includes(members[id]?.status)).length ?? null,
       targetSanity: e.observation?.target ?? (victim?.measuredAt === e.at ? victim.sanity : null),
       players: e.observation?.players ?? [],
     };
   }
   advance(log.at);
-  return { members, history, target, roster, retargetAt, hunts, deaths, scenes };
+  return { members, history, target, suspected, roster, retargetAt, hunts, deaths, scenes, average: teamReading(roster, members) };
 }

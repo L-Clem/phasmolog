@@ -28,7 +28,7 @@
     signals: { checked: [], paused: [] }, favorite: { choices: [], id: 0 },
     trackerOpen: false, newEvent: null,
     readings: [], hideExpert: false, clock: 'ready', locked: false,
-    team: { roster: [] },
+    team: { roster: [] }, players: { members: {}, roster: null },
   });
   const expertFilter = $derived({
     checked: view.hideExpert,
@@ -47,7 +47,8 @@
   </a>
   <div class="col-span-full min-w-0 max-wide:mb-(--gap)">
     <Header onghosts={() => controller.wiki.openWiki()} onbehaviors={() => controller.wiki.openLearn('', '')} />
-    <Tracker bind:expanded={view.trackerOpen} newEvent={view.newEvent}
+    <Tracker team={view.team} players={view.players} onsaveplayers={(draft) => controller.savePlayers(draft)}
+      bind:expanded={view.trackerOpen} newEvent={view.newEvent}
       onselect={(kind, button) => controller.selectEvent(kind, button)}
       rows={view.rows} clock={view.clock} locked={view.locked}
       onteam={() => controller.openTeam()} ontoggle={() => controller.toggleClock()}
@@ -157,4 +158,4 @@
 <ProfileDialog rewardRows={view.rewardRows} rewardLeads={view.rewardLeads}
   onedit={(key) => controller.editReward(key)} screen={view.screen} onselect={(id) => controller.chooseScreen(id)}
   profiles={view.profiles} onaction={(name, action) => controller.profileAction(name, action)} />
-<TeamDialog team={view.team} />
+<TeamDialog team={view.team} players={view.players} onidentify={(name,id) => controller.identify(name,id)} />

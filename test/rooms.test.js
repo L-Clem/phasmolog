@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker/index.js';
 import { Room } from '../worker/room.js';
-import { makeCode, validCode, version } from '../src/sync/wire.js';
+import { makeCode, validCode, version, rulesVersion } from '../src/sync/wire.js';
 import { createSession } from '../src/sync/session.js';
 import { newRound } from '../src/domain/rules/contract.js';
 
@@ -25,7 +25,7 @@ globalThis.WebSocketRequestResponsePair = class {
 };
 
 function socket(number) {
-  let attachment = { number, token: String(number).repeat(64), seen: Date.now(), id: crypto.randomUUID(), count: 0, start: Date.now() };
+  let attachment = { number, rulesVersion, token: String(number).repeat(64), seen: Date.now(), id: crypto.randomUUID(), count: 0, start: Date.now() };
   return {
     readyState: 1, messages: [],
     deserializeAttachment: () => structuredClone(attachment),
@@ -140,7 +140,7 @@ test('Guest edits survive concurrent patches and disconnect restores the origina
 });
 function welcome(c, host = false) {
   const number = host ? 1 : 2;
-  c.connection.receive({ kind: 'welcome', number, token: String(number).repeat(64), code: c.code });
+  c.connection.receive({ kind: 'welcome', rulesVersion, number, token: String(number).repeat(64), code: c.code });
   c.connection.receive({ kind: 'presence', online: [1,2], away: [], resync: host });
 }
 
@@ -264,6 +264,8 @@ test('Failed recovery gives the guest their solo journal after 60 seconds', asyn
 test('A new socket replaces a ghost connection without freeing its seat twice', t => {
   const host = socket(1), guest = socket(2);
   const ctx = context(host, guest);
+  const identity = {name:'Ana', player:1};
+  new Room(ctx).webSocketMessage(guest, JSON.stringify({kind:'identity', ...identity}));
   const before = guest.deserializeAttachment();
   const next = socket(2);
   const original = globalThis.Response;
@@ -286,7 +288,7 @@ test('A new socket replaces a ghost connection without freeing its seat twice', 
   assert.equal(next.deserializeAttachment().number, 2);
   new Room(ctx).webSocketClose(guest, 1006);
   assert.deepEqual(new Room(ctx).reserved, []);
-  assert.deepEqual(host.messages.at(-1), {kind:'presence', online:[1,2], away:[], resync:false});
+  assert.deepEqual(host.messages.at(-1), {kind:'presence', online:[1,2], away:[], resync:false, identities:{2:identity}});
   assert.ok(!JSON.stringify(host.messages).includes(before.token));
   new Room(ctx).webSocketMessage(next, JSON.stringify({kind:'leave'}));
   assert.deepEqual(host.messages.at(-1).online, [1]);
@@ -310,4 +312,47 @@ test('Retry intervals double until the 15 second cap and stop on departure', asy
   const last = c.connection;
   tick(60000);
   assert.equal(last, c.connection);
+});
+
+test('Le salon lie uniquement sa propre place, y compris pendant la réservation', t => {
+  const tick = clock(t);
+  const host = socket(1), guest = socket(2), ctx = context(host, guest);
+  const identify = (socket, player, name='Ana') => new Room(ctx).webSocketMessage(socket,
+    JSON.stringify({kind:'identity', player, name, number:1, token:'fake'}));
+  identify(guest, 1);
+  assert.deepEqual(host.messages.at(-1).identities, {2:{name:'Ana', player:1}});
+  for (const [id,name] of [[1,'Sam'],[0,'Hi'],[2,'x'.repeat(25)],[2,'A\nB']]) {
+    identify(host,id,name);
+    assert.deepEqual(host.messages.at(-1), {kind:'identityError'});
+  }
+  new Room(ctx).webSocketClose(guest,1006);
+  identify(host,1);
+  assert.equal(host.messages.at(-1).kind,'identityError');
+  tick(40000);
+  host.pingAt = new Date();
+  tick(21000);
+  new Room(ctx).alarm();
+  identify(host,1);
+  assert.deepEqual(host.messages.at(-1).identities,{1:{name:'Ana',player:1}});
+  identify(host,null,'');
+  assert.equal(host.messages.at(-1).identities[1].player,null);
+});
+
+test('Une identité acquittée détermine l’auteur sans changer le diagnostic', async t => {
+  const c = await client(t,true);
+  welcome(c,true);
+  c.session.identify('Ana',3);
+  assert.deepEqual(c.connection.last,{kind:'identity',name:'Ana',player:3});
+  assert.equal(c.session.author,undefined);
+  c.connection.receive({kind:'presence',online:[1,2],away:[],identities:{1:{name:'Ana',player:3}}});
+  assert.equal(c.session.author,3);
+  assert.deepEqual(c.state(),c.solo);
+});
+
+test('Un moteur incompatible ne peut pas rejoindre le salon', async t => {
+  const c = await client(t);
+  c.connection.receive({kind:'welcome',number:2,code:c.code,rulesVersion:'old',token:'2'.repeat(64)});
+  assert.equal(c.team().ready,false);
+  assert.equal(c.team().busy,false);
+  assert.deepEqual(c.state(),c.solo);
 });

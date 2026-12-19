@@ -1,3 +1,4 @@
+import { playerView, playerDraft, playerFacts, playerEntries } from '../src/ui/players.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
@@ -199,4 +200,73 @@ test('WebSocket à quatre joueurs, les six ordres de livraison et les doublons c
     for (const edit of edits) assert.equal(host.merge(edit, 3).conflict, true);
     compareNodes(host, createEngine(initial, 4), 'nouvelle manche ' + order);
   }
+});
+
+test('Fiches joueurs, cible et mesures datées restent cohérentes après rejeu', () => {
+  const engine = createEngine(newRound());
+  function save(at, modify) {
+    const view = playerView(engine.read('playerState'));
+    const draft = playerDraft(view);
+    modify(draft);
+    const s = engine.snapshot();
+    const entries = playerEntries(Object.values(s.journal), playerFacts(view,draft), at, 2);
+    for (const e of entries) {
+      assert.equal(e.author,2);
+      s.journal[e.id] = e;
+    }
+    engine.replace(s);
+    compareNodes(engine,createEngine(JSON.parse(JSON.stringify(s))), 'rejeu à '+at);
+    return engine.read('playerState');
+  }
+  let p = save(10,d => {
+    d.order = [1,2];
+    d.rows[1].sanity = 95;
+    d.rows[2].sanity = 35;
+    d.target = 1;
+  });
+  assert.equal(p.suspected,1);
+  assert.equal(p.target,null);
+  assert.deepEqual(p.average,{at:10,value:65});
+  const state = engine.snapshot();
+  state.journal[1] = event(1,10,'hunt');
+  engine.replace(state);
+  assert.equal(engine.read('playerState').hunts[1].average,65);
+  assert.ok(names(engine).includes('Banshee'));
+  p = save(10,d => d.confirmed = true);
+  assert.equal(p.hunts[1].targetSanity,95);
+  assert.ok(!names(engine).includes('Banshee'));
+  p = save(11,d => Object.assign(d.rows[2],{name:'Sam',location:'truck'}));
+  assert.deepEqual(p.average,{at:10,value:65});
+  p = save(12,d => d.rows[2].sanity=30);
+  assert.equal(p.average,null);
+  p = save(13,d => d.rows[1].status='dead');
+  assert.equal(p.retargetAt,15);
+  assert.deepEqual(p.average,{at:12,value:30});
+  p = save(15,d => d.rows[2].name='Alice');
+  assert.equal(p.target,2);
+  p = save(16,d => d.rows[2].clear=true);
+  assert.equal(p.average,null);
+  assert.equal(p.members[2].measuredAt,null);
+});
+
+test('Les deux pairs convergent sur des profils et relevés indépendants', () => {
+  const initial = newRound();
+  initial.journal[1] = factEvent(1,0,{type:'roster',players:[2,1]});
+  const peers = [1,2].map(player => {
+    const e = createEngine(initial);
+    e.recordFact(10+player,5,{type:'profile',player,name:'Alex',location:'inside'},player);
+    e.recordFact(20+player,5,{type:'player',player,status:'alive',sanity:30*player},player);
+    return e;
+  });
+  const edits = peers.map(e => e.diff(initial));
+  peers.forEach((e,i) => assert.equal(e.merge(edits[1-i]).conflict,false));
+  compareNodes(...peers,'fusion des joueurs');
+  assert.equal(peers[0].read('playerState').average.value,45);
+  for (const fact of [
+    {type:'profile',player:1,name:' X',location:'inside'},
+    {type:'profile',player:2,name:'X',location:'kitchen'},
+    {type:'target',player:1,confirmed:1},
+    {type:'player',player:2,status:'alive',sanity:101},
+    {type:'roster',players:[1,1]},
+  ]) assert.throws(() => factEvent(2,1,fact),TypeError);
 });

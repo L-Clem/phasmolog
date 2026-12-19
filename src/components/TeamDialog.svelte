@@ -4,7 +4,13 @@
   import DialogHeader from './ui/DialogHeader.svelte';
   import Button from './ui/Button.svelte';
   import { translate as tr } from '../i18n/index.js';
-  let { team } = $props();
+  let { team, players, onidentify } = $props();
+  const me = $derived(team.roster?.find(slot => slot.number === team.number)?.identity);
+  function identify(event) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    onidentify(data.get('name').trim(), Number(data.get('player')) || null);
+  }
   const idle = $derived(!team.code && !team.busy && !team.joining);
 </script>
 
@@ -36,13 +42,39 @@
       {team.guest ? $tr('TeamDialog.quitter_la_partie_partagee') : $tr('TeamDialog.arreter_le_partage')}
     </Button>
   </div>
+  {#if team.code}
+    {#key JSON.stringify(me)}
+      <form class="identityForm" onsubmit={identify}>
+        <label>{$tr('players.alias')}
+          <input id="peerName" name="name" maxlength="24" autocomplete="off" value={me?.name || ''} />
+        </label>
+        <label>{$tr('players.link')}
+          <select id="peerPlayer" name="player">
+            <option value="0" selected={!me?.player}>{$tr('players.none')}</option>
+            {#each [1,2,3,4] as id}
+              <option value={id} selected={me?.player === id}
+                disabled={team.roster.some(s => s.number !== team.number && s.identity?.player === id)}>
+                {$tr('players.short')}{id} {players.members[id]?.name || ''}
+              </option>
+            {/each}
+          </select>
+        </label>
+        <Button type="submit" id="peerIdentify" variant="confirm" disabled={team.reconnecting || team.syncing}>
+          {$tr('ProfileDialog.enregistrer')}
+        </Button>
+        <p>{$tr('players.linkHelp')}</p>
+      </form>
+    {/key}
+  {/if}
   <ul id="peerMembers" class="mb-0 mt-3 list-none p-0" aria-label={$tr('TeamDialog.joueurs_connectes')}
     aria-live="polite" hidden={!team.code}>
     {#each team.roster ?? [] as slot (slot.number)}
       {@const status = team.reconnecting && slot.number === team.number ? 'reconnecting' : slot.status}
       <li data-state={status}>
         <span>
-          {slot.number === 1 ? $tr('online.host') : $tr('ProfileDialog.joueur') + ' ' + slot.number}
+          {slot.number === 1 ? $tr('online.host') : $tr('players.seat') + ' ' + slot.number}
+          {#if slot.identity?.name} · {slot.identity.name}{/if}
+          {#if slot.identity?.player} → {$tr('players.short')}{slot.identity.player}{/if}
           {#if slot.number === team.number} · {$tr('online.you')}{/if}
         </span>
         <span class="presence">

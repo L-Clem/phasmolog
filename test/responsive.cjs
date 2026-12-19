@@ -44,10 +44,19 @@ async function run(browser, locale) {
     if (url.hostname !== 'localhost' || !path.startsWith(root + sep)) return route.abort();
     return route.fulfill({ path });
   });
+  const identities = {};
   await page.routeWebSocket('**/api/room', socket => {
-    socket.send(JSON.stringify({ kind: 'welcome', number: 1, code: 'K7MX42QW', token: 'a'.repeat(64) }));
-    socket.send(JSON.stringify({ kind: 'presence', online: [1,2], away: [3] }));
-    socket.onMessage(msg => { if (msg === 'ping') socket.send('pong'); });
+    socket.send(JSON.stringify({ kind: 'welcome', rulesVersion: '4.2', number: 1, code: 'K7MX42QW', token: 'a'.repeat(64) }));
+    const presence = () => socket.send(JSON.stringify({ kind: 'presence', online: [1,2], away: [3], identities }));
+    presence();
+    socket.onMessage(msg => {
+      if (msg === 'ping') return socket.send('pong');
+      const {kind, name, player} = JSON.parse(msg);
+      if (kind === 'identity') {
+        identities[1] = {name, player};
+        presence();
+      }
+    });
   });
   await page.goto('http://localhost/');
   await page.waitForSelector('#list [data-dismiss]');
@@ -83,16 +92,42 @@ async function run(browser, locale) {
       await page.click('#peerInvite');
       await page.waitForSelector('#peerMembers [data-state=reconnecting]');
       assert.equal(await page.locator('#peerMembers li').count(), 4);
+      await page.fill('#peerName', 'Artemis');
+      await page.selectOption('#peerPlayer', '2');
+      await page.click('#peerIdentify');
+      await page.waitForSelector('#peerMembers li:has-text("Artemis")');
       await screen('presence');
       await page.evaluate(() => window.dispatchEvent(new Event('offline')));
       await page.waitForSelector('#peerBadge[data-pending]');
       await page.waitForSelector('#peerBadge:not([data-pending])');
       await page.waitForSelector('#peerMembers [data-state=connected]');
+      assert.equal(await page.inputValue('#peerPlayer'), '2');
     }
     await page.keyboard.press('Escape');
     await page.waitForSelector('dialog[open]', { state: 'hidden' });
   }
   await page.click('#matchJump');
+  await page.click('#playersOpen');
+  for (let i=1; i<=4; i++) {
+    if (i>1) await page.click('#playerAdd');
+    await page.fill('#name-'+i, 'Camille-Dominique '+i);
+    await page.fill('#sanity-'+i, String(i*20));
+  }
+  await page.selectOption('#playerTarget', {index:2});
+  await page.check('#confirmTarget');
+  await screen('players');
+  await page.click('#playersSave');
+  await page.waitForSelector('.playerCard[data-player="2"] .presence:has-text("Artemis")');
+  assert.match(await page.innerText('.playerHeading'), /50/);
+  assert.equal(await page.locator('.playerCard').count(), 4);
+  await screen('cards');
+  const facts = () => page.evaluate(() => JSON.parse(localStorage.getItem('phasmo.fr.match.v1')).events.filter(e => e.fact));
+  assert.equal((await facts()).filter(e => e.author === 2).length, 10);
+  await page.click('.playerCard[data-player="2"]');
+  await page.selectOption('#status-2', 'dead');
+  await page.click('#playersSave');
+  assert.equal((await facts()).at(-1).fact.status, 'dead');
+  assert.equal(await page.locator('.playerCard[data-player="2"] .presence').count(), 1);
   await page.click('[data-match-new=hunt]');
   await page.locator('#huntContext summary').focus();
   await page.keyboard.press('Enter');
@@ -105,6 +140,9 @@ async function run(browser, locale) {
   await page.keyboard.press('Shift+Tab');
   assert.equal(await page.locator('#huntContext summary').evaluate(el => el.matches(':focus-visible')), true);
   assert.notEqual(await page.locator('#huntContext summary').evaluate(el => getComputedStyle(el).outlineStyle), 'none');
+  await page.reload();
+  await page.waitForSelector('.playerCard[data-player="2"] .text-denied');
+  assert.equal(await page.locator('.playerCard .presence').count(), 0);
   assert.deepEqual(errors, []);
   await page.close();
   console.log(locale, sizes.length, 'viewports OK');

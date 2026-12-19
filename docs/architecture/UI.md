@@ -54,3 +54,10 @@ npm run test:ui -- --screenshots
 ```
 
 Le parcours [responsive.cjs](../../test/responsive.cjs) lit la compilation Vite et simule le salon sans joindre Cloudflare. Il vérifie les vues française et anglaise à 320, 390, 768, 844, 992, 1 280 et 1 680 px, les débordements horizontaux, les changements de preuve, la navigation, les fenêtres, les présences, la reprise et le focus clavier. Les captures à 390 et 1 280 px sont enregistrées dans `output/ui/` pour revue visuelle. Elles ne constituent pas une comparaison automatique pixel par pixel.
+
+## Joueurs et salon
+
+- Dans Suivi, garder le numéro J1 à J4 visible même après réorganisation. Le pseudo est facultatif. Présenter le statut en jeu et la présence réseau sur des lignes distinctes. Dater les relevés et la moyenne.
+- Utiliser les cartes et contrôles partagés dans `PlayerBar.svelte`. La grille de saisie passe de quatre à deux puis une colonne. Conserver les commandes de réorganisation accessibles au clavier.
+- Dans `TeamDialog.svelte`, associer sa propre place à un joueur disponible ou retirer le lien. Attendre la présence renvoyée par le salon avant d’afficher le changement.
+- Vérifier les vues `players`, `cards` et `presence` de la recette Playwright avec quatre fiches, des pseudonymes longs et une reconnexion.

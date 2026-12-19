@@ -5,10 +5,10 @@ import { matchTime } from './journal.js';
 // Les vitesses du catalogue correspondent au contrat à 100 %.
 export function compareHunts(hunts, factor, monitor, tr = translate) {
   const trends = new Map();
-  const samples = hunts.flatMap(({ hunt }) => {
+  const samples = hunts.flatMap(({ hunt, health }) => {
     const o = hunt.observation;
     if (o.phase !== 'base' || o.pace !== 'exact') return [];
-    return [{ ...o, at: hunt.at, v: o.speed / factor, sanity: monitor ? o.during ?? hunt.sanity : null }];
+    return [{ ...o, at: hunt.at, v: o.speed / factor, sanity: monitor ? o.during ?? hunt.sanity ?? health?.avg ?? null : null }];
   });
   const near = (a, b) => Math.abs(a - b) <= 0.09 + Number.EPSILON;
   const pairs = samples.slice(1).map((b, i) => [samples[i], b]).filter(([a,b]) => a.at < b.at);

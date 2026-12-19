@@ -245,7 +245,7 @@ export function createInvestigation(state, tr = translate) {
       a = Array.from({ length: 11 }, (_, i) => 2.75 - i * 0.175);
       range = false;
     }
-    const sanity = mindEnabled() ? o.during ?? hunt.sanity : null;
+    const sanity = mindEnabled() ? o.during ?? hunt.sanity ?? health?.avg ?? null : null;
     if (t === 'Moroï' && sanity !== null) {
       a = [...new Set([-2, 0, 2].map((d) => speedAt(sanity + d)))];
       range = false;
@@ -433,10 +433,11 @@ export function createInvestigation(state, tr = translate) {
           labels.push(tr('investigation.vitesse_et_comportement'));
         if (event.trigger === 'natural' && !isFriendly()) {
           if (context?.Ombre?.blocked) labels.push(tr('journal.spatialContext'));
-          if ((event.sanity !== null || sample?.targetSanity != null || event.observation?.target != null || event.observation?.players.length) && mindEnabled()) {
+          const average = event.sanity ?? sample?.average ?? null;
+          if ((average !== null || sample?.targetSanity != null || event.observation?.target != null || event.observation?.players.length) && mindEnabled()) {
             const o = event.observation;
             const victim = sample?.targetSanity ?? o?.target ?? (o?.players.length ? Math.min(...o.players) : null);
-            health = { avg: event.sanity, victim };
+            health = { avg: average, victim };
             labels.push(tr('investigation.seuils_de_sante_mentale'));
           }
           if (timing && spacing !== null && spacing < 25) labels.push(tr('journal.cooldown'));

@@ -1,4 +1,4 @@
-import { decode, endpoint, graceMs, heartbeatMs, ping, pong, silenceMs, validCode, version } from './wire.js';
+import { decode, endpoint, graceMs, heartbeatMs, ping, pong, silenceMs, validCode, version, rulesVersion } from './wire.js';
 
 const delays = [1000, 2000, 4000, 8000, 15000];
 
@@ -91,6 +91,11 @@ export function openLink(invite, { welcome, packet, paused, ended }) {
           const msg = decode(event.data);
           if (!msg) return stop(true);
           if (!accepted) {
+            if (msg.kind === 'welcome' && msg.rulesVersion !== rulesVersion) {
+              stop();
+              ended('version');
+              return;
+            }
             if (msg.kind !== 'welcome' || !validCode(msg.code) || (code && code !== msg.code) ||
                 !/^[a-f0-9]{64}$/.test(msg.token) || (token && token !== msg.token)) return stop(true);
             accepted = true;

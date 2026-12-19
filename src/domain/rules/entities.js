@@ -163,7 +163,7 @@ export function ghostStates(log, players, spatial, options) {
       const inherited = ['Dayan','Raiju','Ombre','Banshee'].includes(model) ? context[model] : null;
       context['Le Mimic'] = { model, ...inherited };
     }
-    hunts[e.id] = { state, context, model, cooldownFrom, targetSanity: player.targetSanity };
+    hunts[e.id] = { state, context, model, cooldownFrom, average: player.average, targetSanity: player.targetSanity };
   }
   gallu.advance(log.at);
   return {

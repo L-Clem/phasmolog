@@ -1,6 +1,6 @@
 # Dossiers d’architecture technique de Phasmolog
 
-Les deux dossiers décrivent le lot 4.1 de la branche `migration`.
+Les deux dossiers décrivent le lot 4.2 de la branche `migration`. La page 9 du DAT application décrit les identités WebSocket et la page 11 du DAT moteur précise les règles des fiches joueurs.
 
 - [Application web](DAT-application.html) couvre la vue, les contrôleurs, le stockage, WebSocket et la livraison.
 - [Moteur de règles](DAT-moteur.html) couvre le contrat de données, le graphe, les déductions et leur vérification.

@@ -1,4 +1,5 @@
-import { decode, version, ping, pong, silenceMs, graceMs } from '../src/sync/wire.js';
+import { validIdentity } from '../src/domain/identity.js';
+import { decode, version, rulesVersion, ping, pong, silenceMs, graceMs } from '../src/sync/wire.js';
 
 // Only disconnected seats need temporary storage. The journal lives on the host.
 export class Room {
@@ -48,7 +49,12 @@ export class Room {
     const sockets = this.active();
     const online = sockets.map(s => s.deserializeAttachment().number);
     const away = this.reserved.map(s => s.number);
-    const packet = JSON.stringify({ kind: 'presence', online, away, resync });
+    // Never broadcast the attachment, private resume token or transport identifier.
+    const identities = {};
+    for (const seat of [...sockets.map(s => s.deserializeAttachment()), ...this.reserved]) {
+      if (seat.identity) identities[seat.number] = seat.identity;
+    }
+    const packet = JSON.stringify({ kind: 'presence', online, away, resync, identities });
     for (const socket of sockets) socket.send(packet);
   }
 
@@ -75,6 +81,8 @@ export class Room {
     const resume = request.headers.get('X-Resume');
     const sockets = this.active();
     const seats = this.reserved;
+    if (!hosting && [...sockets.map(s => s.deserializeAttachment()), ...seats]
+      .some(meta => meta.rulesVersion !== rulesVersion)) return new Response(null, { status: 409 });
     const old = resume && sockets.find(s => s.deserializeAttachment().token === resume);
     const seat = old ? old.deserializeAttachment() : resume && seats.find(s => s.token === resume);
     if (resume && !seat) return new Response(null, { status: 403 });
@@ -92,8 +100,8 @@ export class Room {
     else if (seat) this.reserve(seats.filter(s => s.id !== id));
 
     this.ctx.acceptWebSocket(socket, [number === 1 ? 'host' : 'guest', id]);
-    socket.serializeAttachment({ id, token, number, seen: Date.now(), start: Date.now(), count: 0 });
-    socket.send(JSON.stringify({ kind: 'welcome', number, token, code: request.headers.get('X-Room-Code') }));
+    socket.serializeAttachment({ id, token, number, rulesVersion, identity: seat?.identity, seen: Date.now(), start: Date.now(), count: 0 });
+    socket.send(JSON.stringify({ kind: 'welcome', rulesVersion, number, token, code: request.headers.get('X-Room-Code') }));
     this.announce(number === 1);
     this.schedule();
     return new Response(null, {
@@ -115,6 +123,17 @@ export class Room {
     socket.serializeAttachment(meta);
     const msg = decode(text, host ? undefined : 128 * 1024);
     if (!msg || msg.kind === 'leave') return this.depart(socket, true);
+
+    if (msg.kind === 'identity') {
+      if (!validIdentity(msg)) return socket.send('{"kind":"identityError"}');
+      const taken = msg.player !== null && [...this.active().map(s => s.deserializeAttachment()), ...this.reserved]
+        .some(seat => seat.number !== meta.number && seat.identity?.player === msg.player);
+      if (taken) return socket.send('{"kind":"identityError"}');
+      meta.identity = { name: msg.name, player: msg.player };
+      socket.serializeAttachment(meta);
+      this.announce();
+      return;
+    }
 
     if (host) {
       if (msg.kind !== 'state' || typeof msg.to !== 'string' || !/^[a-f0-9-]{36}$/.test(msg.to))
@@ -138,11 +157,11 @@ export class Room {
   }
 
   depart(socket, permanent) {
-    const { id, number, token, retired } = socket.deserializeAttachment();
+    const { id, number, token, retired, identity, rulesVersion } = socket.deserializeAttachment();
     if (retired) return;
     this.retire(socket, permanent ? 4000 : 4001);
     if (permanent && number === 1) return this.finish();
-    if (!permanent) this.reserve([...this.reserved, { id, number, token, expires: Date.now() + graceMs }]);
+    if (!permanent) this.reserve([...this.reserved, { id, number, token, identity, rulesVersion, expires: Date.now() + graceMs }]);
     if (number !== 1) this.active('host')[0]?.send(JSON.stringify({ kind: 'left', from: id }));
     this.announce();
     this.schedule();

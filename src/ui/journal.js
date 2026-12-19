@@ -12,6 +12,9 @@ import {
   matchParseTime,
   matchValidEvent,
 } from '../domain/journal.js';
+import { playerView, playerFacts, playerEntries, nextEventId } from './players.js';
+import { playerState } from '../domain/rules/players.js';
+
 export function setupJournal(context) {
   const { $, val, mindPercent, draw, moveFocus, peerChanged, view } = context;
   const { read, isFriendly } = context.rules;
@@ -67,9 +70,9 @@ export function setupJournal(context) {
       message + (matchStorage ? '' : ' ' + tr('journal.le_stockage_du_navigateur_est_indisponible'));
   }
   function matchNewEvent(kind) {
-    const [high, low] = crypto.getRandomValues(new Uint32Array(2));
     return {
-      id: 1 + (high & 0xffff) * 0x100000000 + low,
+      id: nextEventId(match.events),
+      ...(context.session.author ? { author: context.session.author } : {}),
       kind,
       at: matchSeconds(),
       end: null,
@@ -204,7 +207,25 @@ export function setupJournal(context) {
       ? tr('journal.aucun_evenement_de_ce_type')
       : tr('Tracker.demarre_le_chrono_puis_note_ta');
   }
+  let nextRetarget = null;
+  function paintPlayers(at) {
+    let state = read('playerState');
+    if (state.retargetAt !== null && state.retargetAt <= at)
+      state = playerState({ ...read('eventLog'), at });
+    nextRetarget = state.retargetAt > at ? state.retargetAt : null;
+    view.players = playerView(state);
+  }
+  function savePlayers(draft) {
+    const facts = playerFacts(view.players, draft);
+    if (!facts.length) return;
+    const entries = playerEntries(match.events, facts, matchSeconds(), context.session.author);
+    match.events.push(...entries);
+    matchSave();
+    draw();
+    matchAnnounce(tr('players.saved'));
+  }
   function matchPaint(result, count) {
+    paintPlayers(matchSeconds());
     const status = $('matchFilterStatus'),
       shortcut = $('matchDiagnostic');
     const labels = [];
@@ -289,12 +310,10 @@ export function setupJournal(context) {
     $('matchSanityLabel').textContent =
       kind === 'hunt' ? tr('journal.sanite_moyenne_juste_avant') : tr('journal.sante_mentale');
     if (kind === 'sanity') {
-      const player = $('matchPlayer'),
-        legacy = $('matchPlayerLegacy');
+      const player = $('matchPlayer');
       const wasTeamReading = editing && event.player === undefined;
-      legacy.disabled = legacy.hidden = !wasTeamReading;
       const lastPlayer = Number(player.value) || 1;
-      player.value = wasTeamReading ? 'team' : String(event?.player || lastPlayer);
+      player.value = wasTeamReading ? 'team' : String(event?.player || context.session.author || lastPlayer);
     }
     $('matchSighting').value = matchEditor.sighting;
     $('matchIncense').checked = matchEditor.confirmed;
@@ -489,6 +508,8 @@ export function setupJournal(context) {
     if (match.since === null) return;
     const seconds = matchSeconds();
     matchTimeElement($('matchClock'), seconds);
+    if (nextRetarget !== null && nextRetarget <= seconds)
+      paintPlayers(seconds);
     const hunt = matchActiveHunt();
     if (hunt) matchTimeElement($('matchHuntClock'), Math.max(0, seconds - hunt.at));
   }, 250);
@@ -503,6 +524,7 @@ export function setupJournal(context) {
       return matchEditor;
     },
     matchOpen,
+    savePlayers,
     selectEvent,
     toggleClock,
     matchSave,

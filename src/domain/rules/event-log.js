@@ -1,3 +1,4 @@
+import { playerId, validName } from '../identity.js';
 import { data, lookup } from '../catalog.js';
 
 const record = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -8,7 +9,7 @@ const id = x => Number.isSafeInteger(x) && x > 0;
 const metres = x => Number.isFinite(x) && x >= 0 && x <= 10000;
 const room = x => x === null || id(x);
 const percent = x => Number.isFinite(x) && x >= 0 && x <= 100;
-export const playerId = oneOf(1, 2, 3, 4);
+export { playerId };
 
 function shape(fields) {
   return obj => record(obj) && Object.keys(obj).every(k => Object.hasOwn(fields, k)) &&
@@ -27,14 +28,15 @@ const positions = list => Array.isArray(list) && list.length <= 4 && list.every(
 const schemas = {
   roster: { players: list => Array.isArray(list) && list.length > 0 && list.length <= 4 &&
     list.every(playerId) && new Set(list).size === list.length },
-  player: { player: playerId, status: oneOf('alive', 'dead', 'disconnected'), sanity: optional(percent) },
+  profile: { player: playerId, name: validName, location: oneOf('unknown', 'inside', 'outside', 'truck') },
+  player: { player: playerId, status: oneOf('alive', 'dead', 'disconnected'), sanity: optional(x => x === null || percent(x)) },
   map: { size: oneOf('small', 'medium', 'large') },
   scene: {
     ghostRoom: optional(room), players: positions, complete: bool, target: optional(playerId),
     // Distance du plus proche appareil actif du même étage, null si absence vérifiée.
     device: optional(x => x === null || metres(x)), power: optional(bool),
   },
-  target: { player: x => x === null || playerId(x) },
+  target: { player: x => x === null || playerId(x), confirmed: optional(bool) },
   door: {},
   object: { object: id },
   age: { level: n => Number.isInteger(n) && n >= 0 && n <= 10 },
