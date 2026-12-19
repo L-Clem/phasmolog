@@ -6,8 +6,8 @@
   import SceneFields from './SceneFields.svelte';
   import { sites } from '../domain/maps.ts';
 
-  let { entry, players, rooms } = $props();
-  const options = $derived(choices($tr));
+  let { hiddenSigns, entry, players, rooms } = $props();
+  const options = $derived(choices($tr, hiddenSigns));
   const menuTypes = types.filter(key => key !== 'map' && key !== 'scene');
   const fact = $derived(entry.fact);
   let sign = $state();

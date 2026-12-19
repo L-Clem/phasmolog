@@ -102,7 +102,76 @@ async function directory(page, id) {
   }
 }
 
-async function run(browser, locale) {
+async function checkMonitor(page) {
+  await page.goto('http://localhost/');
+  await page.click('#matchJump');
+  await page.click('#playersOpen');
+  await page.fill('#sanity-1', '73');
+  await page.click('#playersSave');
+  await page.click('[data-match-new=sanity]');
+  await page.fill('#matchSanity', '62');
+  await page.click('#matchSave');
+  await page.click('[data-match-new=hunt]');
+  await page.click('#huntContext summary');
+  await page.fill('#huntDuring', '37');
+  await page.click('#huntPlayers summary');
+  await page.selectOption('#huntCount', '2');
+  await page.fill('#huntPlayer1', '40');
+  await page.fill('#huntPlayer2', '50');
+  await page.fill('#huntTarget', '40');
+  await page.click('#matchSave');
+  const edit = '.matchItem[data-kind=hunt] [data-match-action=edit]';
+  await page.selectOption('#matchCategory','sanity');
+  await page.selectOption('#mode','Cauchemar',{force:true});
+  assert.equal(await page.inputValue('#matchCategory'), '');
+  assert.equal(await page.isVisible('[data-match-new=sanity]'), false);
+  assert.equal(await page.isVisible('.matchItem[data-kind=sanity]'), false);
+  assert.doesNotMatch(await page.innerText('#matchTimeline'), /%/);
+  await page.click('#playersOpen');
+  assert.equal(await page.isVisible('#sanity-1'), false);
+  assert.equal(await page.isVisible('#status-1'), true);
+  await page.click('#playersClose');
+  await page.click('[data-match-new=note]');
+  await page.selectOption('#eventType','witness');
+  assert.equal(await page.locator('[name=eventValue] option[value=drain]').count(), 0);
+  await page.click('#matchCancel');
+  await page.click(edit);
+  for (const id of ['matchSanity','huntDuring','huntPlayers','huntTarget','huntPlayer1']) {
+    assert.equal(await page.isVisible('#'+id), false, id);
+  }
+  await page.fill('#eventNote','Test');
+  await page.click('#matchSave');
+  await page.selectOption('#mode','Professionnel',{force:true});
+  assert.equal(await page.isVisible('.matchItem[data-kind=sanity]'), true);
+  assert.match(await page.innerText('.playerStrip'), /62/);
+  await page.click(edit);
+  for (const [id,value] of Object.entries({matchSanity:'45',huntDuring:'37',huntTarget:'40',huntPlayer1:'40',huntPlayer2:'50',eventNote:'Test'})) {
+    assert.equal(await page.inputValue('#'+id),value,id);
+  }
+  await page.click('#matchCancel');
+  await page.click('[data-match-new=note]');
+  await page.selectOption('#eventType','witness');
+  await page.selectOption('[name=eventValue]','Moroï');
+  await page.selectOption('#eventAuthor','1');
+  await page.fill('[name=occurrence]','1');
+  await page.click('#matchSave');
+  const witness = '.matchItem[data-fact=witness]';
+  await page.waitForSelector(witness);
+  await page.selectOption('#meds','0 %',{force:true});
+  assert.equal(await page.isVisible(witness), false);
+  assert.equal(await page.isVisible('[data-match-new=sanity]'), true);
+  await page.click('[data-match-new=note]');
+  await page.selectOption('#eventType','witness');
+  assert.equal(await page.locator('[name=eventValue] option[value="Moroï"]').count(), 0);
+  assert.equal(await page.locator('[name=eventValue] option[value=curse]').count(), 1);
+  await page.click('#matchCancel');
+  await page.selectOption('#meds','25 %',{force:true});
+  await page.click(witness+' [data-match-action=edit]');
+  assert.equal(await page.inputValue('[name=eventValue]'),'Moroï');
+  console.log('Monitor and medication OK');
+}
+
+async function openPage(browser, locale) {
   const page = await browser.newPage({ locale, reducedMotion: 'reduce', hasTouch: true });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -113,6 +182,11 @@ async function run(browser, locale) {
     if (url.hostname !== 'localhost' || !path.startsWith(root + sep)) return route.abort();
     return route.fulfill({ path });
   });
+  return {page, errors};
+}
+
+async function run(browser, locale) {
+  const {page, errors} = await openPage(browser, locale);
   const identities = {};
   let relay, guestMode = false, packets = [], shared;
   const handshake = Promise.withResolvers();
@@ -500,6 +574,10 @@ async function run(browser, locale) {
 (async () => {
   const browser = await chromium.launch();
   try {
+    const {page, errors} = await openPage(browser, 'fr-FR');
+    await checkMonitor(page);
+    assert.deepEqual(errors, []);
+    await page.close();
     for (const locale of ['fr-FR','en-US']) await run(browser, locale);
     assert.equal(violations.size,0,'Accessibility findings');
   } finally { await browser.close(); }
