@@ -20,8 +20,12 @@ test('Room creation and access checks run before allocating a Durable Object', a
   assert.ok(validCode(makeCode()));
 });
 
+globalThis.WebSocketRequestResponsePair = class {
+  constructor(request, response) { Object.assign(this, {request, response}); }
+};
+
 function socket(number) {
-  let attachment = { number, id: crypto.randomUUID(), count: 0, start: Date.now() };
+  let attachment = { number, token: String(number).repeat(64), seen: Date.now(), id: crypto.randomUUID(), count: 0, start: Date.now() };
   return {
     readyState: 1, messages: [],
     deserializeAttachment: () => structuredClone(attachment),
@@ -32,7 +36,17 @@ function socket(number) {
 }
 
 function context(...sockets) {
+  const kv = new Map();
+  kv.put = kv.set;
   return {
+    storage: {
+      kv,
+      setAlarm(at) { this.next = at; },
+      deleteAlarm() { this.next = null; },
+    },
+    setWebSocketAutoResponse(pair) { this.pair = pair; },
+    getWebSocketAutoResponseTimestamp(s) { return s.pingAt; },
+    acceptWebSocket(s) { sockets.push(s); },
     getWebSockets(tag) {
       return sockets.filter(s => {
         const { id, number } = s.deserializeAttachment();
@@ -52,9 +66,9 @@ test('The relay restores identities after hibernation and rejects guest broadcas
   assert.equal(guest.messages.length, 1);
   assert.equal(other.messages.length, 0);
   new Room(ctx).webSocketMessage(guest, JSON.stringify({ kind: 'state', to: id }));
-  assert.equal(guest.closed, 1008);
-  new Room(ctx).webSocketClose(host);
-  assert.equal(other.closed, 1000);
+  assert.equal(guest.closed, 4000);
+  new Room(ctx).webSocketClose(host, 1000);
+  assert.equal(other.closed, 4000);
 });
 
 test('A missing host or a full room rejects new guests', () => {
@@ -63,14 +77,14 @@ test('A missing host or a full room rejects new guests', () => {
   assert.equal(new Room(context(...[1,2,3,4].map(socket))).fetch(req).status, 409);
 });
 
-function client(t) {
+async function client(t, host = false) {
   let live = newRound(), connection, team;
   const solo = structuredClone(live);
   const noop = () => {};
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'WebSocket');
   globalThis.WebSocket = class {
-    constructor() { connection = this; }
-    send(text) { this.last = JSON.parse(text); }
+    constructor(url, protocols) { connection = this; this.protocols = protocols; this.readyState = 1; }
+    send(text) { this.last = text === 'ping' ? text : JSON.parse(text); }
     close() {}
     receive(packet) { this.onmessage({ data: JSON.stringify(packet) }); }
   };
@@ -88,12 +102,14 @@ function client(t) {
   });
   assert.equal(connection, undefined);
   const code = makeCode();
-  session.submit(code);
-  return { session, connection, code, solo, state: () => live, team: () => team };
+  if (host) session.invite(); else session.submit(code);
+  await Promise.resolve();
+  return { session, get connection() { return connection; }, code, solo, state: () => live, team: () => team };
 }
 
-test('A rejected upgrade leaves the solo journal editable and does not retry', t => {
-  const c = client(t);
+test('A rejected upgrade leaves the solo journal editable and does not retry', async t => {
+  const c = await client(t);
+  c.connection.readyState = 3;
   c.connection.onerror();
   assert.equal(c.session.visiting, false);
   assert.equal(c.team().busy, false);
@@ -104,9 +120,9 @@ test('A rejected upgrade leaves the solo journal editable and does not retry', t
 });
 
 test('Guest edits survive concurrent patches and disconnect restores the original solo state', async t => {
-  const c = client(t);
+  const c = await client(t);
   const ws = c.connection;
-  ws.receive({ kind: 'welcome', code: c.code });
+  welcome(c);
   const state = newRound();
   state.proof.e = 1;
   ws.receive({ kind: 'state', state, sent: ws.last.sent, time: Date.now(), round: 1 });
@@ -118,7 +134,180 @@ test('Guest edits survive concurrent patches and disconnect restores the origina
   ws.receive({ kind: 'state', changes: [['proof','d',null,-1]], round: 1 });
   assert.deepEqual(c.state().proof, { e: 1, d: -1, u: 1 });
   ws.receive({ kind: 'state', changes: [['proof','u',null,1]], round: 1, ack: ws.last.serial });
-  ws.onclose();
+  ws.onclose({ code: 4000 });
   assert.equal(c.session.visiting, false);
   assert.deepEqual(c.state(), c.solo);
+});
+function welcome(c, host = false) {
+  const number = host ? 1 : 2;
+  c.connection.receive({ kind: 'welcome', number, token: String(number).repeat(64), code: c.code });
+  c.connection.receive({ kind: 'presence', online: [1,2], away: [], resync: host });
+}
+
+function sync(c, state, round = 1) {
+  const ws = c.connection;
+  ws.receive({ kind: 'state', state, sent: ws.last.sent, time: Date.now(), round });
+}
+
+function clock(t) {
+  t.mock.timers.enable({ apis: ['Date','setTimeout','setInterval'], now: 100000 });
+  return ms => t.mock.timers.tick(ms);
+}
+
+test('Automatic pongs extend presence across hibernation, expired guest seats are freed', t => {
+  const tick = clock(t);
+  const host = socket(1), guest = socket(2);
+  const ctx = context(host, guest);
+  tick(40000);
+  host.pingAt = new Date();
+  tick(5000);
+  new Room(ctx).alarm();
+  assert.equal(ctx.pair.request, 'ping');
+  assert.equal(ctx.pair.response, 'pong');
+  assert.equal(guest.closed, 4001);
+  assert.deepEqual(host.messages.at(-1).away, [2]);
+  assert.equal(new Room(ctx).reserved[0].number, 2);
+  tick(60000);
+  host.pingAt = new Date();
+  new Room(ctx).alarm();
+  assert.deepEqual(new Room(ctx).reserved, []);
+  assert.deepEqual(host.messages.at(-1).away, []);
+});
+
+test('Temporary host loss reserves its seat and ends sharing after the grace period', t => {
+  const tick = clock(t);
+  const host = socket(1), guest = socket(2);
+  const ctx = context(host, guest);
+  new Room(ctx).webSocketClose(host, 1006);
+  assert.deepEqual(guest.messages.at(-1).away, [1]);
+  assert.equal(guest.readyState, 1);
+  const forged = new Request('https://example.test/join', { headers: { 'X-Resume': 'f'.repeat(64) } });
+  assert.equal(new Room(ctx).fetch(forged).status, 403);
+  tick(60000);
+  new Room(ctx).alarm();
+  assert.equal(guest.closed, 4000);
+  assert.equal(ctx.storage.next, null);
+});
+
+test('Guest resumes with a private token and merges offline changes into a fresh snapshot', async t => {
+  const tick = clock(t);
+  const c = await client(t);
+  welcome(c);
+  sync(c, newRound());
+  const old = c.connection;
+  old.onclose({ code: 1006 });
+  assert.equal(c.team().reconnecting, true);
+  c.state().proof.u = 1;
+  c.session.peerChanged();
+  await Promise.resolve();
+  tick(1000);
+  assert.notEqual(c.connection, old);
+  assert.deepEqual(c.connection.protocols, [version,c.code,'2'.repeat(64)]);
+  welcome(c);
+  const latest = newRound();
+  latest.proof.e = 1;
+  sync(c, latest);
+  assert.deepEqual(c.state().proof, { e: 1, u: 1 });
+  assert.deepEqual(c.connection.last.changes, [['proof','u',null,1]]);
+  old.onclose({ code: 4002 });
+  assert.equal(c.session.visiting, true);
+  c.session.leave();
+  assert.deepEqual(c.state(), c.solo);
+});
+
+test('Host silence triggers a heartbeat timeout, recovery keeps the current journal', async t => {
+  const tick = clock(t);
+  const c = await client(t, true);
+  welcome(c, true);
+  c.state().proof.d = 1;
+  tick(20000);
+  assert.equal(c.connection.last, 'ping');
+  tick(25000);
+  assert.equal(c.team().reconnecting, true);
+  tick(1000);
+  assert.deepEqual(c.connection.protocols, [version,c.code,'1'.repeat(64)]);
+  welcome(c, true);
+  c.connection.receive({kind:'hello', number:2, sent:Date.now(), from:'guest'});
+  assert.equal(c.connection.last.state.proof.d, 1);
+  assert.equal(c.team().reconnecting, false);
+});
+
+test('Host reconnection discards queued edits from a previous round', async t => {
+  const c = await client(t);
+  welcome(c);
+  sync(c, newRound());
+  c.connection.receive({ kind: 'presence', online: [2], away: [1] });
+  c.state().proof.u = 1;
+  c.session.peerChanged();
+  await Promise.resolve();
+  assert.equal(c.team().syncing, true);
+  c.connection.receive({ kind: 'presence', online: [1,2], away: [], resync: true });
+  assert.equal(c.connection.last.kind, 'hello');
+  sync(c, newRound(), 2);
+  assert.deepEqual(c.state().proof, {});
+  assert.equal(c.team().syncing, false);
+});
+
+test('Failed recovery gives the guest their solo journal after 60 seconds', async t => {
+  const tick = clock(t);
+  const c = await client(t);
+  welcome(c);
+  const state = newRound();
+  state.proof.u = 1;
+  sync(c, state);
+  c.connection.onerror();
+  tick(60000);
+  assert.equal(c.session.visiting, false);
+  assert.deepEqual(c.state(), c.solo);
+});
+
+test('A new socket replaces a ghost connection without freeing its seat twice', t => {
+  const host = socket(1), guest = socket(2);
+  const ctx = context(host, guest);
+  const before = guest.deserializeAttachment();
+  const next = socket(2);
+  const original = globalThis.Response;
+  globalThis.WebSocketPair = class {
+    constructor() { return [{}, next]; }
+  };
+  globalThis.Response = class {
+    constructor(body, options) { return options; }
+  };
+  t.after(() => {
+    globalThis.Response = original;
+    delete globalThis.WebSocketPair;
+  });
+  const request = new Request('https://example.test/join', {
+    headers: { 'X-Resume': before.token, 'X-Room-Code': 'K7MX42QW' },
+  });
+  assert.equal(new Room(ctx).fetch(request).status, 101);
+  assert.equal(guest.closed, 4002);
+  assert.equal(next.deserializeAttachment().id, before.id);
+  assert.equal(next.deserializeAttachment().number, 2);
+  new Room(ctx).webSocketClose(guest, 1006);
+  assert.deepEqual(new Room(ctx).reserved, []);
+  assert.deepEqual(host.messages.at(-1), {kind:'presence', online:[1,2], away:[], resync:false});
+  assert.ok(!JSON.stringify(host.messages).includes(before.token));
+  new Room(ctx).webSocketMessage(next, JSON.stringify({kind:'leave'}));
+  assert.deepEqual(host.messages.at(-1).online, [1]);
+  assert.deepEqual(new Room(ctx).reserved, []);
+});
+
+test('Retry intervals double until the 15 second cap and stop on departure', async t => {
+  const tick = clock(t);
+  const c = await client(t, true);
+  welcome(c, true);
+  for (const delay of [1000,2000,4000,8000,15000,15000]) {
+    const current = c.connection;
+    current.onerror();
+    tick(delay - 1);
+    assert.equal(c.connection, current);
+    tick(1);
+    assert.notEqual(c.connection, current);
+  }
+  c.connection.onerror();
+  c.session.leave();
+  const last = c.connection;
+  tick(60000);
+  assert.equal(last, c.connection);
 });
