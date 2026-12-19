@@ -107,7 +107,6 @@ export function setupWiki(context) {
   function wikiPage(t, history?) {
     activeName = t;
     $('wikiScroll').scrollTop = 0;
-    dialog.scrollTop = 0;
     if (!t) {
       view.ghostPage = null;
       indexWiki();
@@ -171,7 +170,6 @@ export function setupWiki(context) {
     wikiPage(entry?.name || '', entry);
     moveFocus(entry?.name ? 'wikiBack' : 'wikiQuery');
     $('wikiScroll').scrollTop = entry?.scroll || 0;
-    dialog.scrollTop = entry?.scroll || 0;
   }
   $('wikiScroll').onclick = (e) => {
     let learnButton = e.target.closest('button[data-read]');
@@ -195,10 +193,10 @@ export function setupWiki(context) {
       other: activeName ? val('versus') : '',
       compare: $('wikiCompare')?.open,
       checks: $('wikiChecks')?.open,
-      scroll: $('wikiScroll').scrollTop + dialog.scrollTop,
+      scroll: $('wikiScroll').scrollTop,
     });
     wikiPage(b.dataset.entity);
-    $('wikiBack').focus();
+    $('wikiBack').focus({ preventScroll: true });
   };
   $('list').onclick = (e) => {
     let btn = e.target.closest('[data-dismiss]');
@@ -281,8 +279,7 @@ export function setupWiki(context) {
       l = lessons.get(id),
       a = scopeFor(x),
       on = seen.has(id);
-    if (!lessonId) listPos = $('learnScroll').scrollTop + learn.scrollTop;
-    learn.scrollTop = 0;
+    if (!lessonId) listPos = $('learnScroll').scrollTop;
     lessonId = id;
     let relatedItems = checks
       .filter(
@@ -307,7 +304,6 @@ export function setupWiki(context) {
     $('learnSearch').value = '';
     $('learnCat').value = '';
     $('learnMode').value = mode;
-    learn.scrollTop = 0;
     lessonIndex();
     learn.showModal();
     if (id) {
@@ -318,8 +314,7 @@ export function setupWiki(context) {
   function backToBehaviors() {
     lessonIndex();
     $('learnScroll').scrollTop = listPos;
-    learn.scrollTop = listPos;
-    moveFocus('learnSearch');
+    $('learnSearch').focus({ preventScroll: true });
   }
   $('learnSearch').oninput = $('learnCat').onchange = $('learnMode').onchange = lessonIndex;
   $('learnContent').onclick = (e) => {
@@ -327,7 +322,7 @@ export function setupWiki(context) {
     if (!b) return;
     if (b.dataset.lesson) {
       lessonPage(b.dataset.lesson);
-      $('learnBack').focus();
+      $('learnBack').focus({ preventScroll: true });
       return;
     }
     if (b.dataset.open) {
@@ -346,20 +341,18 @@ export function setupWiki(context) {
   };
   function refreshOpen() {
     if (dialog.open) {
-      const top = $('wikiScroll').scrollTop, outer = dialog.scrollTop;
+      const top = $('wikiScroll').scrollTop;
       wikiPage(activeName, {
         other: activeName ? val('versus') : '',
         compare: $('wikiCompare')?.open, checks: $('wikiChecks')?.open,
       });
       $('wikiScroll').scrollTop = top;
-      dialog.scrollTop = outer;
     }
     if (learn.open) {
-      const top = $('learnScroll').scrollTop, outer = learn.scrollTop;
+      const top = $('learnScroll').scrollTop;
       if (lessonId) lessonPage(lessonId);
       else lessonIndex();
       $('learnScroll').scrollTop = top;
-      learn.scrollTop = outer;
     }
   }
   return {

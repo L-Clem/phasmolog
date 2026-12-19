@@ -84,7 +84,9 @@ async function directory(page, id) {
         const top=header.getBoundingClientRect().top;
         scroll.scrollTop=scroll.scrollHeight;
         dialog.scrollTop=dialog.scrollHeight;
-        if (dialog.scrollTop || header.getBoundingClientRect().top !== top ||
+        if (getComputedStyle(dialog).overflowY !== 'clip' || dialog.scrollTop ||
+            header.getBoundingClientRect().top !== top ||
+            (scroll.scrollHeight > scroll.clientHeight + 1 && scroll.scrollTop <= 0) ||
             (CSS.supports('overscroll-behavior-y', 'none') &&
               getComputedStyle(scroll).getPropertyValue('overscroll-behavior-y') !== 'none'))
           failures.push(key+' scroll');
