@@ -3,13 +3,16 @@
   import { matchTime } from '../domain/journal.js';
   import { choices, types, categoryOf } from '../ui/events.js';
 
-  let { entry, players } = $props();
+  import SceneFields from './SceneFields.svelte';
+  import { sites } from '../domain/maps.js';
+
+  let { entry, players, rooms } = $props();
   const options = $derived(choices($tr));
   const fact = $derived(entry.fact);
   let sign = $state();
   let type = $state('');
-  const current = $derived(type || categoryOf(entry));
-  const selected = $derived(fact?.item ?? fact?.size ?? fact?.state ?? fact?.ghost ?? fact?.sign ??
+  const current = $derived(type || entry.initial || categoryOf(entry));
+  const selected = $derived(fact?.item ?? fact?.site ?? fact?.size ?? fact?.state ?? fact?.ghost ?? fact?.sign ??
     (fact?.otherFlame == null ? '' : fact.otherFlame ? 'yes' : 'no'));
 </script>
 
@@ -27,11 +30,22 @@
       </label>
     {/if}
     {#key current}
-      {#if options[current]}
-        <label>{$tr('events.'+(current === 'blowout' ? 'other' : current === 'witness' ? 'sign' : current))}
+      {#if current === 'scene'}
+        <SceneFields {fact} {players} {rooms} />
+      {:else if options[current]}
+        <label>{$tr('events.'+(current === 'map' ? 'site' : current === 'blowout' ? 'other' : current === 'witness' ? 'sign' : current))}
           <select name="eventValue" required={current !== 'blowout'}
             onchange={event => sign = event.currentTarget.value}>
             {#if current !== 'blowout'}<option value="" disabled selected={!selected}>—</option>{/if}
+            {#if current === 'map'}
+              {#each options.map as [size, title]}
+                <optgroup label={title}>
+                  {#each sites.filter(s => s.size === size) as site}
+                    <option value={site.id} selected={site.id === selected}>{site.name}</option>
+                  {/each}
+                </optgroup>
+              {/each}
+            {/if}
             {#each options[current] as [value, label]}
               <option {value} selected={value === selected}>{label}</option>
             {/each}

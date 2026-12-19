@@ -11,7 +11,7 @@ if (capture) mkdirSync('output/ui', { recursive: true });
 async function check(page, name) {
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
-    if (name.endsWith('-history') || name.endsWith('-event')) {
+    if (name.endsWith('-history') || name.endsWith('-event') || name.endsWith('-scene')) {
       const selector = name.endsWith('-history') ? '.matchJournalHead' : '#matchForm';
       await page.locator(selector).evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
     }
@@ -52,7 +52,7 @@ async function run(browser, locale) {
   let relay;
   const handshake = Promise.withResolvers();
   await page.routeWebSocket('**/api/room', socket => {
-    socket.send(JSON.stringify({ kind: 'welcome', rulesVersion: '4.2', number: 1, code: 'K7MX42QW', token: 'a'.repeat(64) }));
+    socket.send(JSON.stringify({ kind: 'welcome', rulesVersion: '4.4', number: 1, code: 'K7MX42QW', token: 'a'.repeat(64) }));
     relay = packet => socket.send(JSON.stringify(packet));
     const presence = () => socket.send(JSON.stringify({ kind: 'presence', online: [1,2], away: [3], identities }));
     presence();
@@ -191,6 +191,38 @@ async function run(browser, locale) {
   await page.fill('#eventNote','Test solo');
   await page.click('#matchSave');
   await page.waitForSelector('.matchItem:has-text("Test solo")');
+  await page.click('[data-match-new=map]');
+  assert.equal(await page.locator('[name=eventValue] optgroup option').count(),17);
+  await page.selectOption('[name=eventValue]','hope');
+  await page.click('#matchSave');
+  await page.waitForSelector('#mapLimits:has-text("8 m")');
+  await page.click('[data-match-new=scene]');
+  await page.click('#sceneRooms');
+  await page.selectOption('#roomName','custom');
+  await page.fill('#customRoom','Hall 2');
+  await page.click('#roomForm button');
+  await page.click('#roomsClose');
+  await page.selectOption('[name=ghostRoom]','1');
+  await page.selectOption('[name=power]','yes');
+  await page.fill('[name=device]','8');
+  for (const id of [1,3,4]) {
+    await page.check('[name=include'+id+']');
+    await page.fill('[name=distance'+id+']',String(id-1));
+  }
+  await page.selectOption('[name=room1]','1');
+  await page.selectOption('[name=moving1]','no');
+  await page.fill('[name=path1]','5');
+  await page.selectOption('[name=target]','1');
+  await page.check('[name=complete]');
+  await screen('scene');
+  await page.click('#matchSave');
+  await page.waitForSelector('[data-fact=scene]:has-text("Hall 2")');
+  const snapshot = (await facts()).find(e=>e.fact.type==='scene');
+  assert.equal(snapshot.author,2);
+  assert.equal(snapshot.fact.players[0].distance,0);
+  assert.equal(snapshot.fact.players[0].moving,false);
+  assert.equal(snapshot.fact.players.length,3);
+  assert.match(await page.locator('.sceneSummary').last().innerText(),/0 m/);
   await page.click('[data-match-new=hunt]');
   await page.locator('#huntContext summary').focus();
   await page.keyboard.press('Enter');
@@ -203,12 +235,38 @@ async function run(browser, locale) {
   await page.keyboard.press('Shift+Tab');
   assert.equal(await page.locator('#huntContext summary').evaluate(el => el.matches(':focus-visible')), true);
   assert.notEqual(await page.locator('#huntContext summary').evaluate(el => getComputedStyle(el).outlineStyle), 'none');
+  await page.click('#matchSave');
+  await page.click('[data-match-action=scene]');
+  assert.equal(await page.inputValue('[name=path1]'),'5');
+  await page.check('[name=noDevice]');
+  await page.click('#matchSave');
+  const edited = (await facts()).filter(e=>e.fact.type==='scene');
+  assert.equal(edited.length,1);
+  assert.equal(edited[0].id,snapshot.id);
+  assert.equal(edited[0].fact.device,null);
+  // A second participant records the same instant, then retracts their scene.
+  const second = {...snapshot,id:snapshot.id+1,author:3};
+  const changeScene = (serial,from,to) => relay({kind:'edit',from:'guest',round,serial,
+    changes:[['journal',String(second.id),from,to]]});
+  changeScene(2,null,second);
+  await page.waitForSelector('.sceneSummary strong');
+  await page.click('[data-match-action=scene]');
+  assert.equal(await page.inputValue('#matchCategory'),'scene');
+  assert.equal(await page.locator('[data-fact=scene]').count(),2);
+  changeScene(3,second,null);
+  await page.waitForSelector('.sceneSummary strong',{state:'detached'});
+  assert.equal(await page.locator('[data-fact=scene]').count(),1);
   await page.reload();
   await page.waitForSelector('.playerCard[data-player="2"] .text-denied');
   assert.equal(await page.locator('.playerCard .presence').count(), 0);
   await page.click('#matchJump');
   await page.waitForSelector('.matchItem:has-text("Test solo")');
   assert.equal(await page.locator('[data-fact=witness]').count(),0);
+  await page.waitForSelector('[data-fact=scene]:has-text("Hall 2")');
+  await page.click('[data-fact=scene] [data-match-action=edit]');
+  assert.equal(await page.inputValue('[name=target]'),'1');
+  assert.equal(await page.inputValue('[name=ghostRoom]'),'1');
+  assert.equal(await page.isChecked('[name=noDevice]'),true);
   assert.deepEqual(errors, []);
   await page.close();
   console.log(locale, sizes.length, 'viewports OK');

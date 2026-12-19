@@ -36,6 +36,8 @@ On first use the app checks browser language preferences and defaults to French.
 
 In the tracker, choose **Event or note** to log a timed event or a shared note. Filter history by type and author. For witness reports, select a player and reuse the incident number for the same observation. Reports do not change the observation checkboxes. Editing a timestamp replays the investigation.
 
+Select a map in the tracker or enter its size manually. Use **Locate at hunt start** to record positions at the exact second of a hunt. Enter direct distances and path lengths separately. Leave unobserved values blank. Only mark a snapshot complete if it accounts for everyone in the investigation area.
+
 ### Share an investigation over WebSocket
 
 1. The host opens the team panel, creates a session and privately shares the eight-character code. Anyone with the code can join and edit the journal until the room fills or closes.
@@ -46,7 +48,7 @@ When switching networks, leave the tab open. Both guests and the host retry auto
 
 In the tracker, enter up to four players in arrival order. Save readings together to calculate the living players’ average at one timestamp. Only confirm a Banshee target when its sanity should affect the diagnosis.
 
-Room participants can set a public nickname and optionally link their seat to one player. This sets the default author for new entries. Anyone can still edit all players. Losing the WebSocket connection leaves in-game status unchanged. Deploy the Worker and web client together (phasmo.v3, rules 4.2) and refresh older tabs.
+Room participants can set a public nickname and optionally link their seat to one player. This sets the default author for new entries. Anyone can still edit all players. Losing the WebSocket connection leaves in-game status unchanged. Deploy the Worker and web client together (phasmo.v4, rules 4.4) and refresh older tabs.
 
 The host validates edits and resolves conflicts. Cloudflare relays the messages over WebSocket. The relay can read their contents but does not store the investigation. An initial snapshot is followed by per-guest changes, with full snapshots for new rounds, conflicts or large changes. If the host does not return before the reservation expires, the room closes.
 

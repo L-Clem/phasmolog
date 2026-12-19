@@ -231,6 +231,8 @@ export function setupJournal(context) {
   }
   function matchPaint(result, count) {
     paintPlayers(matchSeconds());
+    const {size,site,last,history} = read('spatialContext');
+    view.spatial = {size,site,last,ambiguous: !!last && history.at(-2)?.at === last.at};
     const status = $('matchFilterStatus'),
       shortcut = $('matchDiagnostic');
     const labels = [];
@@ -287,9 +289,10 @@ export function setupJournal(context) {
     expandTracker();
     moveFocus('matchJump');
   }
-  function matchEdit(kind, event = null, origin = null) {
+  function matchEdit(kind, event = null, origin = null, initial, at) {
     matchEditor = event ? structuredClone(event) : { ...matchNewEvent(kind), id: null };
-    view.entry = structuredClone(matchEditor);
+    if (at != null) matchEditor.at = at;
+    view.entry = {...structuredClone(matchEditor),initial};
     flushSync();
     matchReturn = origin;
     const form = $('matchForm'),
@@ -305,7 +308,7 @@ export function setupJournal(context) {
       field.hidden = !field.dataset.matchFor.split(' ').includes(kind);
       for (const control of field.querySelectorAll('input, select')) control.disabled = field.hidden;
     }
-    view.newEvent = editing ? null : kind;
+    view.newEvent = editing ? null : initial ?? kind;
     $('matchAt').value = matchTime(matchEditor.at);
     $('matchEnd').value = matchEditor.end === null ? '' : matchTime(matchEditor.end);
     $('matchEnd').disabled = $('matchEnd').disabled || (!!event && event.id === match.active);
@@ -420,6 +423,7 @@ export function setupJournal(context) {
   $('matchSeeResult').onclick = () => moveFocus('result');
   function selectEvent(kind, button) {
     if (view.newEvent === kind) matchClose();
+    else if (kind === 'scene' || kind === 'map') matchEdit('note', null, button, kind);
     else matchEdit(kind, null, button);
   }
   $('matchForm').onsubmit = (event) => {
@@ -473,7 +477,7 @@ export function setupJournal(context) {
       const fields = new FormData(event.currentTarget);
       try {
         record = journalRecord(record, {
-          type: fields.get('eventType'), value: fields.get('eventValue'),
+          form: fields, rooms: view.rooms, type: fields.get('eventType'), value: fields.get('eventValue'),
           occurrence: fields.get('occurrence'), author, note: record.note,
         });
       } catch {
@@ -504,6 +508,16 @@ export function setupJournal(context) {
     const entry = match.events.find((e) => e.id === +row.dataset.id);
     if (!entry) return;
     const action = button.dataset.matchAction;
+    if (action === 'scene') {
+      const scenes = match.events.filter(e => e.fact?.type === 'scene' && e.at === entry.at);
+      if (scenes.length > 1) {
+        $('matchCategory').value = 'scene';
+        $('matchAuthor').value = '';
+        matchPaintJournal();
+        return matchAnnounce(tr('space.ambiguous'));
+      }
+      return matchEdit('note', scenes[0], button, 'scene', entry.at);
+    }
     if (action === 'edit') return matchEdit(entry.kind, entry, button);
     let focus = button;
     if (action === 'delete') {

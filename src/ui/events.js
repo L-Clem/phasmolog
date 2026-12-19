@@ -1,9 +1,11 @@
+import { siteById } from '../domain/maps.js';
+import { describeScene, mapFact, sceneFact, sceneRooms } from './spatial.js';
 import { checks, data } from '../domain/catalog.js';
 import { matchTime, matchParseTime } from '../domain/journal.js';
 import { factEvent, compareEvents } from '../domain/rules/event-log.js';
 
 export const types = ['note','door','protection','blowout','flameAttempt','object','manifestation',
-  'witness','map','age','gallu','imitation'];
+  'witness','map','scene','age','gallu','imitation'];
 export const playerTypes = ['roster','player','profile','target'];
 export const categoryOf = event => event.fact?.type ?? event.kind;
 
@@ -35,8 +37,7 @@ export function factDetails(f, tr, reports) {
     case 'player': return [player(f.player), tr('players.'+f.status),
       f.sanity === null ? tr('players.clear') : f.sanity === undefined ? '' : f.sanity+' %'].filter(Boolean);
     case 'target': return f.player ? [player(f.player),tr(f.confirmed === false ? 'players.suspected' : 'players.confirmed')] : [tr('players.unknown')];
-    case 'scene': return [label(f.complete ? 'complete' : 'partial'), ...f.players.map(p => player(p.player) +
-      (p.distance == null ? '' : ' · '+p.distance+' m'))];
+    case 'scene': return describeScene(f,tr);
     case 'age': return [label('level')+' '+f.level];
     case 'object': return ['#'+f.object];
     case 'manifestation': return [label('until')+' '+matchTime(f.until)];
@@ -46,7 +47,7 @@ export function factDetails(f, tr, reports) {
       const report = reports.find(r => r.sign === f.sign && r.occurrence === f.occurrence);
       return [tr('sign.'+f.sign), '#'+f.occurrence, report?.authors.map(player).join(' + ')].filter(Boolean);
     }
-    case 'map': return [label(f.size)];
+    case 'map': return [siteById(f.site)?.name,label(f.size)].filter(Boolean);
     case 'protection': return [label(f.item)];
     case 'gallu': return [label(f.state)];
     default: return [];
@@ -67,12 +68,13 @@ export function journalRecord(base, fields) {
     case 'blowout': record = make(value ? {type,otherFlame:value === 'yes'} : {type}); break;
     case 'object': record = make({type,object:Number(value)}); break;
     case 'manifestation': record = make({type,until:matchParseTime(value)}); break;
-    case 'map': record = make({type,size:value}); break;
+    case 'map': record = make(mapFact(value)); break;
+    case 'scene': record = make(sceneFact(fields.form,sceneRooms(base.fact,fields.rooms))); break;
     case 'age': record = make({type,level:Number(value)}); break;
     case 'gallu': record = make({type,state:value}); break;
     case 'imitation': record = make({type,ghost:value}); break;
     case 'witness': record = make({type,sign:value,occurrence:Number(fields.occurrence)}); break;
-    // Keep complete player and spatial payloads when correcting their time or annotation.
+    // Keep complete player payloads when correcting their time or annotation.
     default:
       if (!base.fact || base.fact.type !== type) throw new TypeError('fact');
       record = make(base.fact);

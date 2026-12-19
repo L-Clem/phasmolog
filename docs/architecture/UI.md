@@ -68,3 +68,10 @@ Le parcours [responsive.cjs](../../test/responsive.cjs) lit la compilation Vite 
 - Afficher le texte complet du signe choisi pour un témoignage, y compris si le sélecteur tronque son libellé. Accepter une annotation partagée de 240 caractères au plus.
 - Réserver les filtres locaux de type et d’auteur à l’historique. Distinguer les commandes qui modifient le diagnostic et celles qui changent uniquement la vue.
 - Contrôler les vues Playwright `event` et `history`, le retour de focus et la correction concurrente en session.
+
+## Localisation
+
+- Dans Suivi, proposer une carte du catalogue ou une taille manuelle. Afficher la portée du Raiju et la limite des interrupteurs pour la taille active.
+- Depuis une chasse, reprendre son heure de départ. Afficher les scènes concurrentes pour que les joueurs puissent les départager.
+- Distinguer une valeur inconnue, une distance de zéro mètre et l’absence vérifiée d’appareil. Préciser quand tous les joueurs présents ont été recensés.
+- Vérifier la vue Playwright `scene`, la bascule en colonne unique sous 24 rem de largeur disponible et la restauration des libellés de pièces.

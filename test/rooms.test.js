@@ -16,6 +16,7 @@ test('Room creation and access checks run before allocating a Durable Object', a
   const env = { JOINS: { limit: async () => ({ success: false }) } };
   assert.equal((await worker.fetch(upgrade(version, 'https://other.test'), env)).status, 403);
   assert.equal((await worker.fetch(upgrade(version + ', BAD'), env)).status, 400);
+  assert.equal((await worker.fetch(upgrade('phasmo.v3'), env)).status, 400);
   assert.equal((await worker.fetch(upgrade(), env)).status, 429);
   assert.ok(validCode(makeCode()));
 });

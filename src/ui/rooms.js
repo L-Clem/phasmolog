@@ -114,7 +114,8 @@ export function setupRooms(context) {
     roomSelected = roomSerial = 0;
     roomPast = [];
     $('roomTemp').setCustomValidity('');
-    $('roomName').value = $('roomTemp').value = $('roomFeedback').textContent = '';
+    resetName();
+    $('roomTemp').value = $('roomFeedback').textContent = '';
   }
   function currentRoom() {
     return roomBook.find((x) => x.id === roomSelected);
@@ -344,19 +345,36 @@ export function setupRooms(context) {
     $('roomScroll').scrollTop = 0;
     $('roomReport').focus({ preventScroll: true });
   };
+  function resetName() {
+    $('roomName').value = $('customRoom').value = '';
+    $('customRoomLabel').hidden = $('customRoom').disabled = true;
+  }
+  $('roomName').onchange = () => {
+    const custom = val('roomName') === 'custom';
+    $('customRoomLabel').hidden = $('customRoom').disabled = !custom;
+    if (custom) $('customRoom').focus();
+  };
   $('roomForm').onsubmit = (e) => {
     e.preventDefault();
-    let name = val('roomName').trim().replace(/\s+/g, ' ');
+    const name = val(val('roomName') === 'custom' ? 'customRoom' : 'roomName').trim().replace(/\s+/g, ' ');
     if (!name) {
       $('roomFeedback').textContent = tr('rooms.indique_un_nom_de_piece');
       return;
     }
     let old = roomBook.find((x) => norm(x.name) === norm(name));
     if (!old) {
+      // After a reload, the journal can outlive the room directory.
+      const reserved = new Set();
+      for (const {fact} of Object.values(read('journal'))) {
+        if (fact?.type !== 'scene') continue;
+        reserved.add(fact.ghostRoom);
+        for (const p of fact.players) reserved.add(p.room);
+      }
+      while (reserved.has(roomSerial+1)) roomSerial++;
       old = { id: ++roomSerial, name, checks: [], temps: [] };
       roomBook.push(old);
     }
-    $('roomName').value = '';
+    resetName();
     roomFocus(old.id);
   };
   $('roomRanks').onclick = (e) => {

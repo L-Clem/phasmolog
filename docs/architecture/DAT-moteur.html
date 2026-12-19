@@ -20,7 +20,7 @@
 <div><b>81 observations</b>5 propriétés</div>
 </div>
 <h3>Frontière du système</h3>
-<p>Le moteur reçoit l’état complet d’une partie et les préférences propres à un lecteur. Il calcule les résultats à partir du catalogue et du journal. L’application pilote l’horloge, l’affichage et les échanges réseau. Le module de validation des messages est partagé avec la couche WebSocket.</p>
+<p>Le moteur transforme le catalogue et les saisies en diagnostic. L’application pilote l’horloge, l’affichage et le réseau. La validation est commune au moteur et à la session.</p>
 <p>Le DAG ordonne les calculs. Le solveur énumère les preuves possibles. Les règles filtrent ou classent les hypothèses.</p>
 <h3>Sommaire</h3>
 <nav>
@@ -35,10 +35,11 @@
 <a href="#p10">Audit · Ombre à Yurei<span>10</span></a>
 <a href="#p11">Effectif, mesures et cible<span>11</span></a>
 <a href="#p12">Journal et rejeu<span>12</span></a>
+<a href="#p13">Contexte spatial<span>13</span></a>
 </nav>
 
 </main>
-<footer><span>MOT · Lot 4.3</span><a href="#p1">Sommaire</a><span>01 / 12</span></footer>
+<footer><span>MOT · Lot 4.4</span><a href="#p1">Sommaire</a><span>01 / 13</span></footer>
 </section>
 
 <section id="p2">
@@ -62,7 +63,7 @@
 <p><code>replace</code> reçoit un état complet. <code>preferences</code> accepte une modification locale partielle. Chaque opération renvoie les identifiants recalculés. <code>read(id)</code> renvoie une copie de la valeur. <code>snapshot()</code> restitue les sept groupes partagés.</p>
 <aside><b>Manches.</b> Une manche supérieure vide les questions ignorées. L’instance refuse tout retour à une manche antérieure. L’adaptateur recrée une instance pour restaurer une session locale plus ancienne.</aside>
 </main>
-<footer><span>MOT · Lot 4.3</span><a href="#p1">Sommaire</a><span>02 / 12</span></footer>
+<footer><span>MOT · Lot 4.4</span><a href="#p1">Sommaire</a><span>02 / 13</span></footer>
 </section>
 
 <section id="p3">
@@ -84,7 +85,7 @@
 <aside><b>Coût réel.</b> La compilation est linéaire en nœuds et arêtes. Chaque mise à jour parcourt encore l’ordre complet. Une primitive inchangée arrête la propagation via <code>Object.is</code>. Un objet recalculé est considéré comme nouveau. Les copies et le coût métier s’ajoutent au parcours.</aside>
 <p class="small">Exemple de contrôle · Modifier uniquement <code>clock.since</code> actualise l’instantané et renvoie une liste vide de calculs métier.</p>
 </main>
-<footer><span>MOT · Lot 4.3</span><a href="#p1">Sommaire</a><span>03 / 12</span></footer>
+<footer><span>MOT · Lot 4.4</span><a href="#p1">Sommaire</a><span>03 / 13</span></footer>
 </section>
 
 <section id="p4">
@@ -114,7 +115,7 @@
 <p><code>ghost.Goryo</code> désigne la première étape où l’entité disparaît. <code>wikiProofs</code> fournit aussi les combinaisons théoriques du quota. Le wiki peut donc comparer une entité déjà éliminée.</p>
 <aside><b>Interprétation.</b> Un résultat unique après exclusions manuelles indique la dernière piste conservée. Il ne démontre pas à lui seul que toutes les observations la confirment.</aside>
 </main>
-<footer><span>MOT · Lot 4.3</span><a href="#p1">Sommaire</a><span>04 / 12</span></footer>
+<footer><span>MOT · Lot 4.4</span><a href="#p1">Sommaire</a><span>04 / 13</span></footer>
 </section>
 
 <section id="p5">
@@ -138,7 +139,7 @@
 <p><code>diff(before)</code> produit des changements de la forme <code>[groupe, clé, avant, après]</code>. <code>merge(changes, round)</code> écarte une autre manche. Pour la manche courante, le protocole vérifie la valeur précédente et conserve les modifications compatibles. L’application utilise directement ce même protocole dans <code>sync/session.js</code>.</p>
 <aside><b>Invariant.</b> Compteurs et messages présentent les résultats locaux. Ouverture des volets, présence WebSocket et focus restent hors du DAG. Ces états ne modifient aucune preuve.</aside>
 </main>
-<footer><span>MOT · Lot 4.3</span><a href="#p1">Sommaire</a><span>05 / 12</span></footer>
+<footer><span>MOT · Lot 4.4</span><a href="#p1">Sommaire</a><span>05 / 13</span></footer>
 </section>
 
 <section id="p6">
@@ -162,7 +163,7 @@
 <p><code>replay.test.js</code> fixe les bornes temporelles et spatiales. La suite de dérive compare chaque nœud à un moteur neuf après fusion, correction et retrait. Elle teste les six permutations de trois ajouts concurrents.</p>
 <p class="small">Lancer <code>npm test</code>. Toute modification des attentes de <code>test/fixtures/observations.js</code> demande une justification métier indépendante du moteur testé.</p>
 </main>
-<footer><span>MOT · Lot 4.3</span><a href="#p1">Sommaire</a><span>06 / 12</span></footer>
+<footer><span>MOT · Lot 4.4</span><a href="#p1">Sommaire</a><span>06 / 13</span></footer>
 </section>
 <section id="p7">
 <header><b>Phasmolog</b> DAT · Moteur de règles</header>
@@ -186,7 +187,7 @@
 <p><code>huntConditions</code> combine taille de carte, morts observées et durée. Le filtrage naturel consulte les seuils contextualisés avec la marge du moniteur. Le classement compare les vitesses. Un profil de départ ne décrit pas les déplacements ultérieurs.</p>
 <aside><b>Limite.</b> Les transitions aléatoires non observées restent incertaines. Aucun pair ne tire un résultat local. Les états explicatifs ne déclenchent pas tous une exclusion.</aside>
 </main>
-<footer><span>MOT · Lot 4.3</span><a href="#p1">Sommaire</a><span>07 / 12</span></footer>
+<footer><span>MOT · Lot 4.4</span><a href="#p1">Sommaire</a><span>07 / 13</span></footer>
 </section>
 <section id="p8">
 <header><b>Phasmolog</b> DAT · Audit des entités · 1 / 3</header>
@@ -209,7 +210,7 @@
 <p class="small">D · DOTS &nbsp; E · EMF 5 &nbsp; F · Gel &nbsp; O · Orbes &nbsp; S · Spirit Box &nbsp; U · UV &nbsp; W · Écriture &nbsp; * · Preuve forcée si quota positif</p>
 <aside><b>Références.</b> La <a href="https://kineticgames.co.uk/news/phasmophobia-v02100-december-update-patch-notes">mise à jour de décembre</a> situe la version. Le tableau des <a href="https://phasmophobia.wattle.wiki/wiki/Evidence">preuves</a> est complété par la fiche du Deildegast. Les délais suivent les règles de <a href="https://phasmophobia.wattle.wiki/wiki/Hunt">chasse</a>.</aside>
 </main>
-<footer><span>MOT · Lot 4.3</span><a href="#p1">Sommaire</a><span>08 / 12</span></footer>
+<footer><span>MOT · Lot 4.4</span><a href="#p1">Sommaire</a><span>08 / 13</span></footer>
 </section>
 <section id="p9">
 <header><b>Phasmolog</b> DAT · Audit des entités · 2 / 3</header>
@@ -232,7 +233,7 @@
 <p class="small">D · DOTS &nbsp; E · EMF 5 &nbsp; F · Gel &nbsp; O · Orbes &nbsp; S · Spirit Box &nbsp; U · UV &nbsp; W · Écriture &nbsp; * · Preuve forcée si quota positif</p>
 <aside><b>Contrôles.</b> Les tests de <code>audit.test.js</code> vérifient les profils et les limites. <code>engine.test.js</code> couvre les quotas. <code>replay.test.js</code> vérifie les transitions et <code>drift.test.js</code> la convergence.</aside>
 </main>
-<footer><span>MOT · Lot 4.3</span><a href="#p1">Sommaire</a><span>09 / 12</span></footer>
+<footer><span>MOT · Lot 4.4</span><a href="#p1">Sommaire</a><span>09 / 13</span></footer>
 </section>
 <section id="p10">
 <header><b>Phasmolog</b> DAT · Audit des entités · 3 / 3</header>
@@ -255,7 +256,7 @@
 <p class="small">D · DOTS &nbsp; E · EMF 5 &nbsp; F · Gel &nbsp; O · Orbes &nbsp; S · Spirit Box &nbsp; U · UV &nbsp; W · Écriture &nbsp; * · Preuve forcée si quota positif</p>
 <aside><b>Portée.</b> Audit documentaire et tests du moteur sur les données du carnet. La position réelle, les tirages internes et les événements absents du journal restent inconnus. Les poids de classement sont propres au site.</aside>
 </main>
-<footer><span>MOT · Lot 4.3</span><a href="#p1">Sommaire</a><span>10 / 12</span></footer>
+<footer><span>MOT · Lot 4.4</span><a href="#p1">Sommaire</a><span>10 / 13</span></footer>
 </section>
 <section id="p11">
 <header><b>Phasmolog</b> DAT · Moteur de règles</header>
@@ -275,7 +276,7 @@
 <h3>Scénario de non-régression</h3>
 <aside><b>À 10 s.</b> J1 a 95 % et J2 a 35 %. La moyenne vaut 65 %. La suspicion sur J1 laisse la Banshee possible. Sa confirmation change le diagnostic. Renommer J2 à 11 s ne rajeunit aucune mesure. <code>drift.test.js</code> compare chaque nœud au rejeu complet après modification et vérifie la convergence entre pairs.</aside>
 </main>
-<footer><span>MOT · Lot 4.3</span><a href="#p1">Sommaire</a><span>11 / 12</span></footer>
+<footer><span>MOT · Lot 4.4</span><a href="#p1">Sommaire</a><span>11 / 13</span></footer>
 </section>
 <section id="p12">
 <header><b>Phasmolog</b> DAT · Moteur de règles</header>
@@ -296,7 +297,32 @@
 </table>
 <aside><b>Tests de dérive.</b> Chaque type proposé par le formulaire passe par le codec partagé, la fusion des changements et un recalcul complet. Les tests comparent tous les nœuds, vérifient le conflit sur une même clé et rejouent un rapport après suppression puis restauration.</aside>
 </main>
-<footer><span>MOT · Lot 4.3</span><a href="#p1">Sommaire</a><span>12 / 12</span></footer>
+<footer><span>MOT · Lot 4.4</span><a href="#p1">Sommaire</a><span>12 / 13</span></footer>
+</section>
+<section id="p13">
+<header><b>Phasmolog</b> DAT · Moteur de règles</header>
+<main>
+<h2>Contexte spatial</h2>
+<p class="lead">Le nœud <code>spatialContext</code> associe chaque chasse à la dernière taille connue et à une seule scène de sa seconde de départ.</p>
+<h3>Catalogue des contrats</h3>
+<table>
+<tr><th>Taille</th><th>Cartes</th><th>Interrupteurs</th><th>Rayon Raiju</th></tr>
+<tr><td>Petite</td><td>9</td><td>9</td><td>6 m</td></tr>
+<tr><td>Moyenne</td><td>6</td><td>8</td><td>8 m</td></tr>
+<tr><td>Grande</td><td>2</td><td>7</td><td>10 m</td></tr>
+</table>
+<p>Le <a href="https://phasmophobia.wattle.wiki/wiki/Map">wiki des cartes</a> fournit les tailles et les limites électriques. Le <a href="https://justgameguides.com/game/phasmophobia/maps">catalogue v0.21</a> confirme les variantes restreintes. Le tutoriel est exclu. Dans <code>map</code>, la clé facultative <code>site</code> doit correspondre à <code>size</code> selon <code>domain/maps.js</code>.</p>
+<h3>Mesures et incertitude</h3>
+<ul>
+<li>Une scène porte au plus quatre positions distinctes et cinq libellés de pièces référencées. Les joueurs morts ou partis du jeu sont exclus au moment du rejeu.</li>
+<li>Une présence dans la pièce de l’entité suffit à établir son occupation. Déduire une absence exige une scène complète et les pièces de tous les présents. L’Ombre exploite la présence.</li>
+<li>Le plus proche exige toutes les distances directes et une scène complète. Une égalité avec mouvements contradictoires laisse le mouvement indéterminé pour le Dayan.</li>
+<li>La cible de poursuite est propre à la scène. Le Deogen utilise le trajet. Le Djinn utilise la distance directe, la visibilité et le courant.</li>
+<li>Pour le Raiju, la distance au plus proche appareil actif du même étage est comparée au rayon inclus. Une valeur nulle explicite signifie absence vérifiée. Le champ absent laisse la portée inconnue. Zéro mètre reste une mesure.</li>
+</ul>
+<aside><b>Rejeu.</b> À seconde égale, les faits de carte et de statut précèdent les scènes puis les chasses. Les scènes concurrentes ou décalées ne fournissent aucun contexte à la chasse. Les tests de dérive vérifient les trois rayons et la convergence de deux pairs.</aside>
+</main>
+<footer><span>MOT · Lot 4.4</span><a href="#p1">Sommaire</a><span>13 / 13</span></footer>
 </section>
 </body>
 </html>

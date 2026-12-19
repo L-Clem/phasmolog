@@ -1,5 +1,7 @@
 import { playerView, playerDraft, playerFacts, playerEntries } from '../src/ui/players.js';
 import { journalRecord, journalEntries, types, categoryOf } from '../src/ui/events.js';
+import { sites } from '../src/domain/maps.js';
+import { mapFact, sceneFact } from '../src/ui/spatial.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
@@ -275,7 +277,7 @@ test('Les deux pairs convergent sur des profils et relevés indépendants', () =
 test('Journal 4.3, chaque saisie traverse le protocole et se rejoue sans dérive', () => {
   const values = {
     note:null, door:null, protection:'crucifix', blowout:'no', flameAttempt:null, object:'42',
-    manifestation:'01:04', witness:'shape', map:'large', age:'0', gallu:'enraged', imitation:'Démon',
+    manifestation:'01:04', witness:'shape', map:'large', scene:null, age:'0', gallu:'enraged', imitation:'Démon',
   };
   assert.deepEqual(Object.keys(values),types);
   const a = createEngine(), b = createEngine();
@@ -283,7 +285,7 @@ test('Journal 4.3, chaque saisie traverse le protocole et se rejoue sans dérive
   for (const [type,value] of Object.entries(values)) {
     const before = a.snapshot();
     const entry = journalRecord({...event(++id,10,'note'),trigger:'unknown'},
-      {type,value,occurrence:'1',note:'test',author:2});
+      {type,value,form:new FormData(),rooms:[],occurrence:'1',note:'test',author:2});
     const after = a.snapshot();
     after.journal[id] = entry;
     a.replace(after);
@@ -298,7 +300,8 @@ test('Journal 4.3, chaque saisie traverse le protocole et se rejoue sans dérive
     }
   }
   assert.equal(a.read('eventLog').events.length,types.length-1);
-  assert.deepEqual(journalEntries(a.snapshot().journal,'','').map(categoryOf),[...types].reverse());
+  assert.deepEqual(journalEntries(a.snapshot().journal,'','').map(categoryOf),
+    ['scene',...types.filter(t => t !== 'scene').reverse()]);
   for (const [type,value] of [['manifestation','00:01'],['witness','shape'],['age','11'],['imitation','Le Mimic']])
     assert.throws(() => journalRecord(event(1,10,'note'),{type,value,occurrence:1}),TypeError);
 });
@@ -324,4 +327,74 @@ test('Plusieurs témoins, corrections concurrentes, suppression et restauration'
   assert.deepEqual(host.replayAt(9).eventLog.reports,[]);
   host.replace(initial);
   compareNodes(host,createEngine(initial),'restauration');
+});
+
+test('Cartes 4.4, tailles des 17 contrats et bornes de portée du Raiju', () => {
+  const groups = {
+    small:['tanglewood','edgefield','ridgeview','diner','grafton','willow','hope-r','prison-r','woodwind'],
+    medium:['hope','brownstone-r','bleasdale','sunny-r','prison','maple'],
+    large:['brownstone','sunny'],
+  };
+  assert.deepEqual(sites.map(s => s.id),Object.values(groups).flat());
+  for (const [size,ids] of Object.entries(groups)) {
+    const range = {small:6,medium:8,large:10}[size];
+    for (const id of ids) {
+      const fact = mapFact(id);
+      assert.deepEqual(fact,{type:'map',site:id,size});
+      assert.throws(() => factEvent(1,0,{...fact,size:size === 'large' ? 'small' : 'large'}));
+    }
+    const e = createEngine();
+    e.recordFact(1,0,mapFact(ids[0]));
+    for (const [at,device,near] of [[1,range,true],[2,range+0.01,false],[3,null,false]]) {
+      e.recordFact(at+1,at,{type:'scene',complete:false,players:[],device});
+      assert.equal(e.read('spatialContext').last.deviceNear,near);
+    }
+    e.recordFact(9,4,mapFact(size));
+    assert.equal(e.read('spatialContext').site,null);
+  }
+  assert.throws(() => factEvent(1,0,{type:'map',site:'invalid',size:'small'}));
+});
+
+test('Localisation 4.4, carte et scène de pairs distincts, correction et collision à la seconde', () => {
+  const initial = newRound();
+  initial.journal[1] = event(1,10,'hunt');
+  const a = createEngine(initial), b = createEngine(initial);
+  const fields = new FormData();
+  for (const [key,value] of Object.entries({ghostRoom:2,include1:1,room1:2,distance1:0,path1:5,
+    moving1:'no',visible1:'yes',equipment1:'no',power:'yes',target:1,device:8,complete:1}))
+    fields.set(key,String(value));
+  const rooms = [{id:2,name:'Garage'},{id:3,name:'Hall'}];
+  const scene = sceneFact(fields,rooms);
+  assert.deepEqual(scene.rooms,[rooms[0]]);
+  assert.deepEqual(scene.players,[{player:1,room:2,distance:0,path:5,moving:false,visible:true,equipment:false}]);
+  a.recordFact(3,10,mapFact('hope'),1);
+  b.recordFact(2,10,scene,2);
+  const left = a.diff(initial), right = b.diff(initial);
+  assert.equal(a.merge(JSON.parse(JSON.stringify(right))).conflict,false);
+  assert.equal(b.merge(JSON.parse(JSON.stringify(left))).conflict,false);
+  compareNodes(a,b,'carte et scène');
+  const spatial = () => a.read('spatialContext').hunts[1].scene;
+  assert.equal(spatial().min,0);
+  assert.equal(spatial().occupied,true);
+  assert.equal(spatial().deviceNear,true);
+  assert.equal(a.read('huntConditions')[0].context.Deogen.speed,2.4);
+  assert.equal(a.replayAt(9).spatialContext.last,null);
+  const saved = a.snapshot();
+  a.recordFact(4,10,scene,1);
+  assert.equal(spatial(),null);
+  a.replace(saved);
+  compareNodes(a,b,'résolution');
+  const shifted = a.snapshot();
+  shifted.journal[2].at = 9;
+  a.replace(shifted);
+  assert.equal(spatial(),null);
+  compareNodes(a,createEngine(shifted),'décalage de la scène');
+  fields.delete('device');
+  assert.equal(sceneFact(fields,rooms).device,undefined);
+  fields.set('noDevice','on');
+  assert.equal(sceneFact(fields,rooms).device,null);
+  fields.set('target','2');
+  assert.throws(() => sceneFact(fields,rooms));
+  assert.throws(() => factEvent(5,0,{...scene,rooms}));
+  assert.throws(() => factEvent(5,0,{...scene,rooms:[rooms[0],rooms[0]]}));
 });

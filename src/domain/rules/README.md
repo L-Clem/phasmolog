@@ -106,7 +106,8 @@ L’historique de l’interface utilise `compareEvents` en sens inverse sur le j
 | roster, profile | Ordre d’arrivée en jeu `players` (1 à 4 identifiants distincts). Le profil `player, name, location` (unknown, inside, outside, truck) ne change ni les relevés ni les scènes. |
 | player | `player, status, sanity?` (alive, dead, disconnected). Une valeur null efface le relevé. La moyenne exige des statuts connus et des mesures simultanées pour tous les vivants. Elle complète une chasse à la même seconde si sa moyenne manque. |
 | target | Cible Banshee `player` ou null. Avec `confirmed: false`, la cible reste une hypothèse sans effet sur le diagnostic. Par compatibilité, omettre ce champ vaut confirmation. |
-| map, scene | `size` vaut small, medium ou large. Scène avec `complete, players, ghostRoom?, target?, device?, power?`. Dans chaque position, `player` est requis. Les champs room, distance, path, visible, moving et equipment sont facultatifs. Distances en mètres, trajet distinct de la distance directe. La cible de poursuite est propre à la scène. |
+| map | `size` vaut small, medium ou large. La clé facultative `site` doit correspondre à cette taille dans [maps.js](../maps.js). Les anciennes entrées sans site restent valides. |
+| scene | `complete, players, ghostRoom?, rooms?, target?, device?, power?`. Les libellés de pièces référencées sont conservés dans `rooms`. Dans chaque position, `player` est requis. Les champs room, distance, path, visible, moving et equipment sont facultatifs. Distances en mètres, trajet distinct de la distance directe. La cible de poursuite est propre à la scène. |
 | door, age, object | Première ouverture, niveau observé `level` de 0 à 10, identifiant stable `object` de l’objet déplacé. |
 | protection, gallu | `item` parmi salt, crucifix, blind. État de référence `state` parmi normal, enraged, weakened. |
 | blowout, flameAttempt | Souffle avec `otherFlame?` puis résolution observée du cycle. |

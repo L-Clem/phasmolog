@@ -1,7 +1,7 @@
 export const endpoint = '/api/room';
-// Incompatible player facts require the same protocol and rule revision on all seats.
-export const version = 'phasmo.v3';
-export const rulesVersion = '4.2';
+// Incompatible spatial facts require the same protocol and rule revision on all seats.
+export const version = 'phasmo.v4';
+export const rulesVersion = '4.4';
 export const ping = 'ping';
 export const pong = 'pong';
 export const heartbeatMs = 20_000;

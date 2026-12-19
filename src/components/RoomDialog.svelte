@@ -54,6 +54,7 @@
           <div>
             <select id="roomName" required>
               <option value="">{$tr("RoomDialog.nom_de_la_piece_ou_de")}</option>
+              <option value="custom">{$tr('space.custom')}</option>
               {#each Array(14) as _, i}
                 <option>{$tr("roomExample." + i)}</option>
               {/each}
@@ -63,6 +64,9 @@
             </select>
             <Button variant="primary" type="submit">{$tr("RoomDialog.ajouter")}</Button>
           </div>
+          <label id="customRoomLabel" hidden>{$tr('space.custom')}
+            <input id="customRoom" maxlength="60" autocomplete="off" disabled />
+          </label>
         </form>
         <Feedback id="roomFeedback" />
         <div id="roomRanks">

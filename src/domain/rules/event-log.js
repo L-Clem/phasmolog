@@ -1,3 +1,4 @@
+import { siteById } from '../maps.js';
 import { playerId, validName } from '../identity.js';
 import { data, lookup } from '../catalog.js';
 
@@ -25,14 +26,18 @@ const positions = list => Array.isArray(list) && list.length <= 4 && list.every(
 
 // Une scène est une mesure instantanée. Une liste partielle ne permet pas
 // d'inférer que le joueur mesuré est le plus proche ni que la pièce est vide.
+const roomLabel = shape({ id, name: s => typeof s === 'string' && !!s.trim() && s.length <= 60 });
+const roomLabels = list => Array.isArray(list) && list.length <= 5 && list.every(roomLabel) &&
+  new Set(list.map(r => r.id)).size === list.length;
+
 const schemas = {
   roster: { players: list => Array.isArray(list) && list.length > 0 && list.length <= 4 &&
     list.every(playerId) && new Set(list).size === list.length },
   profile: { player: playerId, name: validName, location: oneOf('unknown', 'inside', 'outside', 'truck') },
   player: { player: playerId, status: oneOf('alive', 'dead', 'disconnected'), sanity: optional(x => x === null || percent(x)) },
-  map: { size: oneOf('small', 'medium', 'large') },
+  map: { size: oneOf('small', 'medium', 'large'), site: optional(key => !!siteById(key)) },
   scene: {
-    ghostRoom: optional(room), players: positions, complete: bool, target: optional(playerId),
+    rooms: optional(roomLabels), ghostRoom: optional(room), players: positions, complete: bool, target: optional(playerId),
     // Distance du plus proche appareil actif du même étage, null si absence vérifiée.
     device: optional(x => x === null || metres(x)), power: optional(bool),
   },
@@ -58,7 +63,11 @@ export function validExtension(event) {
   return event.kind === 'note' && event.end === null && event.enabled === false && event.confirmed === true &&
     event.sanity === null && event.sighting === '' && event.trigger === 'unknown' &&
     record(fact) && typeof fact.type === 'string' && Object.hasOwn(validators, fact.type) &&
-    validators[fact.type](fact) && (fact.type !== 'witness' || playerId(event.author)) &&
+    validators[fact.type](fact) &&
+    (fact.type !== 'map' || !fact.site || siteById(fact.site).size === fact.size) &&
+    (fact.type !== 'scene' || !fact.rooms || fact.rooms.every(r =>
+      r.id === fact.ghostRoom || fact.players.some(p => p.room === r.id))) &&
+    (fact.type !== 'witness' || playerId(event.author)) &&
     (fact.type !== 'manifestation' || fact.until >= event.at);
 }
 

@@ -1,4 +1,5 @@
 <script>
+  import { siteById, mapLimits } from '../domain/maps.js';
   import EventFields from './EventFields.svelte';
   import { types } from '../ui/events.js';
   import PlayerBar from './PlayerBar.svelte';
@@ -11,7 +12,7 @@
   import { translate as tr } from '../i18n/index.js';
   import { matchTime } from '../domain/journal.js';
   import HuntPanel from './HuntPanel.svelte';
-  let { team, entry, players, onsaveplayers, rows, clock, locked, expanded = $bindable(), newEvent, onselect,
+  let { team, spatial, rooms, entry, players, onsaveplayers, rows, clock, locked, expanded = $bindable(), newEvent, onselect,
     onteam, ontoggle, onsettings, onreset } = $props();
 </script>
 
@@ -48,6 +49,38 @@
               {$tr('events.add')}
             </Button>
           </div>
+          <div class="sceneTools">
+            <Button class="whitespace-normal" data-match-new="map" aria-pressed={newEvent === 'map'}
+              onclick={e => onselect('map',e.currentTarget)}>
+              {siteById(spatial.site)?.name || $tr('events.site')}
+              {#if spatial.size} · {$tr('events.'+spatial.size)}{/if}
+            </Button>
+            <Button class="whitespace-normal" icon="plus" data-match-new="scene" aria-pressed={newEvent === 'scene'}
+              onclick={e => onselect('scene',e.currentTarget)}>{$tr('events.scene')}</Button>
+          </div>
+          {#if spatial.size}
+            <p class="sceneSummary" id="mapLimits">
+              {$tr('space.lights')} {mapLimits[spatial.size].lights} · {$tr('space.range')} {mapLimits[spatial.size].raiju} m
+            </p>
+          {/if}
+          {#if spatial.last}
+            <p class="sceneSummary">
+              {$tr('space.last')} · {matchTime(spatial.last.at)}
+              {#if spatial.ambiguous}
+                <strong class="text-amber">{$tr('space.ambiguous')}</strong>
+              {:else}
+                {#if spatial.last.min != null}
+                  · {$tr('space.nearest')} {spatial.last.nearest.map(id => $tr('players.short')+id).join(', ')} · {spatial.last.min} m
+                {/if}
+                {#if spatial.last.occupied != null}
+                  · {$tr(spatial.last.occupied ? 'space.occupied' : 'space.empty')}
+                {/if}
+                {#if spatial.last.deviceNear != null}
+                  · {$tr(spatial.last.deviceNear ? 'space.near' : 'space.far')}
+                {/if}
+              {/if}
+            </p>
+          {/if}
           <form id="matchForm" hidden>
             <Title id="matchFormTitle" tabindex="-1">{$tr("Tracker.ajouter_un_evenement")}</Title>
             <div class="matchFields">
@@ -115,7 +148,7 @@
               <input type="checkbox" id="matchIncense" />{$tr("Tracker.encens_reussi_hors_chasse")}
             </label>
             {#if entry}
-              {#key entry}<EventFields {entry} {players} />{/key}
+              {#key entry}<EventFields {entry} {players} {rooms} />{/key}
             {/if}
             <Feedback id="matchFormError" alert hidden />
             <div class="matchFormActions">
@@ -139,7 +172,7 @@
                 </option><option value="sighting">{$tr("Tracker.apparitions")}</option><option value="incense">
                   {$tr("Tracker.encens")}
                 </option>
-                {#each [...types,'team','scene'] as key}
+                {#each [...types,'team'] as key}
                   <option value={key}>{$tr('events.'+key)}</option>
                 {/each}
               </select>
@@ -171,6 +204,9 @@
                 <div>
                   <strong>{title}</strong>
                   {#if event.author}<span class="text-aux text-detail"> · {$tr('events.author')} {$tr('players.short')}{event.author}</span>{/if}
+                  {#if event.kind === 'hunt'}
+                    <Button variant="link" size="sm" data-match-action="scene" class="whitespace-normal">{$tr('space.atHunt')}</Button>
+                  {/if}
                   {#if event.note}<p class="whitespace-pre-wrap">{event.note}</p>{/if}
                   {#if facts.length}<p>{facts.join(' · ')}</p>{/if}
                   {#if labels.length}<p>{labels.join(' · ')}</p>{:else if event.enabled}<p>

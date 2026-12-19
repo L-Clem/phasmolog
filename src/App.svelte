@@ -26,7 +26,7 @@
     panel: 'proof', screen: 'base', guide: {}, directory: [], ghostPage: null, lesson: null, groups: [],
     rewardRows: [], rewardLeads: null, rooms: [], roomId: null, history: [], canUndo: false,
     signals: { checked: [], paused: [] }, favorite: { choices: [], id: 0 },
-    trackerOpen: false, newEvent: null, entry: null,
+    spatial: {}, trackerOpen: false, newEvent: null, entry: null,
     readings: [], hideExpert: false, clock: 'ready', locked: false,
     team: { roster: [] }, players: { members: {}, roster: null },
   });
@@ -47,7 +47,7 @@
   </a>
   <div class="col-span-full min-w-0 max-wide:mb-(--gap)">
     <Header onghosts={() => controller.wiki.openWiki()} onbehaviors={() => controller.wiki.openLearn('', '')} />
-    <Tracker team={view.team} players={view.players} onsaveplayers={(draft) => controller.savePlayers(draft)}
+    <Tracker team={view.team} spatial={view.spatial} rooms={view.rooms} players={view.players} onsaveplayers={(draft) => controller.savePlayers(draft)}
       bind:expanded={view.trackerOpen} newEvent={view.newEvent} entry={view.entry}
       onselect={(kind, button) => controller.selectEvent(kind, button)}
       rows={view.rows} clock={view.clock} locked={view.locked}

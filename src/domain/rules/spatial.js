@@ -1,4 +1,4 @@
-const ranges = { small: 6, medium: 8, large: 10 };
+import { mapLimits } from '../maps.js';
 
 function sample(event, players, size) {
   const f = event.fact;
@@ -13,7 +13,7 @@ function sample(event, players, size) {
     present.some(p => p.room === f.ghostRoom) ? true :
     f.complete && present.every(p => p.room != null) ? false : null;
   const deviceNear = f.device === null ? false :
-    size && f.device !== undefined ? f.device <= ranges[size] : null;
+    size && f.device !== undefined ? f.device <= mapLimits[size].raiju : null;
   return {
     id: event.id, at: event.at, ghostRoom: f.ghostRoom ?? null,
     positions: present, complete: f.complete, occupied, deviceNear, power: f.power ?? null,
@@ -23,9 +23,12 @@ function sample(event, players, size) {
 
 export function spatialContext(log, players) {
   const history = [], hunts = {};
-  let size = null, last = null;
+  let size = null, site = null, last = null;
   for (const event of log.events) {
-    if (event.fact?.type === 'map') size = event.fact.size;
+    if (event.fact?.type === 'map') {
+      size = event.fact.size;
+      site = event.fact.site ?? null;
+    }
     if (event.fact?.type === 'scene') {
       last = sample(event, players, size);
       history.push(last);
@@ -36,7 +39,7 @@ export function spatialContext(log, players) {
       hunts[event.id] = { size, scene };
     }
   }
-  return { size, last, history, hunts };
+  return { size, site, last, history, hunts };
 }
 
 // Les distances directes et les longueurs de trajet ne sont pas interchangeables.

@@ -244,3 +244,19 @@
   .matchJournalHead .matchCategory select { @apply w-full; }
   #matchTimeline { max-height: min(60dvh, 30rem); }
 }
+
+.matchEntry { container-type: inline-size; min-width: 0; }
+.sceneTools, .sceneGrid {
+  @apply grid grid-cols-2 items-end gap-2.5;
+}
+.sceneTools { @apply mt-2.5 items-stretch; }
+.sceneTools button { @apply min-w-0 wrap-anywhere; }
+.sceneSummary { @apply mt-2 mb-0 text-muted text-detail; }
+.scenePosition {
+  @apply min-w-0 m-0 px-3 rounded-card bg-raised border border-line;
+}
+.scenePosition legend { @apply max-w-full px-1 wrap-anywhere text-aux; }
+.scenePosition .sceneGrid { @apply pb-3; }
+@container (width < 24rem) {
+  .sceneGrid, .sceneTools { @apply grid-cols-1; }
+}
