@@ -1,6 +1,7 @@
 <script module>
   const paths = {
     back: 'M20 12H4m7-7-7 7 7 7',
+    up: 'M12 20V4m-7 7 7-7 7 7',
     check: 'M4 12l5 5L20 6',
     plus: 'M5 12h14M12 5v14',
     edit: 'M4 16 16 4l4 4L8 20H4zM14 6l4 4',

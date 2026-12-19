@@ -98,7 +98,14 @@
         {@const row = draft.rows[id]}
         {@const prior = players.members[id]}
         <fieldset class="playerRow">
-          <legend>{label(id)} · {$tr('players.rank')} {index+1}</legend>
+          <legend>
+            <span class="inline-flex items-center gap-2">
+              {label(id)} · {$tr('players.rank')} {index+1}
+              {#if index > 0}
+                <Button size="sm" icon="up" label={$tr('players.up')} onclick={() => promote(index)} />
+              {/if}
+            </span>
+          </legend>
           <div class="playerFields">
             <label>{$tr('players.name')}
               <input id="name-{id}" maxlength="24" autocomplete="off" placeholder={label(id)} bind:value={row.name} />
@@ -126,9 +133,6 @@
           <div class="playerActions">
             {#if prior?.sanity != null && row.status === 'alive'}
               <label class="flex items-center gap-2"><input type="checkbox" bind:checked={row.clear} />{$tr('players.clear')}</label>
-            {/if}
-            {#if index > 0}
-              <Button size="sm" onclick={() => promote(index)}>{$tr('players.up')}</Button>
             {/if}
             {#if draft.order.length > 1}
               <Button variant="ghost" size="sm" onclick={() => draft.order.splice(index, 1)}>{$tr('players.remove')}</Button>
