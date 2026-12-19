@@ -1,7 +1,7 @@
 type HuntContext = { sprinting?: string; lit?: string; talk?: string; gear?: string; target?: number; players?: number[] };
 import { tr as translate, decimal } from './messages.ts';
 import {
-  checks,
+  checks, requiresMonitor,
   data,
   female,
   speeds,
@@ -98,7 +98,7 @@ export function createInvestigation(state, tr = translate) {
   function blockReason(id) {
     let f = lookup.get(id).flags;
     if (id === 'copy' && state.states.o === -1) return tr('investigation.orbes_exclus');
-    if (val('monitor') !== 'Oui' && ['drain', 'fastHunt', 'curse', 'voice', 'loss', 'Yurei'].includes(id))
+    if (val('monitor') !== 'Oui' && requiresMonitor(id))
       return tr('investigation.ecran_de_sante_mentale_desactive');
     if (val('drain') === '0 %' && id === 'curse')
       return tr('investigation.perte_passive_de_sante_desactivee');

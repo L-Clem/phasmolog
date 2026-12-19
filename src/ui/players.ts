@@ -22,7 +22,7 @@ export function playerDraft(state) {
 }
 
 // Une modification de pseudo ne doit jamais rafraîchir la date d'une mesure.
-export function playerFacts(state, draft) {
+export function playerFacts(state, draft, monitor = true) {
   const facts = [];
   if (JSON.stringify(state.roster) !== JSON.stringify(draft.order))
     facts.push({ type: 'roster', players: [...draft.order] });
@@ -31,7 +31,7 @@ export function playerFacts(state, draft) {
     const name = row.name.trim();
     if (name !== (before?.name ?? '') || row.location !== (before?.location ?? 'unknown'))
       facts.push({ type: 'profile', player, name, location: row.location });
-    const sanity = row.status !== 'alive' ? undefined : row.clear ? null : row.sanity;
+    const sanity = !monitor || row.status !== 'alive' ? undefined : row.clear ? null : row.sanity;
     if (row.status !== before?.status || sanity !== undefined) {
       const fact: {type: 'player'; player: number; status: string; sanity?: number} = { type: 'player', player, status: row.status };
       if (sanity !== undefined) fact.sanity = sanity;

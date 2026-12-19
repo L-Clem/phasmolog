@@ -148,7 +148,7 @@ export function setupWiki(context) {
       options: links.map((name) => ({
         name, label: ghostName(name) + (viable.includes(name) ? ' ' + tr('wiki.ok') : ''),
       })),
-      tests: applicable.map((x) => ({
+      tests: applicable.filter(x => !view.hiddenSigns.includes(x.id)).map((x) => ({
         id: x.id, label: x.label, checked: seen.has(x.id), difficulty: difficulty(x),
         disabled: !enabled(x.id), scope: scopeText(x, scopeFor(x)),
       })),
@@ -294,6 +294,7 @@ export function setupWiki(context) {
       category: x.cat, difficulty: difficulty(x), title: l.title, types: x.types,
       description: plainRead(x.label), caption: plainRead(signCaption(x)), kit: plainRead(l.kit),
       test: plainRead(l.test), trap: plainRead(l.trap), scope: plainRead(scopeText(x, a)),
+      hideToggle: view.hiddenSigns.includes(id),
       mimic: a.mimic, checked: on, disabled: !enabled(id),
       related: relatedItems.map((z) => ({ id: z.id, title: lessons.get(z.id).title })),
     };

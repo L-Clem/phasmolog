@@ -120,18 +120,26 @@ export function setupJournal(context) {
     if (hunt) matchTimeElement($('matchHuntClock'), Math.max(0, seconds - hunt.at));
   }
   const numberOrNull = (key) => val(key).trim() === '' ? null : Number(val(key).replace(',', '.'));
+  function hiddenEvent(event) {
+    return (!view.monitor && event?.kind === 'sanity') ||
+      (event?.fact?.type === 'witness' && view.hiddenSigns.includes(event.fact.sign));
+  }
   function updatePlayers() {
+    const hidden = !view.monitor;
+    $('matchSanity').parentElement.hidden = $('matchSanity').disabled = hidden;
+    $('huntDuring').parentElement.hidden = $('huntDuring').disabled = hidden;
+    $('huntPlayers').hidden = $('huntCount').disabled = hidden;
     const n = Number(val('huntCount'));
-    $('huntTarget').disabled = $('huntTarget').parentElement.hidden = n === 1;
+    $('huntTarget').disabled = $('huntTarget').parentElement.hidden = hidden || n === 1;
     $('matchSanity').readOnly = n > 0;
     const values = [];
     for (let i = 1; i <= 4; i++) {
       const field = $('huntPlayer' + i);
-      field.disabled = field.parentElement.hidden = i > n;
+      field.disabled = field.parentElement.hidden = hidden || i > n;
       field.required = i <= n;
       if (i <= n) values.push(numberOrNull(field.id));
     }
-    if (n) $('matchSanity').value = values.includes(null) ? '' : values.reduce((a, b) => a + b, 0) / n;
+    if (!hidden && n) $('matchSanity').value = values.includes(null) ? '' : values.reduce((a, b) => a + b, 0) / n;
   }
   $('huntCount').onchange = updatePlayers;
   for (let i = 1; i <= 4; i++) $('huntPlayer' + i).oninput = updatePlayers;
@@ -177,11 +185,11 @@ export function setupJournal(context) {
       if (o?.gear) facts.push(o.gear === 'on' ? tr('journal.appareils_actifs') : tr('journal.appareils_inactifs'));
       if (o?.power) facts.push(o.power === 'on' ? tr('journal.courant_actif') : tr('journal.courant_coupe'));
       if (o?.temp != null) facts.push(o.temp + ' °C');
-      if (o?.during != null) facts.push(mindPercent(o.during) + ' ' + tr('HuntPanel.en_poursuite'));
+      if (view.monitor && o?.during != null) facts.push(mindPercent(o.during) + ' ' + tr('HuntPanel.en_poursuite'));
       if (event.end !== null) facts.push(tr('journal.duree') + ' ' + matchTime(event.end - event.at));
       else if (active) facts.push(tr('journal.en_cours'));
       else facts.push(tr('journal.fin_inconnue'));
-      if (event.sanity !== null) facts.push(mindPercent(event.sanity) + (' ' + tr('journal.au_depart')));
+      if (view.monitor && event.sanity !== null) facts.push(mindPercent(event.sanity) + (' ' + tr('journal.au_depart')));
       if (test.spacing !== null)
         facts.push(test.spacing + (' ' + tr('journal.s_depuis_la_chasse_precedente')));
     }
@@ -198,14 +206,15 @@ export function setupJournal(context) {
       );
     if (event.fact) {
       title = tr('events.' + event.fact.type);
-      facts = factDetails(event.fact, tr, reports);
+      facts = factDetails(event.fact, tr, reports, view.monitor);
     }
     return { event, title, facts, labels: test?.labels ?? [] };
   }
   function matchPaintJournal(result = read('timeline')) {
     const events = read('journal');
     const criteria = new Map(result.criteria.map(c => [c.id, c]));
-    const shown = journalEntries(events, val('matchCategory'), val('matchAuthor'));
+    const shown = journalEntries(events, val('matchCategory'), val('matchAuthor'))
+      .filter(event => !hiddenEvent(event));
     const { reports } = read('eventLog');
     view.rows = shown.map(e => matchRow(e, criteria.get(e.id), reports));
     $('matchEmpty').hidden = !!shown.length;
@@ -237,7 +246,7 @@ export function setupJournal(context) {
     view.players = playerView(state);
   }
   function savePlayers(draft) {
-    const facts = playerFacts(view.players, draft);
+    const facts = playerFacts(view.players, draft, view.monitor);
     if (!facts.length) return;
     const entries = playerEntries(match.events, facts, matchSeconds(), context.session.author);
     match.events.push(...entries);
@@ -246,6 +255,13 @@ export function setupJournal(context) {
     matchAnnounce(tr('players.saved'));
   }
   function matchPaint(result, count) {
+    const monitor = val('monitor') === 'Oui';
+    if (view.monitor !== monitor) {
+      view.monitor = monitor;
+      if (!monitor && val('matchCategory') === 'sanity') $('matchCategory').value = '';
+      if (matchEditor?.kind === 'hunt') updatePlayers();
+    }
+    if (hiddenEvent(matchEditor)) matchClose(false);
     paintPlayers(matchSeconds());
     paintEntities(matchSeconds(),true);
     const {size,site,last,history} = read('spatialContext');
@@ -307,6 +323,7 @@ export function setupJournal(context) {
     moveFocus('matchJump');
   }
   function matchEdit(kind, event = null, origin = null, initial?: string, at?: number) {
+    if ((!view.monitor && kind === 'sanity') || hiddenEvent(event)) return;
     matchEditor = event ? structuredClone(event) : { ...matchNewEvent(kind), id: null };
     if (at != null) matchEditor.at = at;
     view.eventConflict = null;
@@ -319,6 +336,7 @@ export function setupJournal(context) {
     form.dataset.kind = kind;
     $('matchFormTitle').textContent = editing
       ? tr('journal.modifier') + ' ' + (event.fact ? tr('events.'+event.fact.type) : matchKinds[kind])
+      : initial ? tr('events.' + initial)
       : kind === 'note' ? tr('events.add') : kind === 'hunt'
         ? tr('journal.ajouter_une_chasse_passee')
         : tr('journal.ajouter') + ' ' + matchKinds[kind];
@@ -348,7 +366,7 @@ export function setupJournal(context) {
     matchFormError('');
     matchSightingHelp();
     const firstField = {
-      note: editing ? 'matchAt' : 'eventType',
+      note: editing || initial ? 'matchAt' : 'eventType',
       sanity: 'matchSanity',
       hunt: 'matchAt',
       sighting: 'matchSighting',
@@ -482,6 +500,13 @@ export function setupJournal(context) {
       if (val('pace') === 'exact' && !/^\d*[.,]?\d+$/.test(val('speed').trim()))
         return matchFormError(tr('journal.saisis_une_vitesse_en_m_s'), $('speed'));
       record.observation = observation();
+      if (!view.monitor) {
+        const previous = matchEditor.observation;
+        record.sanity = matchEditor.sanity;
+        record.observation.during = previous?.during ?? null;
+        record.observation.target = previous?.target ?? null;
+        record.observation.players = previous?.players ?? [];
+      }
       record.enabled = $('huntEnabled').checked && !!(
         record.observation.pace || record.observation.los || record.trigger === 'natural'
       );

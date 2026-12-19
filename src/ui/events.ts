@@ -16,7 +16,7 @@ export function journalEntries(journal: import('../domain/rules/event-log.ts').J
 }
 
 // The same choice lists drive entry and display. Wire values are language independent.
-export function choices(tr) {
+export function choices(tr, hiddenSigns: string[] = []) {
   const values = (list,prefix='events.') => list.map(v => [v,tr(prefix+v)]);
   return {
     protection: values(['salt','crucifix','blind']),
@@ -24,18 +24,18 @@ export function choices(tr) {
     map: values(['small','medium','large']),
     gallu: values(['normal','enraged','weakened']),
     imitation: values(data.map(([name]) => name).filter(n => n !== 'Le Mimic'),'ghost.'),
-    witness: values(checks.map(s => s.id),'sign.'),
+    witness: values(checks.filter(s => !hiddenSigns.includes(s.id)).map(s => s.id),'sign.'),
   };
 }
 
-export function factDetails(f, tr, reports) {
+export function factDetails(f, tr, reports, monitor = true) {
   const player = id => tr('players.short') + id;
   const label = key => tr('events.' + key);
   switch (f.type) {
     case 'roster': return [f.players.map(player).join(' → ')];
     case 'profile': return [player(f.player), f.name, tr('players.'+f.location)].filter(Boolean);
     case 'player': return [player(f.player), tr('players.'+f.status),
-      f.sanity === null ? tr('players.clear') : f.sanity === undefined ? '' : f.sanity+' %'].filter(Boolean);
+      !monitor ? '' : f.sanity === null ? tr('players.clear') : f.sanity === undefined ? '' : f.sanity+' %'].filter(Boolean);
     case 'target': return f.player ? [player(f.player),tr(f.confirmed === false ? 'players.suspected' : 'players.confirmed')] : [tr('players.unknown')];
     case 'scene': return describeScene(f,tr);
     case 'age': return [label('level')+' '+f.level];

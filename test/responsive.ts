@@ -306,6 +306,7 @@ async function run(browser, locale) {
   await page.click('[data-fact=witness] [data-match-action=delete]');
   await page.waitForSelector('#matchEmpty');
   await page.click('[data-match-new=note]');
+  assert.equal(await page.locator('#eventType option:is([value=scene],[value=map])').count(),0);
   await page.selectOption('#eventType','manifestation');
   await page.fill('#matchAt','00:30');
   await page.fill('[name=eventValue]','00:20');
@@ -320,12 +321,14 @@ async function run(browser, locale) {
   await page.click('#matchSave');
   await page.waitForSelector('.matchItem:has-text("Test solo")');
   await page.click('[data-match-new=map]');
+  assert.equal(await page.locator('#eventType').count(),0);
   assert.equal(await page.locator('[name=eventValue] optgroup option').count(),17);
   await page.selectOption('[name=eventValue]','hope');
   await screen('map');
   await page.click('#matchSave');
   await page.waitForSelector('#mapLimits:has-text("8 m")');
   await page.click('[data-match-new=scene]');
+  assert.equal(await page.locator('#eventType').count(),0);
   await page.click('#sceneRooms');
   await page.selectOption('#roomName','custom');
   await page.fill('#customRoom','Hall 2');
@@ -394,7 +397,7 @@ async function run(browser, locale) {
   await page.waitForSelector('[data-state-action=door]');
   assert.equal(await page.locator('[data-entity-state]').count(),7);
   await page.click('[data-state-action=door]');
-  assert.equal(await page.inputValue('#eventType'),'door');
+  assert.equal(await page.inputValue('input[type=hidden][name=eventType]'),'door');
   await page.click('#matchSave');
   await page.waitForSelector('[data-entity-state=Obambo] time');
   const countdown = '[data-entity-state=Obambo] time';

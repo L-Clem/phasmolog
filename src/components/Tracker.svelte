@@ -14,7 +14,7 @@
   import { translate as tr } from '../i18n/index.ts';
   import { matchTime } from '../domain/journal.ts';
   import HuntPanel from './HuntPanel.svelte';
-  let { team, frame, conflict, spatial, rooms, entry, players, onsaveplayers, rows, clock, locked, expanded = $bindable(), newEvent, onselect,
+  let { hiddenSigns, monitor, team, frame, conflict, spatial, rooms, entry, players, onsaveplayers, rows, clock, locked, expanded = $bindable(), newEvent, onselect,
     onteam, ontoggle, onsettings, onreset, onreview } = $props();
 </script>
 
@@ -29,7 +29,7 @@
       ></span>
     </Button>
     <SessionToolbar {clock} {locked} {onteam} {ontoggle} {onsettings} {onreset} />
-    <PlayerBar {players} {team} {expanded} onsave={onsaveplayers} />
+    <PlayerBar {monitor} {players} {team} {expanded} onsave={onsaveplayers} />
     <div class="matchBody" id="matchBody" hidden={!expanded}>
       <h2 class="sr-only">{$tr('App.suivi_de_partie')}</h2>
       <EntityStates {frame} {onselect} editing={!!entry} />
@@ -43,7 +43,7 @@
           </p>
           <div class="matchQuick" role="group" aria-label="{$tr("Tracker.ajouter_au_journal")}">
             {#each [['sanity', 'sante_mentale'], ['sighting', 'apparition'], ['incense', 'encens'], ['hunt', 'chasse_passee']] as [kind, key]}
-              <Button data-match-new={kind} variant="neutral" class="px-2 whitespace-normal"
+              <Button hidden={!monitor && kind === 'sanity'} data-match-new={kind} variant="neutral" class="px-2 whitespace-normal"
                 aria-pressed={newEvent === kind} onclick={(event) => onselect(kind, event.currentTarget)}>
                 {$tr('Tracker.' + key)}
               </Button>
@@ -152,7 +152,7 @@
               <input type="checkbox" id="matchIncense" />{$tr("Tracker.encens_reussi_hors_chasse")}
             </label>
             {#if entry}
-              {#key entry}<EventFields {entry} {players} {rooms} />{/key}
+              {#key entry}<EventFields {hiddenSigns} {entry} {players} {rooms} />{/key}
             {/if}
             <Feedback id="matchFormError" alert hidden />
             {#if conflict}
@@ -183,7 +183,7 @@
             <label for="matchCategory" class="matchCategory @max-[19rem]:w-full @max-[19rem]:[&_select]:w-full">
               <span class="sr-only">{$tr("Tracker.type_d_evenement_affiche")}</span><select id="matchCategory">
                 <option value="">{$tr("Tracker.tous_les_evenements")}</option><option value="hunt">{$tr("Tracker.chasses")}</option><option
-                  value="sanity"
+                  value="sanity" hidden={!monitor} disabled={!monitor}
                 >
                   {$tr("Tracker.sante_mentale")}
                 </option><option value="sighting">{$tr("Tracker.apparitions")}</option><option value="incense">

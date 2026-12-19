@@ -7,7 +7,7 @@
   import Button from './ui/Button.svelte';
   import DialogHeader from './ui/DialogHeader.svelte';
 
-  let { players, team, expanded, onsave } = $props();
+  let { monitor, players, team, expanded, onsave } = $props();
   let dialog, draft = $state(), initial = $state('');
   const changed = $derived(initial !== JSON.stringify(players));
   const memberIds = $derived(players.roster ?? Object.keys(players.members).map(Number));
@@ -25,7 +25,7 @@
     reload();
     await tick();
     dialog.showModal();
-    if (id) dialog.querySelector('#sanity-' + id + ':enabled')?.focus();
+    if (id) dialog.querySelector((monitor ? '#sanity-' : '#status-') + id + ':enabled')?.focus();
   }
   function save(event) {
     event.preventDefault();
@@ -46,9 +46,9 @@
         aria-controls="playersDialog" onclick={() => edit()}>
         {$tr(memberIds.length ? 'players.title' : 'players.setup')}
       </Button>
-      {#if players.average}
+      {#if monitor && players.average}
         <span>{$tr('players.average')} <strong>{percent(players.average.value)}</strong> · {matchTime(players.average.at)}</span>
-      {:else if memberIds.length}
+      {:else if monitor && memberIds.length}
         <span>{$tr('players.noAverage')}</span>
       {/if}
     </div>
@@ -62,11 +62,11 @@
             <span class="playerName"><b>{label(id)}</b> {p?.name || ''}</span>
             {#if p?.status === 'dead' || p?.status === 'disconnected'}
               <strong class="text-denied">{$tr('players.' + p.status)}</strong>
-            {:else}
+            {:else if monitor}
               <strong class="text-mint">{percent(p?.sanity)}</strong>
             {/if}
             <span class="playerDetail">
-              {#if p?.measuredAt != null}{matchTime(p.measuredAt)} · {/if}
+              {#if monitor && p?.measuredAt != null}{matchTime(p.measuredAt)} · {/if}
               {#if !p || p.status === 'alive' || p.status === 'unknown'}{$tr('players.' + (p?.status ?? 'unknown'))}{/if}
               {#if p?.location && p.location !== 'unknown'}
                 {#if !['dead','disconnected'].includes(p.status)} · {/if}{$tr('players.' + p.location)}
@@ -93,7 +93,7 @@
     closeId="playersClose" closeLabel={$tr('TeamDialog.fermer_la_fenetre')} />
   {#if draft}
     <form onsubmit={save}>
-      <p>{$tr('players.help')}</p>
+      {#if monitor}<p>{$tr('players.help')}</p>{/if}
       {#each draft.order as id, index (id)}
         {@const row = draft.rows[id]}
         {@const prior = players.members[id]}
@@ -117,9 +117,9 @@
                 {/each}
               </select>
             </label>
-            <label>{$tr('players.sanity')}
+            <label hidden={!monitor}>{$tr('players.sanity')}
               <input id="sanity-{id}" type="number" step="any" min="0" max="100" inputmode="decimal"
-                placeholder={percent(prior?.sanity)} disabled={row.status !== 'alive' || row.clear}
+                placeholder={percent(prior?.sanity)} disabled={!monitor || row.status !== 'alive' || row.clear}
                 bind:value={row.sanity} />
             </label>
             <label>{$tr('players.location')}
@@ -131,7 +131,7 @@
             </label>
           </div>
           <div class="playerActions">
-            {#if prior?.sanity != null && row.status === 'alive'}
+            {#if monitor && prior?.sanity != null && row.status === 'alive'}
               <label class="flex items-center gap-2"><input type="checkbox" bind:checked={row.clear} />{$tr('players.clear')}</label>
             {/if}
             {#if draft.order.length > 1}
@@ -152,7 +152,7 @@
             {/each}
           </select>
         </label>
-        {#if draft.target && draft.order.includes(draft.target) && draft.rows[draft.target].status === 'alive'}
+        {#if monitor && draft.target && draft.order.includes(draft.target) && draft.rows[draft.target].status === 'alive'}
           <label class="flex items-center gap-2"><input id="confirmTarget" type="checkbox" bind:checked={draft.confirmed} />
             {$tr('players.useTarget')}</label>
         {/if}

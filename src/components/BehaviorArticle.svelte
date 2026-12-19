@@ -23,7 +23,7 @@
 <h3>{$tr('wiki.dans_ton_enquete')}</h3>
 <Paragraphs lines={lesson.scope} />
 {#if lesson.mimic}<p class="readPara">{$tr('wiki.le_mimic_peut_imiter_ce_signe')}</p>{/if}
-<Button id="learnToggle" variant={lesson.checked ? "exclude" : "confirm"} icon={lesson.checked ? "close" : "plus"} class="whitespace-normal" disabled={lesson.disabled}>
+<Button id="learnToggle" hidden={lesson.hideToggle} variant={lesson.checked ? "exclude" : "confirm"} icon={lesson.checked ? "close" : "plus"} class="whitespace-normal" disabled={lesson.disabled}>
   {lesson.checked ? $tr('wiki.retirer_cette_observation') : $tr('wiki.ajouter_aux_observations')}
 </Button>
 <h3>{$tr('wiki.entites_liees')}</h3>

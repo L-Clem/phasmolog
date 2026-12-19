@@ -8,6 +8,7 @@
 
   let { entry, players, rooms } = $props();
   const options = $derived(choices($tr));
+  const menuTypes = types.filter(key => key !== 'map' && key !== 'scene');
   const fact = $derived(entry.fact);
   let sign = $state();
   let type = $state('');
@@ -18,12 +19,12 @@
 
 <div class="eventFields">
   {#if entry.kind === 'note'}
-    {#if entry.id}
+    {#if entry.id || entry.initial}
       <input type="hidden" name="eventType" value={current} />
     {:else}
       <label>{$tr('events.type')}
         <select id="eventType" name="eventType" value={current} onchange={e => { type = e.currentTarget.value; sign = undefined; }}>
-          {#each types as key}
+          {#each menuTypes as key}
             <option value={key}>{$tr('events.'+key)}</option>
           {/each}
         </select>

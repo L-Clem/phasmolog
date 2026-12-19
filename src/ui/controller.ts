@@ -3,7 +3,7 @@ import { fieldName, gameText } from './contract-labels.ts';
 import { setupWiki } from './wiki.ts';
 import { setupRooms } from './rooms.ts';
 import { setupJournal } from './journal.ts';
-import { E, checks, lookup, lessons, keys } from '../domain/catalog.ts';
+import { E, checks, requiresMonitor, lookup, lessons, keys } from '../domain/catalog.ts';
 import { createInvestigationView } from './investigation.ts';
 import { newRound, peerOptions, rewardAlternatives, profileReward } from '../domain/rules/contract.ts';
 import { createHistory } from '../domain/rules/review.ts';
@@ -60,7 +60,7 @@ export function start(view) {
     return { expert: check.expert, filtering: decisive(check) || check.id === 'move' };
   }
   function renderSigns() {
-    view.signs = [...seen].map((id) => lookup.get(id)).filter(decisive).map((x) => {
+    view.signs = [...seen].filter(id => !view.hiddenSigns.includes(id)).map((id) => lookup.get(id)).filter(decisive).map((x) => {
       const reason = blockReason(x.id);
       return {
         id: x.id,
@@ -116,6 +116,7 @@ export function start(view) {
     draw();
   }
   function showRow(x, cat, q) {
+    if (view.hiddenSigns.includes(x.id)) return false;
     return read('observation.' + x.id + '.visible').value &&
       (!cat || cat === x.cat) && wiki.searchCheck(x, q);
   }
@@ -347,6 +348,11 @@ export function start(view) {
 
   function draw(languageChanged = false) {
     syncRules(languageChanged);
+    const noMonitor = val('monitor') !== 'Oui';
+    const noMedication = val('meds') === '0 %';
+    view.hiddenSigns = checks.filter(x =>
+      (noMonitor && requiresMonitor(x.id)) || (noMedication && x.flags.includes('m'))
+    ).map(x => x.id);
     constraints();
     syncProfile();
     const n = +val('limit'),

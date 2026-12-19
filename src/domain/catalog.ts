@@ -370,6 +370,10 @@ const roomKinds = ['orb', 'mirror', 'cold', 'activity', 'returns', 'single', 'ou
   'rooms.' + id + '.label',
   'rooms.' + id + '.hint',
 ]);
+export function requiresMonitor(id: string) {
+  return ['drain', 'fastHunt', 'curse', 'voice', 'loss', 'Yurei'].includes(id);
+}
+
 const keys = Object.keys(E);
 export {
   E,
