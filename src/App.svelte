@@ -16,6 +16,7 @@
   import BehaviorDialog from './components/BehaviorDialog.svelte';
   import RoomDialog from './components/RoomDialog.svelte';
   import ProfileDialog from './components/ProfileDialog.svelte';
+  import ReviewDialog from './components/ReviewDialog.svelte';
   import TeamDialog from './components/TeamDialog.svelte';
   import Header from './components/Header.svelte';
   import Tracker from './components/Tracker.svelte';
@@ -28,7 +29,7 @@
     signals: { checked: [], paused: [] }, favorite: { choices: [], id: 0 },
     entityFrame: null, spatial: {}, trackerOpen: false, newEvent: null, entry: null,
     readings: [], hideExpert: false, clock: 'ready', locked: false,
-    team: { roster: [] }, players: { members: {}, roster: null },
+    eventConflict:null, review:null, reviewVersion:0, team: { roster: [] }, players: { members: {}, roster: null },
   });
   const expertFilter = $derived({
     checked: view.hideExpert,
@@ -47,7 +48,7 @@
   </a>
   <div class="col-span-full min-w-0 max-wide:mb-(--gap)">
     <Header onghosts={() => controller.wiki.openWiki()} onbehaviors={() => controller.wiki.openLearn('', '')} />
-    <Tracker frame={view.entityFrame} team={view.team} spatial={view.spatial} rooms={view.rooms} players={view.players} onsaveplayers={(draft) => controller.savePlayers(draft)}
+    <Tracker conflict={view.eventConflict} onreview={() => controller.openReview()} frame={view.entityFrame} team={view.team} spatial={view.spatial} rooms={view.rooms} players={view.players} onsaveplayers={(draft) => controller.savePlayers(draft)}
       bind:expanded={view.trackerOpen} newEvent={view.newEvent} entry={view.entry}
       onselect={(kind, button) => controller.selectEvent(kind, button)}
       rows={view.rows} clock={view.clock} locked={view.locked}
@@ -158,4 +159,7 @@
 <ProfileDialog rewardRows={view.rewardRows} rewardLeads={view.rewardLeads}
   onedit={(key) => controller.editReward(key)} screen={view.screen} onselect={(id) => controller.chooseScreen(id)}
   profiles={view.profiles} onaction={(name, action) => controller.profileAction(name, action)} />
-<TeamDialog team={view.team} players={view.players} onidentify={(name,id) => controller.identify(name,id)} />
+{#if view.review}
+  <ReviewDialog source={view.review} changed={view.reviewVersion !== view.review.version} onclose={() => view.review = null} />
+{/if}
+<TeamDialog onresolve={(id,retry) => controller.resolveConflict(id,retry)} team={view.team} players={view.players} onidentify={(name,id) => controller.identify(name,id)} />

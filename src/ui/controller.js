@@ -5,6 +5,7 @@ import { setupJournal } from './journal.js';
 import { E, checks, lookup, lessons, keys } from '../domain/catalog.js';
 import { createInvestigationView } from './investigation.js';
 import { newRound, peerOptions, rewardAlternatives, profileReward } from '../domain/rules/contract.js';
+import { createHistory } from '../domain/rules/review.js';
 import { createSession } from '../sync/session.js';
 import { settings, storeKey } from '../domain/contracts.js';
 import { flushSync } from 'svelte';
@@ -183,6 +184,7 @@ export function start(view) {
   function resetRound() {
     if (session.visiting) return;
     if (!confirm(tr('controller.commencer_une_nouvelle_enquete_les_indices'))) return;
+    history = null;
     peerResetRound();
     dismissedGhosts.clear();
     rooms.resetRooms();
@@ -1157,9 +1159,32 @@ export function start(view) {
   });
 
   // L’hôte applique les modifications sur la dernière version de la partie.
-  let peerApplying = false;
+  let peerApplying = false, history = null, recording = false;
+  function record(actor) {
+    const snapshot = peerSnapshot();
+    const at = journal.matchSeconds();
+    if (!history) history = createHistory(snapshot, at);
+    else if (history.record(snapshot, at, actor)) view.reviewVersion++;
+  }
   function peerChanged() {
-    if (!peerApplying) session.peerChanged();
+    if (peerApplying) return;
+    session.peerChanged();
+    if (recording) return;
+    recording = true;
+    queueMicrotask(() => {
+      recording = false;
+      record({self:true,number:view.team.number});
+    });
+  }
+  function openReview() {
+    const frozen = history.freeze(journal.matchSeconds());
+    view.review = { ...frozen, version:view.reviewVersion };
+    flushSync();
+    $('reviewDialog').showModal();
+  }
+  function closeReview() {
+    $('reviewDialog')?.close();
+    view.review = null;
   }
   function peerResetRound() {
     session.peerResetRound();
@@ -1173,7 +1198,7 @@ export function start(view) {
       view.locked = true;
       resetGuide();
       return {
-        state: peerSnapshot(),
+        state: peerSnapshot(), history,
         selected: rooms.roomSelected,
         roomSerial: rooms.roomSerial,
         current,
@@ -1182,6 +1207,8 @@ export function start(view) {
       };
     },
     restoreLocal(local) {
+      closeReview();
+      history = local.history;
       journal.matchClose(false);
       rooms.roomSelected = local.selected;
       current = local.current;
@@ -1195,11 +1222,14 @@ export function start(view) {
       $('nickname').value = local.nickname;
     },
     roundChanged(pending) {
+      closeReview();
+      history = null;
       resetGuide();
       $('playersDialog')?.close();
       if (pending || journal.matchEditor) journal.matchClose(false);
     },
     conflict() {
+      if (view.team.conflicts?.length) return;
       $('peerBadge').toggleAttribute('data-error', true);
       $('peerBadge').textContent = tr('controller.partie_synchronisee_modification_en_conflit');
     },
@@ -1208,12 +1238,14 @@ export function start(view) {
       if (!$('peerBadge').textContent) $('peerBadge').textContent = tr('controller.connexion_interrompue');
     },
     render(team) {
+      if (view.team.conflicts?.length && !team.conflicts.length) peerSetStatus('');
       view.team = team;
       const count = team.roster.filter(slot => slot.status === 'connected').length;
-      $('peerBadge').removeAttribute('data-error');
+      $('peerBadge').toggleAttribute('data-error', !!team.conflicts.length);
       $('peerBadge').toggleAttribute('data-pending', !!(team.reconnecting || team.syncing));
       $('peerBadge').textContent = team.reconnecting ? tr('online.reconnecting')
         : team.syncing ? tr('online.syncing')
+        : team.conflicts.length ? tr('review.alert')+' · '+team.conflicts.length
         : team.code ? count + '/4 · ' + tr(team.guest ? 'controller.partie_synchronisee' : 'online.host')
         : '';
     },
@@ -1247,7 +1279,7 @@ export function start(view) {
       ])),
     });
   }
-  function peerApply(snapshot) {
+  function peerApply(snapshot, number) {
     const options = snapshot.options;
     peerApplying = true;
     try {
@@ -1287,6 +1319,8 @@ export function start(view) {
         journal.matchClose(false);
       trail.length = 0;
       draw();
+      const slot = view.team.roster.find(s => s.number === number);
+      record({ number:slot?.number, name:slot?.identity?.name, self:!!number && number === view.team.number });
     } finally {
       peerApplying = false;
     }
@@ -1323,6 +1357,7 @@ export function start(view) {
 
   preset(2);
   startup();
+  record();
   let activeLanguage = document.documentElement.lang;
   const unsubscribe = language.subscribe((code) => {
     if (activeLanguage === code) return;
@@ -1342,6 +1377,7 @@ export function start(view) {
     resetRound,
     savePlayers: journal.savePlayers,
     identify: session.identify,
+    resolveConflict:session.resolveConflict, openReview,
     toggleClock: journal.toggleClock,
     selectEvent: journal.selectEvent,
     openProfiles,

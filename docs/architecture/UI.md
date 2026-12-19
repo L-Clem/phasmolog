@@ -82,3 +82,11 @@ Le parcours [responsive.cjs](../../test/responsive.cjs) lit la compilation Vite 
 - Conserver les états inconnus, les hypothèses, les confirmations et les refus explicites dans le texte. Les vitesses correspondent au facteur de base de 100 %.
 - Masquer les raccourcis en consultation historique et les désactiver pendant une saisie. Seule la validation d’un formulaire modifie le journal.
 - Contrôler la vue Playwright `states` en français et en anglais, la pause du chrono et une correction distante sur une chasse sélectionnée.
+
+## Relecture et collaboration · 4.7
+
+Historique ouvre ReviewDialog. Chronologie associe le curseur à la seconde de jeu et les boutons aux repères du carnet. Contributions sépare les révisions à seconde égale. La consultation réutilise EntityStates en lecture seule. Les listes longues sont repliées sur tous les écrans. Fermer avec Échap restitue le carnet actif.
+
+Le badge d’équipe indique les conflits en attente. TeamDialog propose de conserver la valeur du salon ou de republier explicitement sa propre version. Une édition reçue pendant la saisie dans Tracker déclenche aussi une comparaison si les valeurs ne peuvent pas fusionner.
+
+La recette navigateur vérifie la navigation dans les révisions, le classement, le maintien du point de lecture pendant une contribution distante, la comparaison et la nouvelle tentative. Elle utilise les deux langues et les sept formats de fenêtre.

@@ -1,3 +1,4 @@
+import { createHistory } from '../src/domain/rules/review.js';
 import { playerView, playerDraft, playerFacts, playerEntries } from '../src/ui/players.js';
 import { journalRecord, journalEntries, types, categoryOf } from '../src/ui/events.js';
 import { sites } from '../src/domain/maps.js';
@@ -474,4 +475,76 @@ test('Les états affichés convergent après édition WebSocket sans synchronise
   }
   assert.equal(entityFrame(host.replayAt(94)).certainModel,'Ombre');
   assert.equal(entityFrame(host.replayAt(95)).certainModel,null);
+});
+
+test('4.7 · relecture isolée, chasse tronquée et correction rétroactive', () => {
+  const snapshot = newRound();
+  const history = createHistory(snapshot,0);
+  snapshot.journal[1] = event(1,0,'incense');
+  history.record(snapshot,1,{number:1});
+  snapshot.journal[2] = {...event(2,60,'hunt'),end:80};
+  history.record(snapshot,90,{number:2});
+  const first = history.freeze(90);
+  assert.deepEqual(first.marks,[0,1,60,80,90]);
+  assert.equal(first.review(null,59).names.length,30);
+  const atStart = first.review(null,60);
+  assert.deepEqual(atStart.names.sort(),['Démon','Le Mimic']);
+  assert.equal(atStart.state.clock.active,2);
+  assert.equal(atStart.state.journal[2].end,null);
+  assert.equal(first.review(null,80).state.clock.active,null);
+  assert.equal(first.review(1).names.length,30);
+  assert.equal(first.review(2).names.length,2);
+  snapshot.journal[2].at = 59;
+  history.record(snapshot,90,{number:3});
+  const second = history.freeze(92);
+  assert.equal(second.review(null,59).diagnosis.incompatibleJournal,true);
+  assert.equal(first.review(null,59).diagnosis.incompatibleJournal,false);
+  assert.deepEqual(second.review(2).state,first.review(2).state);
+  assert.equal(second.rows[3].actor.number,3);
+  assert.throws(() => first.review(null,-1),RangeError);
+  assert.throws(() => first.review(5),RangeError);
+  atStart.state.journal[2].at=0;
+  assert.equal(first.review(null,60).state.journal[2].at,60);
+});
+
+test('4.7 · dérive du classement à chaque révision, même seconde et rétention bornée', () => {
+  const live = createEngine(), history = createHistory(live.snapshot(),0,3);
+  const revisions = [];
+  for (const [i,key] of ['e','u','o','d','e','u'].entries()) {
+    const next = live.snapshot();
+    next.proof[key] = i<4 ? 1 : -1;
+    live.replace(next);
+    assert.ok(history.record(next,10,{number:1+i%2}));
+    assert.equal(history.record(next,10),false);
+    revisions.push(next);
+  }
+  const frozen = history.freeze(10);
+  assert.equal(frozen.rows.length,4);
+  assert.ok(frozen.rows[0].truncated);
+  const original = live.snapshot();
+  for (const [i,expected] of revisions.slice(-4).entries()) {
+    const frame = frozen.review(i);
+    const canonical = createEngine(expected);
+    assert.deepEqual(frame.state,expected);
+    assert.deepEqual(frame.names,canonical.read('ranking').map(g => g.name));
+    assert.deepEqual(frame.diagnosis,canonical.read('diagnosis'));
+  }
+  assert.deepEqual(frozen.review(null,10).state.proof,original.proof);
+  assert.deepEqual(live.snapshot(),original);
+  assert.deepEqual(live.diff(original),[]);
+});
+
+test('4.7 · note et mesure concurrentes convergent, deux mesures concurrentes restent en conflit', () => {
+  const s = newRound();
+  const original = s.journal[7] = {...event(7,12,'sanity'), sanity:45};
+  const a = createEngine(s), b = createEngine(s);
+  const edit = changes => [['journal','7',original,{...original,...changes}]];
+  for (const [engine,left,right] of [[a,{note:'ok'},{sanity:50}],[b,{sanity:50},{note:'ok'}]]) {
+    assert.equal(engine.merge(edit(left)).conflict,false);
+    assert.equal(engine.merge(edit(right)).conflict,false);
+    assert.deepEqual(engine.snapshot().journal[7],{...original,note:'ok',sanity:50});
+    assert.equal(engine.merge(edit({sanity:51})).conflict,true);
+    assert.equal(engine.merge([['journal','7',original,null]]).conflict,true);
+  }
+  compareNodes(a,b,'fusion concurrente');
 });

@@ -51,10 +51,10 @@ async function run(browser, locale) {
     return route.fulfill({ path });
   });
   const identities = {};
-  let relay;
+  let relay, guestMode = false, packets = [], shared;
   const handshake = Promise.withResolvers();
   await page.routeWebSocket('**/api/room', socket => {
-    socket.send(JSON.stringify({ kind: 'welcome', rulesVersion: '4.4', number: 1, code: 'K7MX42QW', token: 'a'.repeat(64) }));
+    socket.send(JSON.stringify({ kind: 'welcome', rulesVersion: '4.4', number: guestMode ? 2 : 1, code: 'K7MX42QW', token: 'a'.repeat(64) }));
     relay = packet => socket.send(JSON.stringify(packet));
     const presence = () => socket.send(JSON.stringify({ kind: 'presence', online: [1,2], away: [3], identities }));
     presence();
@@ -62,7 +62,17 @@ async function run(browser, locale) {
       if (msg === 'ping') return socket.send('pong');
       const packet = JSON.parse(msg);
       const {kind, name, player} = packet;
-      if (kind === 'state') handshake.resolve(packet.round);
+      packets.push(packet);
+      if (kind === 'state') {
+        handshake.resolve(packet.round);
+        if (packet.state) shared=packet.state;
+        relay({kind:'receipt'});
+      }
+      if (kind === 'hello') relay({kind:'state',state:shared,round:1,time:Date.now(),sent:packet.sent});
+      if (kind === 'edit') {
+        shared.proof.e = packets.filter(p => p.kind==='edit').length === 1 ? -1 : 1;
+        relay({kind:'state',state:shared,round:1,ack:packet.serial,conflict:shared.proof.e===-1});
+      }
       if (kind === 'identity') {
         identities[1] = {name, player};
         presence();
@@ -118,6 +128,13 @@ async function run(browser, locale) {
     await page.waitForSelector('dialog[open]', { state: 'hidden' });
   }
   await page.click('#matchJump');
+  await page.click('#reviewOpen');
+  await page.click('#reviewEdits');
+  await page.selectOption('#reviewRevision','1');
+  assert.equal(await page.innerText('#reviewCount'),'13');
+  await page.click('#reviewNext');
+  assert.equal(await page.innerText('#reviewCount'),'30');
+  await page.click('#reviewClose');
   await page.click('#playersOpen');
   for (let i=1; i<=4; i++) {
     if (i>1) await page.click('#playerAdd');
@@ -170,7 +187,9 @@ async function run(browser, locale) {
   await page.click('#matchSave');
   await page.waitForSelector('#matchFormError');
   assert.equal((await facts()).at(-1).note,'Remote');
-  await page.click('#matchCancel');
+  await page.waitForSelector('#matchOverride');
+  await page.click('#matchOverride');
+  await page.waitForSelector('.matchItem:has-text("Local")');
   await page.click(edit);
   await page.fill('#eventNote','Correction');
   await page.click('#matchSave');
@@ -282,6 +301,30 @@ async function run(browser, locale) {
   await page.selectOption('#entityMoment',{index:0});
   await page.waitForSelector('[data-state-action=age]');
   await screen('states');
+  await page.click('#reviewOpen');
+  await page.click('#reviewBack');
+  await page.waitForSelector('#reviewCursor');
+  await page.focus('#reviewCursor');
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.innerText('.reviewNav time'),'00:01');
+  await page.keyboard.press('Home');
+  assert.equal(await page.innerText('.reviewNav time'),'00:00');
+  await screen('replay');
+  await page.click('#reviewEdits');
+  await page.click('#reviewStates summary');
+  await page.waitForSelector('#reviewStates [data-entity-state="Thayé"] strong:has-text("6")');
+  await page.click('#reviewBack');
+  await page.waitForSelector('#reviewStates [data-entity-state="Thayé"] strong:has-text("4")');
+  await screen('contributions');
+  const sent = packets.length;
+  updateAge(6,corrected,{...age,fact:{type:'age',level:7}});
+  await page.waitForSelector('#entityStates [data-entity-state="Thayé"] strong:has-text("7")');
+  assert.equal(packets.length,sent+1);
+  assert.equal(packets.at(-1).ack,6);
+  assert.match(await page.innerText('#reviewStates [data-entity-state="Thayé"] strong'),/4/);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#reviewDialog',{state:'detached'});
   await page.click('#matchToggle');
   await page.waitForFunction(selector => document.querySelector(selector)?.textContent !== '01:00',countdown);
   await page.click('#matchToggle');
@@ -299,6 +342,26 @@ async function run(browser, locale) {
   assert.equal(await page.inputValue('[name=target]'),'1');
   assert.equal(await page.inputValue('[name=ghostRoom]'),'1');
   assert.equal(await page.isChecked('[name=noDevice]'),true);
+  guestMode = true;
+  packets = [];
+  await page.click('#matchCancel');
+  await page.click('#peerOpen');
+  await page.click('#peerJoin');
+  await page.fill('#peerInput','K7MX42QW');
+  await page.click('#peerSubmit');
+  await page.waitForSelector('#peerLeave');
+  await page.click('#peerClose');
+  await page.click('[data-k=e][data-v="1"]');
+  await page.waitForSelector('#peerBadge[data-error]');
+  await page.click('#peerOpen');
+  await page.waitForSelector('.reviewConflict');
+  await screen('conflict');
+  await page.click('[data-retry=true]');
+  await page.waitForSelector('.reviewConflict',{state:'detached'});
+  await page.waitForFunction(() => !document.querySelector('#peerBadge').hasAttribute('data-error'));
+  assert.deepEqual(packets.filter(p=>p.kind==='edit').at(-1).changes,[['proof','e',-1,1]]);
+  await page.click('#peerLeave');
+  await page.click('#peerClose');
   assert.deepEqual(errors, []);
   await page.close();
   console.log(locale, sizes.length, 'viewports OK');

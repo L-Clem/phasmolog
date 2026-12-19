@@ -4,7 +4,9 @@
   import DialogHeader from './ui/DialogHeader.svelte';
   import Button from './ui/Button.svelte';
   import { translate as tr } from '../i18n/index.js';
-  let { team, players, onidentify } = $props();
+  import { fieldLabel, formatValue, differences } from '../ui/review.js';
+  let failed = $state(null);
+  let { team, players, onidentify, onresolve } = $props();
   const me = $derived(team.roster?.find(slot => slot.number === team.number)?.identity);
   function identify(event) {
     event.preventDefault();
@@ -23,6 +25,25 @@
     <Button icon="team" id="peerJoin" hidden={!idle}>{$tr('TeamDialog.rejoindre_une_partie')}</Button>
   </ButtonGroup>
   <Feedback id="peerStatus" />
+  {#each team.conflicts ?? [] as item (item.id)}
+    <section class="reviewConflict" aria-label={$tr('controller.conflit')}>
+      <strong class="text-amber">{$tr('controller.conflit')} · {fieldLabel(item.group,item.key,$tr)}</strong>
+      {#each ['from','shared','mine'] as side}
+        <p><b>{$tr('review.'+side)}</b> · {formatValue(item.group,item[side],$tr)}</p>
+      {/each}
+      {#each differences(item.shared,item.mine,$tr) as line}<p>{line}</p>{/each}
+      <div class="flex flex-wrap gap-2">
+        {#each [false,true] as retry}
+          <Button data-retry={String(retry)} variant={retry ? 'warning':'neutral'}
+            class="whitespace-normal" disabled={team.syncing || team.reconnecting}
+            onclick={() => failed=onresolve(item.id,retry) ? null : item.id}>
+            {$tr(retry ? 'review.retry' : 'review.keep')}
+          </Button>
+        {/each}
+      </div>
+      {#if failed === item.id}<p role="alert">{$tr('review.failed')}</p>{/if}
+    </section>
+  {/each}
   <div id="peerExchange" class="mt-3 border-t border-line pt-3" hidden={idle}>
     <div id="peerOutput" hidden={!team.code}>
       <label for="peerCode">{$tr('online.code')}</label>

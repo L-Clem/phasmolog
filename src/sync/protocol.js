@@ -95,6 +95,23 @@ export function createProtocol(peerOptions, validOption) {
     }
     return changes;
   }
+  // A note and the journal filter can change independently of the measurement.
+  // Never combine two competing measurements, or concurrent creations/deletions.
+  function combineEvent(current, from, to) {
+    if (![current, from, to].every(peerObject) || current.id !== from.id ||
+        to.id !== from.id || current.kind !== from.kind || current.kind !== to.kind) return null;
+    const metadata = ['note','enabled'];
+    const core = ({note,enabled,...rest}) => rest;
+    const left = core(current), original = core(from), right = core(to);
+    if (!peerEqual(left, original) && !peerEqual(right, original) && !peerEqual(left,right)) return null;
+    const result = {...(peerEqual(left, original) ? to : current)};
+    for (const k of metadata) {
+      if (current[k] !== from[k] && to[k] !== from[k] && current[k] !== to[k]) return null;
+      result[k] = current[k] === from[k] ? to[k] : current[k];
+    }
+    return result;
+  }
+
   function peerMerge(previous, changes) {
     if (!Array.isArray(changes) || changes.length > 20000) return { state: previous, conflict: true };
     const state = structuredClone(previous);
@@ -116,6 +133,11 @@ export function createProtocol(peerOptions, validOption) {
         const current = state[group][key] ?? null;
         if (peerEqual(current, to)) continue;
         if (!peerEqual(current, from)) {
+          const combined = group === 'journal' && combineEvent(current, from, to);
+          if (combined) {
+            state[group][key] = combined;
+            continue;
+          }
           conflict = true;
           continue;
         }
@@ -140,5 +162,5 @@ export function createProtocol(peerOptions, validOption) {
     }
     return peerValidSnapshot(state) ? { state, conflict } : { state: previous, conflict: true };
   }
-  return { peerObject, peerEqual, peerDiff, peerMerge, peerValidSnapshot };
+  return { peerObject, peerEqual, peerDiff, peerMerge, peerValidSnapshot, combineEvent };
 }

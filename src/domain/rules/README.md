@@ -137,3 +137,9 @@ Révision documentaire du 18 décembre 2026. La [mise à jour officielle 0.21.0.
 | Site | Comparaison des 81 observations une par une avec le modèle historique. Vérification du classement, des actions sur les preuves, des profils, des pièces et des échanges WebSocket sur des scénarios représentatifs. |
 
 Les faits structurés complètent le journal. Les formulaires dédiés restent à créer. Les machines du [Gallu](https://phasmophobia.wattle.wiki/wiki/Gallu), de l’[Onryo](https://phasmophobia.wattle.wiki/wiki/Onryo) et du [Thayé](https://phasmophobia.wattle.wiki/wiki/Thaye) dépendent des protections, souffles et niveaux rapportés. Les probabilités internes, les interactions physiques et les exceptions non représentées dans le catalogue ou le journal ne sont pas simulées. Les comparaisons au site ne constituent pas une validation indépendante de chacun des comportements en jeu.
+
+## Relecture locale · 4.7
+
+`createHistory(snapshot, at)` dans `review.js` mémorise les différences successives enregistrées par `record(snapshot, at, actor)`. La copie obtenue avec `freeze(now)` expose les repères et deux lectures. `review(index)` reconstruit le carnet vu par cet onglet. `review(null, seconde)` applique le journal corrigé à la dernière révision connue à cette seconde. La première révision restante sert de référence en cas de rétention partielle. Chaque lecture crée un moteur indépendant.
+
+Le protocole fusionne séparément la note, l’activation du filtre et le reste d’un événement existant de même type. Deux mesures concurrentes incompatibles demandent un arbitrage. Le numéro de place optionnel appartient au message WebSocket. Il ne modifie ni le témoignage ni le DAG.

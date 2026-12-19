@@ -378,3 +378,67 @@ test('Un moteur incompatible ne peut pas rejoindre le salon', async t => {
   assert.equal(c.team().busy,false);
   assert.deepEqual(c.state(),c.solo);
 });
+
+test('4.7 · conflit acquitté, changement concurrent et nouvelle proposition conditionnelle', async t => {
+  const c = await client(t);
+  welcome(c);
+  sync(c,newRound());
+  c.state().proof.e = 1;
+  c.state().proof.u = 1;
+  c.session.peerChanged();
+  await Promise.resolve();
+  const ws = c.connection;
+  ws.receive({kind:'state',round:1,ack:ws.last.serial,conflict:true,
+    changes:[['proof','e',null,-1],['proof','u',null,1]]});
+  const [first] = c.team().conflicts;
+  assert.deepEqual(first,{group:'proof',key:'e',from:null,mine:1,shared:-1,id:1});
+  assert.equal(c.team().conflicts.length,1);
+  ws.receive({kind:'state',round:1,changes:[['proof','e',-1,null]]});
+  assert.equal(c.session.resolveConflict(first.id,true),false);
+  assert.equal(c.session.resolveConflict(c.team().conflicts[0].id,true),true);
+  await Promise.resolve();
+  assert.deepEqual(ws.last.changes,[['proof','e',null,1]]);
+  assert.equal(c.team().conflicts.length,0);
+  assert.deepEqual(c.state().proof,{u:1,e:1});
+});
+
+test('4.7 · conflits hors ligne, conservation sans envoi et purge au changement de manche', async t => {
+  const c = await client(t);
+  welcome(c);
+  sync(c,newRound());
+  const ws = c.connection;
+  ws.receive({kind:'presence',online:[2],away:[1]});
+  c.state().proof.e = 1;
+  c.state().proof.d = 1;
+  c.session.peerChanged();
+  await Promise.resolve();
+  ws.receive({kind:'presence',online:[1,2],away:[],resync:true});
+  const room = newRound();
+  room.proof={e:-1,d:-1};
+  sync(c,room);
+  assert.equal(c.team().conflicts.length,2);
+  const [a,b] = c.team().conflicts;
+  assert.ok(c.session.resolveConflict(a.id,false));
+  await Promise.resolve();
+  assert.equal(ws.last.kind,'hello');
+  assert.deepEqual(c.state(),room);
+  ws.receive({kind:'state',round:2,state:newRound()});
+  assert.equal(c.team().conflicts.length,0);
+  assert.equal(c.session.resolveConflict(b.id,true),false);
+});
+
+test('4.7 · seule la place établie par le salon attribue une contribution', async t => {
+  const c = await client(t,true);
+  welcome(c,true);
+  const ws = c.connection;
+  ws.receive({kind:'hello',number:2,from:'guest',sent:Date.now()});
+  ws.receive({kind:'hello',number:3,from:'other',sent:Date.now()});
+  ws.receive({kind:'edit',from:'guest',number:4,actor:4,serial:1,round:0,changes:[['proof','e',null,1]]});
+  assert.equal(ws.last.to,'other');
+  assert.equal(ws.last.actor,2);
+  assert.deepEqual(ws.last.changes,[['proof','e',null,1]]);
+  c.state().proof.u = -1;
+  c.session.peerChanged();
+  await Promise.resolve();
+  assert.equal(ws.last.actor,1);
+});

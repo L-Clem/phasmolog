@@ -282,3 +282,26 @@
 .stateGrid .stateWarning { @apply text-amber; }
 .stateGrid article > div { @apply mt-auto flex flex-wrap gap-1 pt-2; }
 .stateGrid article > div:empty { display: none; }
+
+#reviewDialog {
+  width: min(42rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  @apply overflow-auto p-(--pad) wrap-anywhere;
+}
+#reviewDialog .teamHeader { @apply sticky z-10; top: calc(-1 * var(--pad)); }
+#reviewDialog :is(button,select,input) { scroll-margin-block: 5rem; }
+#reviewDialog button { @apply min-w-0 whitespace-normal wrap-anywhere; }
+#reviewRevision { @apply w-full max-w-full m-0; }
+#reviewCursor { @apply w-full m-0 p-0 border-none bg-transparent accent-mint; }
+.reviewNav { @apply grid grid-cols-[1fr_auto_1fr] items-center gap-2 my-3; }
+.reviewRecord, .reviewConflict { @apply text-detail p-3 rounded-card bg-raised border border-line wrap-anywhere; }
+.reviewRecord p, .reviewResult p { @apply m-0 leading-relaxed; }
+.reviewRecord.grouped { @apply bg-transparent p-0 border-0; }
+.reviewRecord .disclosure { @apply my-0; }
+.reviewRecord .disclosure p { @apply border-t border-line py-2; }
+.reviewRecord strong { @apply text-aux; }
+.reviewResult { @apply my-4 text-detail; }
+.reviewResult h3 { @apply flex items-center mt-0 mb-2 font-semibold text-body; }
+#reviewStates { @apply mb-2; }
+.reviewConflict { @apply my-3; }
+.reviewConflict b { @apply text-paper; }

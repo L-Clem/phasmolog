@@ -11,6 +11,58 @@ export function createSession({
   peerSetStatus, render, conflict, interrupted, focus, clearInput,
 }) {
   const members = new Map();
+  const disputes = new Map();
+  let ticket = 0;
+  const valueAt = (state, group, key) => key === null ? state[group] : state[group][key] ?? null;
+
+  // Only surface rejected local edits after acknowledgement or a full resync.
+  // A newer change of the same field invalidates the displayed decision.
+  function reconcile(next, rejected) {
+    const size = disputes.size;
+    let changed = false;
+    for (const [path, item] of disputes) {
+      const current = valueAt(next,item.group,item.key);
+      if (peerEqual(current,item.mine)) disputes.delete(path);
+      else if (!peerEqual(current,item.shared)) {
+        disputes.set(path,{...item,shared:current,id:++ticket});
+        changed = true;
+      }
+    }
+    for (const [group,key,from,mine] of rejected) {
+      const shared = valueAt(next,group,key);
+      const path = JSON.stringify([group,key]);
+      if (peerEqual(shared,mine)) {
+        disputes.delete(path);
+        continue;
+      }
+      // A disjoint event edit can have merged both authors' changes.
+      if (group === 'journal' && shared && peerEqual(protocol.combineEvent(shared,from,mine),shared)) continue;
+      disputes.set(path,{group,key,from,mine,shared,id:++ticket});
+      changed = true;
+    }
+    if (changed || size !== disputes.size) peerRender();
+    return changed;
+  }
+
+  function resolveConflict(id, retry) {
+    const entry = [...disputes].find(([,item]) => item.id === id);
+    if (!entry || !local || syncing || reconnecting) return false;
+    const [path,{group,key,shared,mine}] = entry;
+    const current = peerSnapshot();
+    if (!peerEqual(valueAt(current,group,key),shared)) {
+      reconcile(current,[]);
+      return false;
+    }
+    if (retry) {
+      const merged = peerMerge(current,[[group,key,shared,mine]]);
+      if (merged.conflict) return false;
+      peerApply(merged.state,number);
+      peerChanged();
+    }
+    disputes.delete(path);
+    peerRender();
+    return true;
+  }
   let socket = null, code = '', requested = '', joining = false, guest = false;
   let link, number, roster = [], reconnecting = false, syncing = false;
   let confirmed = null;
@@ -19,6 +71,7 @@ export function createSession({
 
   function peerRender() {
     render({
+      conflicts:structuredClone([...disputes.values()]),
       code, joining, guest, ready: !!local, busy: !!link && !code, number, reconnecting, syncing, roster,
     });
   }
@@ -32,6 +85,7 @@ export function createSession({
     socket = null;
     clearTimeout(deadline);
 
+    disputes.clear();
     const saved = local;
     confirmed = local = baseline = null;
     offset = serial = waiting = sent = 0;
@@ -78,7 +132,7 @@ export function createSession({
     for (const [to, member] of members) {
       const changes = member.round === round && !collision ? peerDiff(member.state, state) : null;
       const update = changes && changes.length < 500 ? { changes } : { state };
-      if (!send({ kind: 'state', ...update, round, to,
+      if (!send({ kind: 'state', ...update, round, to, actor: members.get(origin)?.number ?? 1,
         ack: to === origin ? ack : null, conflict: to === origin && collision })) return;
       member.state = state;
       member.round = round;
@@ -97,6 +151,7 @@ export function createSession({
         const changes = baseline && peerDiff(baseline, next);
         if (changes && !changes.length) return;
         baseline = next;
+        if (disputes.size) reconcile(next,[]);
         if (local) {
           const edit = { kind: 'edit', round, serial: ++serial, changes };
           edits.push(edit);
@@ -141,24 +196,28 @@ export function createSession({
       peerRender();
       peerSetStatus(tr('session.partie_synchronisee_en_quittant_tu_retrouveras'));
     }
-    if (msg.round !== round) {
+    const newRound = msg.round !== round;
+    if (newRound) {
+      disputes.clear();
       roundChanged(edits.length);
       edits = [];
       round = msg.round;
+      peerRender();
     }
+    const rejected = msg.conflict ? [...(edits.find(edit => edit.serial === msg.ack)?.changes ?? [])] : [];
     if (Number.isSafeInteger(msg.ack)) edits = edits.filter(edit => edit.serial > msg.ack);
     if (waiting !== edits.length || !waiting) {
       waiting = edits.length;
       watch();
     }
-    let collision = msg.conflict;
     let next = confirmed;
     for (const edit of edits) {
       const merged = peerMerge(next, edit.changes);
       next = merged.state;
-      collision ||= merged.conflict;
+      if (refreshing && merged.conflict) rejected.push(...edit.changes);
     }
-    if (refreshing || !baseline || !peerEqual(baseline, next)) peerApply(next);
+    if (refreshing || newRound || !baseline || !peerEqual(baseline, next))
+      peerApply(next, refreshing || msg.conflict ? null : msg.actor);
     if (refreshing && edits.length) {
       // Rebase unsent changes and discard edits already present on the host.
       const changes = peerDiff(confirmed, next);
@@ -170,7 +229,7 @@ export function createSession({
       }
     }
     baseline = peerSnapshot();
-    if (collision) {
+    if (reconcile(baseline,rejected) || msg.conflict) {
       peerSetStatus(tr('session.une_modification_concurrente_a_ete_conservee'), true);
       conflict();
     }
@@ -199,7 +258,7 @@ export function createSession({
     const before = peerSnapshot();
     const merged = msg.round === round ? peerMerge(before, msg.changes) : { state: before, conflict: true };
     if (!peerEqual(before, merged.state)) {
-      peerApply(merged.state);
+      peerApply(merged.state, member.number);
       if (!peerEqual(before.clock, merged.state.clock) || !peerEqual(before.journal, merged.state.journal))
         matchSave();
     }
@@ -306,7 +365,7 @@ export function createSession({
       peerSetStatus(tr(visiting ? 'session.tu_as_retrouve_ton_enquete_locale' : 'session.partage_termine'));
       focus('peerInvite');
     },
-    peerChanged, peerRender,
+    peerChanged, peerRender, resolveConflict,
     peerResetRound() {
       if (!code || guest) return;
       round++;

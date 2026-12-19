@@ -95,7 +95,7 @@ dialog :is(.whead, .pTop, .roomHeader, .teamHeader) {
   background: var(--heading-band);
   @apply border-b border-line;
 }
-dialog :is(#wikiTitle,#learnTitle,#profileTitle,#roomHeading,#peerTitle,#playersTitle) {
+dialog :is(#wikiTitle,#learnTitle,#profileTitle,#roomHeading,#peerTitle,#playersTitle,#reviewTitle) {
   @apply m-0 font-sans font-bold tracking-tight text-paper leading-tight wrap-anywhere;
   font-size: clamp(1.125rem, 1rem + 0.6vw, var(--text-heading));
 }

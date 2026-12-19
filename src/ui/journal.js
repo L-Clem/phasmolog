@@ -309,6 +309,7 @@ export function setupJournal(context) {
   function matchEdit(kind, event = null, origin = null, initial, at) {
     matchEditor = event ? structuredClone(event) : { ...matchNewEvent(kind), id: null };
     if (at != null) matchEditor.at = at;
+    view.eventConflict = null;
     view.entry = {...structuredClone(matchEditor),initial};
     flushSync();
     matchReturn = origin;
@@ -359,6 +360,7 @@ export function setupJournal(context) {
   function matchClose(returnFocus = true) {
     $('matchForm').hidden = true;
     view.newEvent = null;
+    view.eventConflict = null;
     view.entry = null;
     matchEditor = null;
     if (returnFocus) (matchReturn?.isConnected ? matchReturn : $('matchJump')).focus({ preventScroll: true });
@@ -462,9 +464,8 @@ export function setupJournal(context) {
     const sanity = kind === 'sanity' || (kind === 'hunt' && value !== '') ? Number(value) : null;
     const old = match.events.find((e) => e.id === matchEditor.id);
     if (matchEditor.id && !old) return matchFormError(tr('journal.cet_evenement_a_ete_retire_de'));
-    if (old && !protocol.peerEqual(old, matchEditor)) return matchFormError(tr('events.stale'));
     let record = {
-      ...(old || matchNewEvent(kind)),
+      ...(old ? matchEditor : matchNewEvent(kind)),
       at,
       end,
       sanity,
@@ -503,6 +504,16 @@ export function setupJournal(context) {
       }
     }
     if (!matchValidEvent(record) || record.note.length > 240) return matchFormError(tr('events.invalid'));
+    if (old && !protocol.peerEqual(old,matchEditor)) {
+      const merged = protocol.combineEvent(old,matchEditor,record);
+      if (merged && matchValidEvent(merged)) record = merged;
+      else if (event.submitter?.id !== 'matchOverride' ||
+          !protocol.peerEqual(view.eventConflict?.shared,old) ||
+          !protocol.peerEqual(view.eventConflict?.mine,record)) {
+        view.eventConflict = {shared:structuredClone(old),mine:record};
+        return matchFormError(tr('events.stale'));
+      }
+    }
     matchPut(record);
     if (!journalEntries([record], val('matchCategory'), '').length) $('matchCategory').value = '';
     if (val('matchAuthor') !== String(author ?? 0)) $('matchAuthor').value = '';
@@ -586,7 +597,7 @@ export function setupJournal(context) {
     get matchEditor() {
       return matchEditor;
     },
-    matchOpen,
+    matchOpen, matchSeconds,
     savePlayers,
     selectEvent,
     toggleClock,

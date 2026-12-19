@@ -2,6 +2,7 @@
   import { siteById, mapLimits } from '../domain/maps.js';
   import EntityStates from './EntityStates.svelte';
   import EventFields from './EventFields.svelte';
+  import { differences, eventLabel } from '../ui/review.js';
   import { types } from '../ui/events.js';
   import PlayerBar from './PlayerBar.svelte';
   import Feedback from './ui/Feedback.svelte';
@@ -13,8 +14,8 @@
   import { translate as tr } from '../i18n/index.js';
   import { matchTime } from '../domain/journal.js';
   import HuntPanel from './HuntPanel.svelte';
-  let { team, frame, spatial, rooms, entry, players, onsaveplayers, rows, clock, locked, expanded = $bindable(), newEvent, onselect,
-    onteam, ontoggle, onsettings, onreset } = $props();
+  let { team, frame, conflict, spatial, rooms, entry, players, onsaveplayers, rows, clock, locked, expanded = $bindable(), newEvent, onselect,
+    onteam, ontoggle, onsettings, onreset, onreview } = $props();
 </script>
 
 <div class="sessionBar">
@@ -153,8 +154,17 @@
               {#key entry}<EventFields {entry} {players} {rooms} />{/key}
             {/if}
             <Feedback id="matchFormError" alert hidden />
+            {#if conflict}
+              <div class="reviewConflict">
+                <p>{$tr('review.shared')} · {eventLabel(conflict.shared,$tr)}</p>
+                {#each differences(conflict.shared,conflict.mine,$tr) as line}<p>{line}</p>{/each}
+              </div>
+            {/if}
             <div class="matchFormActions">
               <Button variant="confirm" icon="check" type="submit" id="matchSave">{$tr("ProfileDialog.enregistrer")}</Button>
+              {#if conflict}
+                <Button type="submit" id="matchOverride" variant="warning" class="whitespace-normal">{$tr('review.retry')}</Button>
+              {/if}
               <Button variant="ghost" id="matchCancel">
                 {$tr("Tracker.annuler")}
               </Button>
@@ -164,7 +174,11 @@
         </div>
         <div class="matchJournal @container">
           <div class="matchJournalHead">
-            <Title>{$tr("Tracker.historique")}</Title>
+            <div class="flex flex-wrap items-center gap-2">
+              <Title>{$tr("Tracker.historique")}</Title>
+              <Button id="reviewOpen" variant="link" size="sm" icon="clock" aria-haspopup="dialog"
+                onclick={onreview}>{$tr('review.title')}</Button>
+            </div>
             <label for="matchCategory" class="matchCategory @max-[19rem]:w-full @max-[19rem]:[&_select]:w-full">
               <span class="sr-only">{$tr("Tracker.type_d_evenement_affiche")}</span><select id="matchCategory">
                 <option value="">{$tr("Tracker.tous_les_evenements")}</option><option value="hunt">{$tr("Tracker.chasses")}</option><option

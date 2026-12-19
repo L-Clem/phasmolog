@@ -4,14 +4,14 @@
   import { translate as tr } from '../i18n/index.js';
   import { matchTime } from '../domain/journal.js';
 
-  let { frame, onselect, editing } = $props();
+  let { frame, onselect, editing, readonly = false } = $props();
   const states = $derived(frame?.current);
   const number = value => new Intl.NumberFormat(document.documentElement.lang,
     {maximumFractionDigits:3}).format(value);
 </script>
 
 {#snippet action(kind)}
-  {#if !frame.selected}
+  {#if !readonly && !frame.selected}
     <Button size="sm" variant="link" class="whitespace-normal" disabled={editing}
       data-state-action={kind} onclick={e => onselect(kind,e.currentTarget)}>
       {$tr('events.'+kind)}
@@ -34,8 +34,9 @@
   </article>
 {/snippet}
 
-<Disclosure id="entityStates">
+<Disclosure id={readonly ? 'reviewStates' : 'entityStates'}>
   {#snippet heading()}{$tr('states.title')}{/snippet}
+  {#if !readonly}
   <div class="stateToolbar">
     <label>{$tr('states.moment')}
       <select id="entityMoment">
@@ -47,6 +48,7 @@
     </label>
     {#if frame}<time class="matchStamp" datetime="PT{frame.at}S">{matchTime(frame.at)}</time>{/if}
   </div>
+  {/if}
   {#if states}
     {@const g = states.Gallu}
     {@const o = states.Onryo}
@@ -116,7 +118,7 @@
       {#snippet banshee()}
         {#if frame.target}<p>{$tr(states.Banshee.target ? 'players.confirmed' : 'players.suspected')}</p>{/if}
         {@render timer($tr('states.retarget'),frame.retargetAt)}
-        {#if !frame.selected}
+        {#if !readonly && !frame.selected}
           <div><Button variant="link" size="sm" disabled={editing} aria-haspopup="dialog"
             onclick={() => document.getElementById('playersOpen').click()}>{$tr('players.title')}</Button></div>
         {/if}
