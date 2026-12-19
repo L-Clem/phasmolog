@@ -1,8 +1,8 @@
-<script>
-  import { translate as tr } from '../i18n/index.js';
-  import { matchTime } from '../domain/journal.js';
-  import { entityFrame } from '../ui/entity-states.js';
-  import { actorLabel, fieldLabel, formatValue, eventLabel, differences } from '../ui/review.js';
+<script lang="ts">
+  import { translate as tr } from '../i18n/index.ts';
+  import { matchTime } from '../domain/journal.ts';
+  import { entityFrame } from '../ui/entity-states.ts';
+  import { actorLabel, fieldLabel, formatValue, eventLabel, differences } from '../ui/review.ts';
   import EntityStates from './EntityStates.svelte';
   import Button from './ui/Button.svelte';
   import DialogHeader from './ui/DialogHeader.svelte';

@@ -1,6 +1,6 @@
-<script>
+<script lang="ts">
   import ToggleButton from './ui/ToggleButton.svelte';
-  import { translate as tr } from '../i18n/index.js';
+  import { translate as tr } from '../i18n/index.ts';
   let { rows, onproof } = $props();
   const icons = {
     e: 'M2 12h4l3 -8 5 16 3 -8h5',

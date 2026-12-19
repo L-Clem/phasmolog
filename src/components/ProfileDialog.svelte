@@ -1,7 +1,7 @@
-<script>
+<script lang="ts">
   import Disclosure from './ui/Disclosure.svelte';
   import Button from './ui/Button.svelte';
-  import { translate as tr, language, changeLanguage } from '../i18n/index.js';
+  import { translate as tr, language, changeLanguage } from '../i18n/index.ts';
   import RewardRows from './RewardRows.svelte';
   import Icon from './ui/Icon.svelte';
   import CloseButton from './ui/CloseButton.svelte';

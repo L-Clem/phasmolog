@@ -1,10 +1,10 @@
-<script>
+<script lang="ts">
   import Feedback from './ui/Feedback.svelte';
   import ButtonGroup from './ui/ButtonGroup.svelte';
   import DialogHeader from './ui/DialogHeader.svelte';
   import Button from './ui/Button.svelte';
-  import { translate as tr } from '../i18n/index.js';
-  import { fieldLabel, formatValue, differences } from '../ui/review.js';
+  import { translate as tr } from '../i18n/index.ts';
+  import { fieldLabel, formatValue, differences } from '../ui/review.ts';
   let failed = $state(null);
   let { team, players, onidentify, onresolve } = $props();
   const me = $derived(team.roster?.find(slot => slot.number === team.number)?.identity);

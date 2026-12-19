@@ -1,6 +1,6 @@
-<script>
-  import { roomKinds } from '../domain/catalog.js';
-  import { translate as tr } from '../i18n/index.js';
+<script lang="ts">
+  import { roomKinds } from '../domain/catalog.ts';
+  import { translate as tr } from '../i18n/index.ts';
   let { signals } = $props();
   const headings = {
     orb: 'rooms.localisation_directe',

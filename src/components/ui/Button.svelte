@@ -1,6 +1,6 @@
-<script>
+<script lang="ts">
   import Icon from './Icon.svelte';
-  import { tooltip } from './tooltip.js';
+  import { tooltip } from './tooltip.ts';
 
   let {
     children, variant = 'secondary', size = 'md', icon, iconPosition = 'start',

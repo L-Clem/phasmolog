@@ -44,16 +44,16 @@ Le salon utilise les valeurs `connected`, `reconnecting` et `available` de la se
 
 ## Recette reproductible
 
-Après `npm ci`, lancer les tests Node et le parcours facultatif Chromium. Playwright est une dépendance locale de vérification. Il reste hors du paquet livré.
+Après `deno install --frozen`, lancer les tests Deno et le parcours facultatif Chromium. Playwright est une dépendance locale de vérification. Il reste hors du paquet livré.
 
 ```sh
-npm test
-npm install --no-save --package-lock=false playwright
-npx playwright install chromium
-npm run test:ui -- --screenshots
+deno task test
+deno add --dev npm:playwright
+deno run -A npm:playwright install chromium
+deno task test:ui --screenshots
 ```
 
-Le parcours [responsive.cjs](../../test/responsive.cjs) lit la compilation Vite et simule le salon sans joindre Cloudflare. Il vérifie les vues française et anglaise à 320, 390, 768, 844, 992, 1 280 et 1 680 px, les débordements horizontaux, les changements de preuve, la navigation, les fenêtres, les présences, la reprise et le focus clavier. Les captures à 390 et 1 280 px sont enregistrées dans `output/ui/` pour revue visuelle. Elles ne constituent pas une comparaison automatique pixel par pixel.
+Le parcours [responsive.ts](../../test/responsive.ts) lit la compilation Vite et simule le salon sans joindre Cloudflare. Il vérifie les vues française et anglaise à 320, 390, 768, 844, 992, 1 280 et 1 680 px, les débordements horizontaux, les changements de preuve, la navigation, les fenêtres, les présences, la reprise et le focus clavier. Les captures à 390 et 1 280 px sont enregistrées dans `output/ui/` pour revue visuelle. Elles ne constituent pas une comparaison automatique pixel par pixel.
 
 ## Joueurs et salon
 
@@ -93,16 +93,16 @@ La recette navigateur vérifie la navigation dans les révisions, le classement,
 
 ## Audit et finition · 4.8
 
-Après la recette de base, les outils facultatifs suivants permettent de reproduire le contrôle complet sous Node.js 24. Ils restent hors du paquet web. Les versions utilisées localement sont Playwright 1.64.1, axe-core 4.14.0 et Miniflare 5.20261104.0-beta.
+Après la recette de base, les outils facultatifs suivants permettent de reproduire le contrôle complet sous Deno 2.9. Ils restent hors du paquet web. Les versions utilisées localement sont Playwright 1.64.1, axe-core 4.14.0 et Miniflare 5.20261104.0-beta.
 
 ```sh
-npm install --no-save --package-lock=false playwright@1.64.1 axe-core@4.14.0 miniflare@5.20261104.0-beta
-npx playwright install chromium
-npm run test:audit
-node test/performance.mjs
+deno add --dev npm:playwright@1.64.1 npm:axe-core@4.14.0 npm:miniflare@5.20261104.0-beta
+deno run -A npm:playwright install chromium
+deno task test:audit
+deno run -A test/performance.ts
 ```
 
 - **Responsive** — Les parcours couvrent les deux langues et les sept formats de fenêtre. La vérification inclut les pages des réglages, les profils enregistrés, le comparateur, le guide, les pièces, les joueurs, les événements, les cartes, les états, la relecture et les conflits. Le mode simple et le mode expert sont vérifiés dans la liste et dans le guide.
 - **Accessibilité** — Axe examine le document ou le dialogue actif à 390 et 1 280 px. Le parcours vérifie aussi le clavier, les libellés, les identifiants, la navigation de retour et les débordements. Chaque fiche des deux répertoires est ouverte à 320 et 1 280 px dans chaque langue. Ces contrôles ne certifient pas la conformité WCAG.
-- **WebSocket** — Le scénario de [quatre clients](../../test/multiplayer.cjs) utilise le Worker et le Durable Object SQLite sur la boucle locale. Il emploie la date de compatibilité du 1er octobre 2026 pour le runtime local. Les fichiers Vite sont servis au navigateur par le banc de test. Aucune ressource Cloudflare distante n’est créée.
+- **WebSocket** — Le scénario de [quatre clients](../../test/multiplayer.ts) utilise le Worker et le Durable Object SQLite sur la boucle locale. Il emploie la date de compatibilité du 1er octobre 2026 pour le runtime local. Les fichiers Vite sont servis au navigateur par le banc de test. Aucune ressource Cloudflare distante n’est créée.
 - **Performances** — La mesure sur 150 contributions est indépendante du rendu. Comparer les révisions sur la même machine, au repos. Les résultats dépendent du processeur, du ramasse-miettes et de la composition du journal.

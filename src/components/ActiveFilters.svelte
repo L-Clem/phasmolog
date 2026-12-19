@@ -1,7 +1,7 @@
-<script>
+<script lang="ts">
   import ButtonGroup from './ui/ButtonGroup.svelte';
   import { tick } from 'svelte';
-  import { translate as tr } from '../i18n/index.js';
+  import { translate as tr } from '../i18n/index.ts';
   import Button from './ui/Button.svelte';
   import RemoveButton from './ui/RemoveButton.svelte';
   let { exclusions, signs, onrestore, onuncheck } = $props();

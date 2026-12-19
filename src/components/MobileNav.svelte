@@ -1,7 +1,7 @@
-<script>
+<script lang="ts">
   import Button from './ui/Button.svelte';
   import { onMount } from 'svelte';
-  import { translate as tr } from '../i18n/index.js';
+  import { translate as tr } from '../i18n/index.ts';
   import Icon from './ui/Icon.svelte';
   let { count, onnavigate } = $props();
   let active = $state('');

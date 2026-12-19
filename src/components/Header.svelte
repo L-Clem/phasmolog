@@ -1,5 +1,5 @@
-<script>
-  import { translate as tr } from '../i18n/index.js';
+<script lang="ts">
+  import { translate as tr } from '../i18n/index.ts';
   import WikiLinks from './WikiLinks.svelte';
   let { onghosts, onbehaviors } = $props();
 </script>

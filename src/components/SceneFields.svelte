@@ -1,6 +1,6 @@
-<script>
-  import { translate as tr } from '../i18n/index.js';
-  import { sceneRooms } from '../ui/spatial.js';
+<script lang="ts">
+  import { translate as tr } from '../i18n/index.ts';
+  import { sceneRooms } from '../ui/spatial.ts';
   import Button from './ui/Button.svelte';
 
   let { fact, rooms, players } = $props();

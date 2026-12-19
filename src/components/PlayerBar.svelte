@@ -1,9 +1,9 @@
-<script>
+<script lang="ts">
   import { tick } from 'svelte';
-  import { translate as tr } from '../i18n/index.js';
-  import { matchTime } from '../domain/journal.js';
-  import { validName } from '../domain/identity.js';
-  import { playerDraft } from '../ui/players.js';
+  import { translate as tr } from '../i18n/index.ts';
+  import { matchTime } from '../domain/journal.ts';
+  import { validName } from '../domain/identity.ts';
+  import { playerDraft } from '../ui/players.ts';
   import Button from './ui/Button.svelte';
   import DialogHeader from './ui/DialogHeader.svelte';
 

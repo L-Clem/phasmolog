@@ -1,6 +1,6 @@
-<script>
+<script lang="ts">
   import ConfirmButton from './ConfirmButton.svelte';
-  import { translate as tr } from '../../i18n/index.js';
+  import { translate as tr } from '../../i18n/index.ts';
   let { label, children, dismiss = false, confirmation, onclick, ...attributes } = $props();
 </script>
 

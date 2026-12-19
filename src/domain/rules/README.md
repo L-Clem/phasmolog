@@ -1,19 +1,19 @@
 # Moteur d’enquête
 
-Le moteur s’exécute sous Node 24 ou dans le navigateur. Il utilise les modules métier du site et le codec de données de `sync/protocol.js`. Aucun import Svelte, DOM, WebSocket natif, stockage ou horloge système n’est nécessaire. Le contrôleur passe par `src/ui/investigation.js` pour calculer le diagnostic, le guide, les actions disponibles, les fiches du wiki, les pièces, le journal et les paramètres de contrat. L’application fournit un traducteur et un séparateur décimal. Un changement de langue reconstruit les libellés sans modifier les choix partagés.
+Le moteur s’exécute sous Deno 2.9 ou dans le navigateur. Il utilise les modules métier du site et le codec de données de `sync/protocol.ts`. Aucun import Svelte, DOM, WebSocket natif, stockage ou horloge système n’est nécessaire. Le contrôleur passe par `src/ui/investigation.ts` pour calculer le diagnostic, le guide, les actions disponibles, les fiches du wiki, les pièces, le journal et les paramètres de contrat. L’application fournit un traducteur et un séparateur décimal. Un changement de langue reconstruit les libellés sans modifier les choix partagés.
 
 ## Essayer et vérifier
 
-Depuis la racine, lancer `node --test test/dag.test.js test/engine.test.js test/drift.test.js test/hunts.test.js test/investigation-view.test.js`. La suite complète `npm test` vérifie aussi les traductions et la compilation Vite.
+Depuis la racine, lancer `deno test -A test/dag.test.ts test/engine.test.ts test/drift.test.ts test/hunts.test.ts test/investigation-view.test.ts`. La suite complète `deno task test` vérifie aussi les traductions et la compilation Vite.
 
-Les résultats de référence des observations sont consignés dans `test/fixtures/observations.js`. Ils fixent le comportement du profil Professionnel avec une seule observation. Une modification volontaire des règles demande de vérifier les différences et de mettre à jour uniquement les cas concernés, avec leur justification. Les tests ne régénèrent jamais ces valeurs à partir du moteur.
+Les résultats de référence des observations sont consignés dans `test/fixtures/observations.ts`. Ils fixent le comportement du profil Professionnel avec une seule observation. Une modification volontaire des règles demande de vérifier les différences et de mettre à jour uniquement les cas concernés, avec leur justification. Les tests ne régénèrent jamais ces valeurs à partir du moteur.
 
-La suite `test/drift.test.js` vérifie aussi des interactions entre règles, compare le cache à un calcul neuf après chaque action et son annulation, puis simule les six ordres de réception des modifications de trois invités. Elle détecte les écarts avec les références locales. Les mises à jour du jeu et du wiki nécessitent une nouvelle vérification documentaire.
+La suite `test/drift.test.ts` vérifie aussi des interactions entre règles, compare le cache à un calcul neuf après chaque action et son annulation, puis simule les six ordres de réception des modifications de trois invités. Elle détecte les écarts avec les références locales. Les mises à jour du jeu et du wiki nécessitent une nouvelle vérification documentaire.
 
-Dans `node --input-type=module` avec le code suivant sur l’entrée standard, ou dans un module à la racine du dépôt, essayer un déplacement spontané.
+Dans `deno run -` avec le code suivant sur l’entrée standard, ou dans un module à la racine du dépôt, essayer un déplacement spontané.
 
 ```js
-import { createEngine, newRound } from './src/domain/rules/engine.js';
+import { createEngine, newRound } from './src/domain/rules/engine.ts';
 
 const engine = createEngine(newRound('Professionnel'));
 const state = engine.snapshot();
@@ -57,11 +57,11 @@ flowchart TD
   rooms --> roomOrder
 ```
 
-Le schéma résume les étapes centrales. Le graphe réel est construit dans `engine.js`. Les entrées sont regroupées par section de l’état partagé. Un changement du journal peut recalculer tous les critères de chasse. Une mise à jour du chronomètre seul ne recalcule aucun résultat métier.
+Le schéma résume les étapes centrales. Le graphe réel est construit dans `engine.ts`. Les entrées sont regroupées par section de l’état partagé. Un changement du journal peut recalculer tous les critères de chasse. Une mise à jour du chronomètre seul ne recalcule aucun résultat métier.
 
 - `createDag(inputs, definitions)` compile une liste de règles `{ id, deps, compute }`. Les fonctions reçoivent leurs paramètres dans l’ordre des dépendances. Les doublons, références absentes et cycles sont rejetés avant le premier calcul.
 - `update(patch)` met à jour le cache en une transaction. Une exception annule le calcul. Une valeur primitive inchangée arrête la propagation. Les objets recalculés sont considérés comme nouveaux.
-- `resolve(defaultValue, decisions)` arbitre les décisions booléennes par priorité décroissante. À priorité égale, deux valeurs opposées signalent un conflit et rendent la valeur de repli. Le test A/B/C/D/F/G/M dans `test/dag.test.js` donne un exemple complet.
+- `resolve(defaultValue, decisions)` arbitre les décisions booléennes par priorité décroissante. À priorité égale, deux valeurs opposées signalent un conflit et rendent la valeur de repli. Le test A/B/C/D/F/G/M dans `test/dag.test.ts` donne un exemple complet.
 - `observation.<id>.checked`, `.active`, `.enabled`, `.scope` et `.visible` distinguent la sélection, la participation au calcul, la possibilité de modification, la pertinence et la visibilité. Le filtre expert local prime sur les modes `all` et `picked`. Une observation cochée reste décochable. La recherche textuelle et les catégories de présentation restent dans la vue.
 - `evidence.<clé>.selected`, `.paused`, `.visible`, `.confirmable` et `.excludable` décrivent les actions possibles. `progress` distingue les orbes bonus du Mimic. Les clés sont e (EMF 5), u (UV), o (orbes), s (Spirit Box), w (écriture), f (gel), d (DOTS).
 - `ghost.<nom>` indique la première étape éliminatoire. `diagnosis` regroupe les incompatibilités. Une contradiction qui viderait toutes les pistes au stade du journal conserve les pistes précédentes et signale `incompatibleJournal`. Le classement, les tolérances de mesure, les poids, le guide, le barème personnalisé et le classement des pièces proviennent du site. Ils constituent des aides au diagnostic.
@@ -84,20 +84,20 @@ console.log(result.conflict);
 
 - Une modification concurrente incompatible conserve la valeur de l’hôte pour la clé concernée. Les autres modifications valides sont appliquées. Une manche différente est rejetée. Utiliser `replace(snapshot, round)` pour ouvrir une manche plus récente. Une nouvelle session avec une numérotation réinitialisée utilise une nouvelle instance.
 - `snapshot()` conserve les intentions reçues, dont les preuves ±1 et les choix suspendus ±2. Le nœud `proofs` tente de rétablir les choix compatibles à chaque recalcul, dans l’ordre du catalogue à priorité égale. La vue doit lire les choix effectifs dans le graphe. Les valeurs dérivées ne sont jamais envoyées.
-- `preferences({ hideExpert, scope, skip })` reste local. Le changement de manche vide les questions ignorées. L’horloge reste dans le référentiel de l’hôte. Le décalage, les acquittements, le renvoi des éditions en attente et les connexions restent gérés par `sync/session.js`.
+- `preferences({ hideExpert, scope, skip })` reste local. Le changement de manche vide les questions ignorées. L’horloge reste dans le référentiel de l’hôte. Le décalage, les acquittements, le renvoi des éditions en attente et les connexions restent gérés par `sync/session.ts`.
 - Les tests simulent les échanges de données entre instances, sans ouvrir de connexion réseau.
 
 ## Rejeu et faits partagés
 
 ```js
-import { createEngine } from './engine.js'
+import { createEngine } from './engine.ts'
 const e = createEngine()
 e.recordFact(1, 0, { type: 'door' })
 e.recordFact(2, 10, { type: 'player', player: 2, status: 'alive', sanity: 60 }, 1)
 console.log(e.replayAt(60).ghostStates.current.Obambo)
 ```
 
-Le suivi des états utilise `replayAt` et la projection locale `ui/entity-states.js`. Les fiches combinent les états et les joueurs du même instant. En mode historique, la clé de la chasse désigne le profil de départ. Le temps restant de la phase de l’Obambo provient de `traits` et les échéances sont exprimées en secondes de partie. Les projections ne sont jamais envoyées aux pairs.
+Le suivi des états utilise `replayAt` et la projection locale `ui/entity-states.ts`. Les fiches combinent les états et les joueurs du même instant. En mode historique, la clé de la chasse désigne le profil de départ. Le temps restant de la phase de l’Obambo provient de `traits` et les échéances sont exprimées en secondes de partie. Les projections ne sont jamais envoyées aux pairs.
 
 L’historique de l’interface utilise `compareEvents` en sens inverse sur le journal brut. Il inclut les notes libres. La projection `eventLog` écarte ces notes, insère les fins virtuelles et regroupe les témoignages par signe et occurrence avec dédoublonnage des auteurs. Les filtres de consultation sont locaux.
 
@@ -108,7 +108,7 @@ L’historique de l’interface utilise `compareEvents` en sens inverse sur le j
 | roster, profile | Ordre d’arrivée en jeu `players` (1 à 4 identifiants distincts). Le profil `player, name, location` (unknown, inside, outside, truck) ne change ni les relevés ni les scènes. |
 | player | `player, status, sanity?` (alive, dead, disconnected). Une valeur null efface le relevé. La moyenne exige des statuts connus et des mesures simultanées pour tous les vivants. Elle complète une chasse à la même seconde si sa moyenne manque. |
 | target | Cible Banshee `player` ou null. Avec `confirmed: false`, la cible reste une hypothèse sans effet sur le diagnostic. Par compatibilité, omettre ce champ vaut confirmation. |
-| map | `size` vaut small, medium ou large. La clé facultative `site` doit correspondre à cette taille dans [maps.js](../maps.js). Les anciennes entrées sans site restent valides. |
+| map | `size` vaut small, medium ou large. La clé facultative `site` doit correspondre à cette taille dans [maps.ts](../maps.ts). Les anciennes entrées sans site restent valides. |
 | scene | `complete, players, ghostRoom?, rooms?, target?, device?, power?`. Les libellés de pièces référencées sont conservés dans `rooms`. Dans chaque position, `player` est requis. Les champs room, distance, path, visible, moving et equipment sont facultatifs. Distances en mètres, trajet distinct de la distance directe. La cible de poursuite est propre à la scène. |
 | door, age, object | Première ouverture, niveau observé `level` de 0 à 10, identifiant stable `object` de l’objet déplacé. |
 | protection, gallu | `item` parmi salt, crucifix, blind. État de référence `state` parmi normal, enraged, weakened. |
@@ -120,7 +120,7 @@ La scène est ponctuelle. En cas de scènes concurrentes à la même seconde, au
 
 ## Audit des 30 entités
 
-Les [trois tableaux du DAT](../../../docs/architecture/DAT-moteur.html#p8) relient chaque entité à sa fiche wiki. Les tests de `test/audit.test.js` fixent les profils de référence indépendamment du catalogue. Les seuils de filtrage conservent une marge de deux points. Les pouvoirs du Démon et de l’Onryo peuvent dépasser leur seuil ordinaire.
+Les [trois tableaux du DAT](../../../docs/architecture/DAT-moteur.html#p8) relient chaque entité à sa fiche wiki. Les tests de `test/audit.test.ts` fixent les profils de référence indépendamment du catalogue. Les seuils de filtrage conservent une marge de deux points. Les pouvoirs du Démon et de l’Onryo peuvent dépasser leur seuil ordinaire.
 
 Le délai après un crucifix consommé suit celui d’une fin de chasse. Une flamme qui protège de la tentative de l’Onryo compte dans le cycle suivant. L’observation `lit` désigne un allumage spontané, hors poupée vaudou. Les anciennes parties ne précisent pas cette cause. En cas de doute, retirer le signe. La structure des messages reste identique.
 
@@ -140,6 +140,6 @@ Les faits structurés complètent le journal. Les formulaires dédiés restent �
 
 ## Relecture locale · 4.7
 
-`createHistory(snapshot, at)` dans `review.js` mémorise les différences successives enregistrées par `record(snapshot, at, actor)`. La copie obtenue avec `freeze(now)` expose les repères et deux lectures. `review(index)` reconstruit le carnet vu par cet onglet. `review(null, seconde)` applique le journal corrigé à la dernière révision connue à cette seconde. La première révision restante sert de référence en cas de rétention partielle. Chaque copie figée réutilise un moteur indépendant. Les changements de position passent par `replace`. Les tests de dérive alternent chronologie et contributions dans les deux sens et comparent les résultats à un moteur neuf. La mesure locale se lance avec `node test/performance.mjs`.
+`createHistory(snapshot, at)` dans `review.ts` mémorise les différences successives enregistrées par `record(snapshot, at, actor)`. La copie obtenue avec `freeze(now)` expose les repères et deux lectures. `review(index)` reconstruit le carnet vu par cet onglet. `review(null, seconde)` applique le journal corrigé à la dernière révision connue à cette seconde. La première révision restante sert de référence en cas de rétention partielle. Chaque copie figée réutilise un moteur indépendant. Les changements de position passent par `replace`. Les tests de dérive alternent chronologie et contributions dans les deux sens et comparent les résultats à un moteur neuf. La mesure locale se lance avec `deno run -A test/performance.ts`.
 
 Le protocole fusionne séparément la note, l’activation du filtre et le reste d’un événement existant de même type. Deux mesures concurrentes incompatibles demandent un arbitrage. Le numéro de place optionnel appartient au message WebSocket. Il ne modifie ni le témoignage ni le DAG.

@@ -12,7 +12,7 @@
 <main>
 <div class="tag">Dossier d’architecture technique</div>
 <h1>Le moteur de règles</h1>
-<p class="lead">Le moteur transforme les choix d’une enquête en hypothèses, actions disponibles et explications. Il fonctionne sous Node.js et dans le navigateur.</p>
+<p class="lead">Le moteur transforme les choix d’une enquête en hypothèses, actions disponibles et explications. Il fonctionne sous Deno et dans le navigateur.</p>
 <div class="flow">
 <div><b>9 entrées</b>dont 7 partagées</div><i>→</i>
 <div><b>508 nœuds</b>801 dépendances</div><i>→</i>
@@ -48,7 +48,7 @@
 <header><b>Phasmolog</b> DAT · Moteur de règles</header>
 <main>
 <h2>Contrat d’entrée et API</h2>
-<p class="lead">Une instance contient une manche, une copie des entrées partagées et un cache de résultats. L’import principal se trouve dans src/domain/rules/engine.js.</p>
+<p class="lead">Une instance contient une manche, une copie des entrées partagées et un cache de résultats. L’import principal se trouve dans src/domain/rules/engine.ts.</p>
 <h3>Forme d’un instantané</h3>
 <table>
 <tr><th>Entrée</th><th>Contenu attendu</th></tr>
@@ -73,7 +73,7 @@
 <main>
 <h2>Exécution du graphe</h2>
 <p class="lead">Les arêtes décrivent le sens de propagation. L’ordre topologique garantit que chaque fonction lit les résultats de ses dépendances pour la même mise à jour.</p>
-<h3>Compilation dans dag.js</h3>
+<h3>Compilation dans dag.ts</h3>
 <p>Chaque règle déclare <code>id</code>, <code>deps</code> et <code>compute</code>. Le constructeur indexe les nœuds et leurs consommateurs. Un parcours en profondeur rejette les références absentes, les doublons et les cycles. En cas de cycle, l’erreur contient le chemin parcouru.</p>
 <table>
 <tr><th>Famille de nœuds</th><th>Cardinalité et contenu</th></tr>
@@ -138,7 +138,7 @@
 <h3>Priorité d’affichage</h3>
 <p><code>resolve</code> retient les décisions actives de priorité maximale. La portée <code>picked</code> ou <code>all</code> a priorité 10. Masquer un comportement expert a priorité 20. Si les décisions gagnantes se contredisent, la valeur de repli s’applique et <code>conflict</code> vaut vrai. La case conserve son intention.</p>
 <h3>Arbitrage du salon WebSocket</h3>
-<p><code>diff(before)</code> produit des changements de la forme <code>[groupe, clé, avant, après]</code>. <code>merge(changes, round)</code> écarte une autre manche. Pour la manche courante, le protocole vérifie la valeur précédente et conserve les modifications compatibles. L’application utilise directement ce même protocole dans <code>sync/session.js</code>.</p>
+<p><code>diff(before)</code> produit des changements de la forme <code>[groupe, clé, avant, après]</code>. <code>merge(changes, round)</code> écarte une autre manche. Pour la manche courante, le protocole vérifie la valeur précédente et conserve les modifications compatibles. L’application utilise directement ce même protocole dans <code>sync/session.ts</code>.</p>
 <aside><b>Invariant.</b> Compteurs et messages présentent les résultats locaux. Ouverture des volets, présence WebSocket et focus restent hors du DAG. Ces états ne modifient aucune preuve.</aside>
 </main>
 <footer><span>MOT · Lot 4.8</span><a href="#p1">Sommaire</a><span>05 / 16</span></footer>
@@ -150,20 +150,20 @@
 <h2>Vérification et extension</h2>
 <p class="lead">Le graphe expose ses dépendances et ses résultats. Un test reproductible permet de localiser une régression avant d’examiner l’interface.</p>
 <h3>Expérience reproductible</h3>
-<p>Enregistrer cet extrait dans un fichier <code>.mjs</code> à la racine du dépôt et l’exécuter avec Node.js 24.</p>
-<pre>import { createEngine } from './src/domain/rules/engine.js';<br>const e = createEngine();<br>const s = e.snapshot();<br>s.observations.move = true;<br>e.replace(s);<br>console.log(e.read('ghost.Goryo'));<br>console.log(e.explain('observation.Goryo.visible').map(n =&gt; n.id));</pre>
+<p>Enregistrer cet extrait dans un fichier <code>.ts</code> à la racine du dépôt et l’exécuter avec Deno 2.9.</p>
+<pre>import { createEngine } from './src/domain/rules/engine.ts';<br>const e = createEngine();<br>const s = e.snapshot();<br>s.observations.move = true;<br>e.replace(s);<br>console.log(e.read('ghost.Goryo'));<br>console.log(e.explain('observation.Goryo.visible').map(n =&gt; n.id));</pre>
 <p>Le premier résultat doit contenir <code>possible: false</code> et <code>eliminatedBy: 'roomPool'</code>. Le deuxième restitue les ancêtres dans l’ordre de calcul. <code>describe()</code> donne les liens sans les valeurs, ce qui facilite le partage d’un diagnostic sans le journal.</p>
 <h3>Filets de non-régression</h3>
 <table>
 <tr><th>Suite dans test/</th><th>Ce qu’elle vérifie</th></tr>
-<tr><td><code>dag.test.js</code></td><td>Cycles, dépendances, propagation, égalités de priorité et annulation d’une transaction en erreur.</td></tr>
-<tr><td><code>engine.test.js</code></td><td>Combinaisons des 30 entités, 8 748 couples quota et état ternaire des preuves, références des 81 observations et fenêtres temporelles.</td></tr>
-<tr><td><code>drift.test.js</code></td><td>Cohérence du cache après changements et annulations, classification, permutations des éditions et doublons réseau.</td></tr>
-<tr><td><code>hunts.test.js</code><br><code>investigation-view.test.js</code></td><td>Mesures de chasse, guide, traduction, fiches, pièces, profils et retour à une enquête locale.</td></tr>
+<tr><td><code>dag.test.ts</code></td><td>Cycles, dépendances, propagation, égalités de priorité et annulation d’une transaction en erreur.</td></tr>
+<tr><td><code>engine.test.ts</code></td><td>Combinaisons des 30 entités, 8 748 couples quota et état ternaire des preuves, références des 81 observations et fenêtres temporelles.</td></tr>
+<tr><td><code>drift.test.ts</code></td><td>Cohérence du cache après changements et annulations, classification, permutations des éditions et doublons réseau.</td></tr>
+<tr><td><code>hunts.test.ts</code><br><code>investigation-view.test.ts</code></td><td>Mesures de chasse, guide, traduction, fiches, pièces, profils et retour à une enquête locale.</td></tr>
 </table>
 <h3>Rejeu et non-régression</h3>
-<p><code>replay.test.js</code> fixe les bornes temporelles et spatiales. La suite de dérive compare chaque nœud à un moteur neuf après fusion, correction et retrait. Elle teste les six permutations de trois ajouts concurrents.</p>
-<p class="small">Lancer <code>npm test</code>. Toute modification des attentes de <code>test/fixtures/observations.js</code> demande une justification métier indépendante du moteur testé.</p>
+<p><code>replay.test.ts</code> fixe les bornes temporelles et spatiales. La suite de dérive compare chaque nœud à un moteur neuf après fusion, correction et retrait. Elle teste les six permutations de trois ajouts concurrents.</p>
+<p class="small">Lancer <code>deno task test</code>. Toute modification des attentes de <code>test/fixtures/observations.ts</code> demande une justification métier indépendante du moteur testé.</p>
 </main>
 <footer><span>MOT · Lot 4.8</span><a href="#p1">Sommaire</a><span>06 / 16</span></footer>
 </section>
@@ -233,7 +233,7 @@
 <tr><td><a href="https://phasmophobia.wattle.wiki/wiki/Obambo">Obambo</a><br><code>DUW</code></td><td>10 / 65<br>1,445 / 1,955</td><td>Alternance après 60 s puis toutes les 120 s. Seul le mode au départ réduit la durée de 20 %. La cadence peut changer pendant la chasse.</td></tr>
 </table>
 <p class="small">D · DOTS &nbsp; E · EMF 5 &nbsp; F · Gel &nbsp; O · Orbes &nbsp; S · Spirit Box &nbsp; U · UV &nbsp; W · Écriture &nbsp; * · Preuve forcée si quota positif</p>
-<aside><b>Contrôles.</b> Les tests de <code>audit.test.js</code> vérifient les profils et les limites. <code>engine.test.js</code> couvre les quotas. <code>replay.test.js</code> vérifie les transitions et <code>drift.test.js</code> la convergence.</aside>
+<aside><b>Contrôles.</b> Les tests de <code>audit.test.ts</code> vérifient les profils et les limites. <code>engine.test.ts</code> couvre les quotas. <code>replay.test.ts</code> vérifie les transitions et <code>drift.test.ts</code> la convergence.</aside>
 </main>
 <footer><span>MOT · Lot 4.8</span><a href="#p1">Sommaire</a><span>09 / 16</span></footer>
 </section>
@@ -276,7 +276,7 @@
 <p>La moyenne exige un effectif déclaré, des statuts connus et au moins un vivant. Tous les vivants doivent avoir une mesure de la même seconde. La fiche conserve la date de cette moyenne. Une chasse ne peut la reprendre qu’à cette seconde et en l’absence de valeur explicite. Le réglage du moniteur reste applicable.</p>
 <p>La Banshee utilise en priorité le relevé explicite de la cible, puis la mesure contemporaine de la cible confirmée. Sa mort ou sa déconnexion en jeu ouvre le délai de deux secondes avant succession selon l’ordre fourni.</p>
 <h3>Scénario de non-régression</h3>
-<aside><b>À 10 s.</b> J1 a 95 % et J2 a 35 %. La moyenne vaut 65 %. La suspicion sur J1 laisse la Banshee possible. Sa confirmation change le diagnostic. Renommer J2 à 11 s ne rajeunit aucune mesure. <code>drift.test.js</code> compare chaque nœud au rejeu complet après modification et vérifie la convergence entre pairs.</aside>
+<aside><b>À 10 s.</b> J1 a 95 % et J2 a 35 %. La moyenne vaut 65 %. La suspicion sur J1 laisse la Banshee possible. Sa confirmation change le diagnostic. Renommer J2 à 11 s ne rajeunit aucune mesure. <code>drift.test.ts</code> compare chaque nœud au rejeu complet après modification et vérifie la convergence entre pairs.</aside>
 </main>
 <footer><span>MOT · Lot 4.8</span><a href="#p1">Sommaire</a><span>11 / 16</span></footer>
 </section>
@@ -286,7 +286,7 @@
 <h2>Journal et rejeu</h2>
 <p class="lead">La clé d’un événement reste stable lors des corrections. Le moteur recalcule les états temporels à partir des entrées brutes conservées dans <code>journal</code>.</p>
 <h3>Trois lectures</h3>
-<ul><li><b>Historique.</b> Toutes les entrées persistées sont visibles, y compris les notes libres. Le tri inverse utilise <code>compareEvents</code> dans <code>rules/event-log.js</code>.</li>
+<ul><li><b>Historique.</b> Toutes les entrées persistées sont visibles, y compris les notes libres. Le tri inverse utilise <code>compareEvents</code> dans <code>rules/event-log.ts</code>.</li>
 <li><b>eventLog.</b> Le rejeu écarte les notes libres, insère les fins virtuelles, applique les priorités temporelles et groupe les témoignages. Une annotation textuelle ne modifie aucune règle.</li>
 <li><b>timeline.</b> Le diagnostic conserve ses critères de chasse, de santé, d’encens et d’apparition. Les faits datés alimentent les projections du graphe indépendamment des filtres d’affichage.</li></ul>
 <h3>Encodage des faits</h3>
@@ -313,7 +313,7 @@
 <tr><td>Moyenne</td><td>6</td><td>8</td><td>8 m</td></tr>
 <tr><td>Grande</td><td>2</td><td>7</td><td>10 m</td></tr>
 </table>
-<p>Le <a href="https://phasmophobia.wattle.wiki/wiki/Map">wiki des cartes</a> fournit les tailles et les limites électriques. Le <a href="https://justgameguides.com/game/phasmophobia/maps">catalogue v0.21</a> confirme les variantes restreintes. Le tutoriel est exclu. Dans <code>map</code>, la clé facultative <code>site</code> doit correspondre à <code>size</code> selon <code>domain/maps.js</code>.</p>
+<p>Le <a href="https://phasmophobia.wattle.wiki/wiki/Map">wiki des cartes</a> fournit les tailles et les limites électriques. Le <a href="https://justgameguides.com/game/phasmophobia/maps">catalogue v0.21</a> confirme les variantes restreintes. Le tutoriel est exclu. Dans <code>map</code>, la clé facultative <code>site</code> doit correspondre à <code>size</code> selon <code>domain/maps.ts</code>.</p>
 <h3>Mesures et incertitude</h3>
 <ul>
 <li>Une scène porte au plus quatre positions distinctes et cinq libellés de pièces référencées. Les joueurs morts ou partis du jeu sont exclus au moment du rejeu.</li>
@@ -352,7 +352,7 @@
 <header><b>Phasmolog</b> DAT · Moteur de règles</header>
 <main>
 <h2>Reconstruction historique</h2>
-<p class="lead">Dans <code>rules/review.js</code>, <code>createHistory</code> conserve une référence et les différences observées. La relecture utilise les mêmes règles que le carnet actif.</p>
+<p class="lead">Dans <code>rules/review.ts</code>, <code>createHistory</code> conserve une référence et les différences observées. La relecture utilise les mêmes règles que le carnet actif.</p>
 <h3>Reconstituer un point de lecture</h3>
 <table>
 <tr><th>Opération</th><th>Invariant</th></tr>
@@ -382,7 +382,7 @@
 <tr><td>Modes simple et expert</td><td>Les trois portées de visibilité sont locales. La préférence ne change ni le classement ni les données envoyées au salon.</td></tr>
 <tr><td>Langues et contrat</td><td>Les six difficultés utilisent les mêmes identifiants partagés. La traduction des champs et des valeurs intervient uniquement dans la présentation.</td></tr>
 </table>
-<aside><b>Mesure locale.</b> <code>node test/performance.mjs</code> crée 150 contributions espacées de cinq secondes, ignore dix lectures de chauffe et mesure 100 positions successives. Les percentiles 50 et 95 décrivent le calcul seul. Le rendu du navigateur est exclu.</aside>
+<aside><b>Mesure locale.</b> <code>deno run -A test/performance.ts</code> crée 150 contributions espacées de cinq secondes, ignore dix lectures de chauffe et mesure 100 positions successives. Les percentiles 50 et 95 décrivent le calcul seul. Le rendu du navigateur est exclu.</aside>
 </main>
 <footer><span>MOT · Lot 4.8</span><a href="#p1">Sommaire</a><span>16 / 16</span></footer>
 </section>

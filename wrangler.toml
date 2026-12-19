@@ -1,11 +1,11 @@
-# npm run build génère les fichiers statiques de la SPA.
+# deno task build génère les fichiers statiques de la SPA.
 name = "phasmolog"
-main = "worker/index.js"
+main = "worker/index.ts"
 compatibility_date = "2026-12-16"
-# Use npx wrangler preview for non-production branches.
+# Use deno run -A npm:wrangler preview for non-production branches.
 
 [build]
-command = "npm run build"
+command = "deno install --frozen && deno task check && deno task build"
 
 [assets]
 directory = "./dist"

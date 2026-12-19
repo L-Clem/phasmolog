@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import Button from './ui/Button.svelte';
   import ObservationTags from './ObservationTags.svelte';
   let { entry, ...attributes } = $props();

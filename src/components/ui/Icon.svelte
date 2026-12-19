@@ -28,7 +28,7 @@
   };
 </script>
 
-<script>
+<script lang="ts">
   let { name, size = 18, class: style } = $props();
   const solid = $derived(name === 'play' || name === 'pause');
 </script>

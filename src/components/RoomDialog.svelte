@@ -1,6 +1,6 @@
-<script>
+<script lang="ts">
   import Feedback from './ui/Feedback.svelte';
-  import { translate as tr } from '../i18n/index.js';
+  import { translate as tr } from '../i18n/index.ts';
   import RoomSignals from './RoomSignals.svelte';
   import RoomHistory from './RoomHistory.svelte';
   import DialogHeader from './ui/DialogHeader.svelte';

@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import CloseButton from './CloseButton.svelte';
   import Title from './Title.svelte';
   let { titleId, title, closeId, closeLabel, class: style } = $props();

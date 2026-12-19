@@ -48,14 +48,14 @@
 <h2>Composants et responsabilités</h2>
 <p class="lead">Le contrôleur relie les événements de la page à une instance du moteur. Svelte et les gestionnaires du DOM se partagent encore le rendu.</p>
 <h3>Du chargement au premier diagnostic</h3>
-<ol><li><code>src/main.js</code> initialise i18next. Le détecteur consulte la préférence enregistrée puis les langues du navigateur. Le français sert de repli.</li><li>Une fois le catalogue chargé, Svelte monte <code>App.svelte</code>. Le composant crée l’objet réactif <code>view</code> avec <code>$state</code>, puis appelle <code>start(view)</code> dans <code>onMount</code>.</li><li>Le contrôleur prépare les modules, initialise le profil Professionnel et tente de restaurer le dernier profil. Le premier <code>draw()</code> construit le graphe.</li></ol>
+<ol><li><code>src/main.ts</code> initialise i18next. Le détecteur consulte la préférence enregistrée puis les langues du navigateur. Le français sert de repli.</li><li>Une fois le catalogue chargé, Svelte monte <code>App.svelte</code>. Le composant crée l’objet réactif <code>view</code> avec <code>$state</code>, puis appelle <code>start(view)</code> dans <code>onMount</code>.</li><li>Le contrôleur prépare les modules, initialise le profil Professionnel et tente de restaurer le dernier profil. Le premier <code>draw()</code> construit le graphe.</li></ol>
 <table>
 <tr><th>Module dans src/</th><th>Responsabilité et frontière</th></tr>
 <tr><td><code>components/</code></td><td>Affiche les propriétés de la vue. Les actions comme le choix d’une preuve remontent par rappel. Les dialogues conservent leurs interactions locales.</td></tr>
-<tr><td><code>ui/controller.js</code></td><td>Conserve les choix, collecte les options du formulaire, pilote le guide et produit le modèle des cartes. Met aussi à jour des éléments du DOM.</td></tr>
-<tr><td><code>ui/investigation.js</code></td><td>Crée ou actualise le moteur, applique les préférences et donne accès aux nœuds calculés. Une instance par application montée.</td></tr>
-<tr><td><code>ui/wiki.js</code><br><code>ui/rooms.js</code><br><code>ui/journal.js</code></td><td>Gèrent les fiches, les relevés de pièces, l’édition des événements et l’horloge. Les trois lecteurs utilisent le même adaptateur.</td></tr>
-<tr><td><code>domain/</code></td><td>Fournit catalogue, contrats, règles, modèles de chasse et validation des événements. Le calcul fonctionne aussi sous Node.</td></tr>
+<tr><td><code>ui/controller.ts</code></td><td>Conserve les choix, collecte les options du formulaire, pilote le guide et produit le modèle des cartes. Met aussi à jour des éléments du DOM.</td></tr>
+<tr><td><code>ui/investigation.ts</code></td><td>Crée ou actualise le moteur, applique les préférences et donne accès aux nœuds calculés. Une instance par application montée.</td></tr>
+<tr><td><code>ui/wiki.ts</code><br><code>ui/rooms.ts</code><br><code>ui/journal.ts</code></td><td>Gèrent les fiches, les relevés de pièces, l’édition des événements et l’horloge. Les trois lecteurs utilisent le même adaptateur.</td></tr>
+<tr><td><code>domain/</code></td><td>Fournit catalogue, contrats, règles, modèles de chasse et validation des événements. Le calcul fonctionne aussi sous Deno.</td></tr>
 <tr><td><code>sync/</code></td><td>Sépare validation et fusion, gestion de la session et transport WebSocket.</td></tr>
 </table>
 <h3>Arrêt et changement de langue</h3>
@@ -138,7 +138,7 @@
 </table>
 <h3>Limites d’exploitation</h3>
 <p>Les messages sont limités à 128 Kio par invité et 2 000 000 octets côté hôte. Le salon répond automatiquement aux pings de 20 s. Après 45 s de silence ou une coupure, la place reste réservée 60 s. Un jeton en mémoire permet la reprise et la resynchronisation. En cas d’échec, l’invité retrouve son carnet solo. Les modifications en attente peuvent être perdues. Le rôle d’hôte reste fixe.</p>
-<p class="small">Références internes · worker/room.js · src/sync/session.js · src/sync/protocol.js</p>
+<p class="small">Références internes · worker/room.ts · src/sync/session.ts · src/sync/protocol.ts</p>
 </main>
 <footer><span>APP · Lot 4.8</span><a href="#p1">Sommaire</a><span>05 / 14</span></footer>
 </section>
@@ -149,11 +149,11 @@
 <h2>Livraison et diagnostic</h2>
 <p class="lead">Le déploiement distribue la compilation statique de Vite. Les fichiers sources des DAT restent hors du répertoire publié.</p>
 <h3>Construction reproductible</h3>
-<pre>npm ci
-npm test
-npm run build
-npm run preview</pre>
-<p>Utiliser Node.js 24 et <code>package-lock.json</code>. En développement, lancer <code>npm run dev</code>. Vite active Svelte et Tailwind CSS. Wrangler sert <code>dist/</code> et dirige <code>/api/room</code> vers le Worker. Le solo reste indépendant des quotas du relais.</p>
+<pre>deno install --frozen
+deno task test
+deno task build
+deno task preview</pre>
+<p>Utiliser Deno 2.9 et <code>deno.lock</code>. En développement, lancer <code>deno task dev</code>. Vite active Svelte et Tailwind CSS. Wrangler sert <code>dist/</code> et dirige <code>/api/room</code> vers le Worker. Le solo reste indépendant des quotas du relais.</p>
 <h3>Recette après modification</h3>
 <table>
 <tr><th>Contrôle</th><th>Résultat attendu et point de départ en cas d’écart</th></tr>
@@ -213,7 +213,7 @@ guest.merge(changes, engine.round)</pre>
 </table>
 <h3>Recette responsive</h3>
 <p>À moins de 992 px avec la taille de police par défaut, le carnet passe sur une colonne et la navigation basse apparaît. Sous 576 px, les actions de saisie du code et de la pièce passent sous le champ. Les marges protègent la zone de navigation du téléphone.</p>
-<aside><b>Vérification.</b> Après installation de Playwright et Chromium, lancer <code>npm run test:ui</code>. Le parcours local utilise les ressources compilées et un salon simulé, dans les deux langues. <code>npm test</code> couvre le moteur, le protocole et la reprise de session.</aside>
+<aside><b>Vérification.</b> Après installation de Playwright et Chromium, lancer <code>deno task test:ui</code>. Le parcours local utilise les ressources compilées et un salon simulé, dans les deux langues. <code>deno task test</code> couvre le moteur, le protocole et la reprise de session.</aside>
 </main>
 <footer><span>APP · Lot 4.8</span><a href="#p1">Sommaire</a><span>08 / 14</span></footer>
 </section>
@@ -231,7 +231,7 @@ guest.merge(changes, engine.round)</pre>
 <tr><td>Enquête</td><td>Chaque fiche J1 à J4 porte ses propres informations. Une nouvelle enquête efface les fiches et conserve les liens du salon. Vérifier ces liens si les numéros changent.</td></tr>
 </table>
 <h3>Saisie dans le suivi</h3>
-<p>Le brouillon reprend les fiches du moteur. Si une mise à jour les modifie pendant la saisie, le formulaire exige une relecture. À la validation, <code>ui/players.js</code> produit les faits modifiés à la même seconde. Le journal les sauvegarde en un lot. Le lien fournit un auteur facultatif et présélectionne le joueur du relevé individuel.</p>
+<p>Le brouillon reprend les fiches du moteur. Si une mise à jour les modifie pendant la saisie, le formulaire exige une relecture. À la validation, <code>ui/players.ts</code> produit les faits modifiés à la même seconde. Le journal les sauvegarde en un lot. Le lien fournit un auteur facultatif et présélectionne le joueur du relevé individuel.</p>
 <p>Les cartes associent le numéro stable, la dernière mesure datée et le statut déclaré. La présence réseau occupe une ligne séparée. Le dialogue utilise une grille de quatre, deux ou une colonne selon la largeur.</p>
 <aside><b>Livraison.</b> Déployer ensemble Worker et navigateur avec <code>phasmo.v4</code>. Le client contrôle <code>rulesVersion</code> 4.4 à l’accueil. Les tests de salon couvrent la reprise et les doublons. Playwright simule les présences en français et en anglais.</aside>
 </main>
@@ -330,7 +330,7 @@ guest.merge(changes, engine.round)</pre>
 </table>
 <h3>Quatre navigateurs</h3>
 <p>Miniflare exécute le Worker et le salon SQLite locaux. Les clients français et anglais testent les identités, la relecture isolée, la reconnexion, un désaccord hors ligne, la fusion de deux preuves, la nouvelle manche et le départ de l’hôte.</p>
-<aside><b>Portée.</b> La commande <code>npm run test:audit</code> nécessite les outils de recette décrits dans UI.md. Le parcours Chromium local laisse à vérifier les lecteurs d’écran, les appareils physiques et le réseau de production.</aside>
+<aside><b>Portée.</b> La commande <code>deno task test:audit</code> nécessite les outils de recette décrits dans UI.md. Le parcours Chromium local laisse à vérifier les lecteurs d’écran, les appareils physiques et le réseau de production.</aside>
 </main>
 <footer><span>APP · Lot 4.8</span><a href="#p1">Sommaire</a><span>14 / 14</span></footer>
 </section>

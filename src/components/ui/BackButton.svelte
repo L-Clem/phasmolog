@@ -1,6 +1,6 @@
-<script>
+<script lang="ts">
   import Button from './Button.svelte';
-  import { translate as tr } from '../../i18n/index.js';
+  import { translate as tr } from '../../i18n/index.ts';
   let props = $props();
 </script>
 

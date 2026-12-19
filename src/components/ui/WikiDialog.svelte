@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import BackButton from './BackButton.svelte';
   import CloseButton from './CloseButton.svelte';
   import Title from './Title.svelte';

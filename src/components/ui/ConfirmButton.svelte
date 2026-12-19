@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import Button from './Button.svelte';
   let { label, children, confirmation, onclick, ...attributes } = $props();
   let armed = $state(false);

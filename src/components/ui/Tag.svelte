@@ -6,7 +6,7 @@
   };
 </script>
 
-<script>
+<script lang="ts">
   let { children, kind = 'proof', confirmed = false } = $props();
 </script>
 

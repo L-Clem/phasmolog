@@ -1,6 +1,6 @@
-<script>
+<script lang="ts">
   import Disclosure from './ui/Disclosure.svelte';
-  import { translate as tr } from '../i18n/index.js';
+  import { translate as tr } from '../i18n/index.ts';
 </script>
 
 <div data-match-for="hunt" id="huntDetails">

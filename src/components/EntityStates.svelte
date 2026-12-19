@@ -1,8 +1,8 @@
-<script>
+<script lang="ts">
   import Disclosure from './ui/Disclosure.svelte';
   import Button from './ui/Button.svelte';
-  import { translate as tr } from '../i18n/index.js';
-  import { matchTime } from '../domain/journal.js';
+  import { translate as tr } from '../i18n/index.ts';
+  import { matchTime } from '../domain/journal.ts';
 
   let { frame, onselect, editing, readonly = false } = $props();
   const states = $derived(frame?.current);

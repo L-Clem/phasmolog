@@ -1,7 +1,7 @@
-<script>
+<script lang="ts">
   import Disclosure from './ui/Disclosure.svelte';
   import Button from './ui/Button.svelte';
-  import { translate as tr } from '../i18n/index.js';
+  import { translate as tr } from '../i18n/index.ts';
   let { rows, suggestions = false, onedit } = $props();
 </script>
 

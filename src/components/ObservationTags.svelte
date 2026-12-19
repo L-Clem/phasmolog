@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import Difficulty from './Difficulty.svelte';
   let { expert, filtering } = $props();
 </script>

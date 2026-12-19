@@ -1,9 +1,9 @@
-<script>
-  import { siteById, mapLimits } from '../domain/maps.js';
+<script lang="ts">
+  import { siteById, mapLimits } from '../domain/maps.ts';
   import EntityStates from './EntityStates.svelte';
   import EventFields from './EventFields.svelte';
-  import { differences, eventLabel } from '../ui/review.js';
-  import { types } from '../ui/events.js';
+  import { differences, eventLabel } from '../ui/review.ts';
+  import { types } from '../ui/events.ts';
   import PlayerBar from './PlayerBar.svelte';
   import Feedback from './ui/Feedback.svelte';
   import SessionToolbar from './SessionToolbar.svelte';
@@ -11,8 +11,8 @@
   import Icon from './ui/Icon.svelte';
   import RemoveButton from './ui/RemoveButton.svelte';
   import Title from './ui/Title.svelte';
-  import { translate as tr } from '../i18n/index.js';
-  import { matchTime } from '../domain/journal.js';
+  import { translate as tr } from '../i18n/index.ts';
+  import { matchTime } from '../domain/journal.ts';
   import HuntPanel from './HuntPanel.svelte';
   let { team, frame, conflict, spatial, rooms, entry, players, onsaveplayers, rows, clock, locked, expanded = $bindable(), newEvent, onselect,
     onteam, ontoggle, onsettings, onreset, onreview } = $props();

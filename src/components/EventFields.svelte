@@ -1,10 +1,10 @@
-<script>
-  import { translate as tr } from '../i18n/index.js';
-  import { matchTime } from '../domain/journal.js';
-  import { choices, types, categoryOf } from '../ui/events.js';
+<script lang="ts">
+  import { translate as tr } from '../i18n/index.ts';
+  import { matchTime } from '../domain/journal.ts';
+  import { choices, types, categoryOf } from '../ui/events.ts';
 
   import SceneFields from './SceneFields.svelte';
-  import { sites } from '../domain/maps.js';
+  import { sites } from '../domain/maps.ts';
 
   let { entry, players, rooms } = $props();
   const options = $derived(choices($tr));

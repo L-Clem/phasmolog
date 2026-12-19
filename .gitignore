@@ -1,9 +1,9 @@
-# npm (`npm ci`)
+# Deno (`deno install --frozen`)
 node_modules/
 npm-debug.log*
 *.log
 
-# Vite (`npm run build` writes dist/; preview and local env overrides)
+# Vite (`deno task build` writes dist/; preview and local env overrides)
 dist/
 dist-ssr/
 *.local
@@ -11,7 +11,7 @@ dist-ssr/
 .env.*
 !.env.example
 
-# Wrangler (`npx wrangler deploy` local state and secrets)
+# Wrangler (`deno run -A npm:wrangler deploy` local state and secrets)
 .wrangler/
 .dev.vars
 .dev.vars.*

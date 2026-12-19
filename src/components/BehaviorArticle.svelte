@@ -1,6 +1,6 @@
-<script>
+<script lang="ts">
   import Paragraphs from './ui/Paragraphs.svelte';
-  import { translate as tr } from '../i18n/index.js';
+  import { translate as tr } from '../i18n/index.ts';
   import Difficulty from './Difficulty.svelte';
   import Button from './ui/Button.svelte';
   import Title from './ui/Title.svelte';

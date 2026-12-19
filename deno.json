@@ -1,0 +1,16 @@
+{
+  "nodeModulesDir": "manual",
+  "compilerOptions": {
+    "lib": ["dom", "dom.iterable", "deno.ns", "esnext"],
+    "strict": false
+  },
+  "tasks": {
+    "dev": "deno run -A node_modules/vite/bin/vite.js",
+    "build": "deno task dev build",
+    "preview": "deno task dev preview",
+    "test": "deno test -A test/*.test.ts",
+    "check": "deno check src worker vite.config.ts docs/architecture/build.ts test/performance.ts test/*.test.ts",
+    "test:ui": "deno task build && deno run -A test/responsive.ts",
+    "test:audit": "deno task test:ui --audit && deno run -A test/multiplayer.ts"
+  }
+}

@@ -1,9 +1,9 @@
-<script>
+<script lang="ts">
   import BehaviorFilters from './BehaviorFilters.svelte';
   import ExpertFilter from './ui/ExpertFilter.svelte';
   import Button from './ui/Button.svelte';
-  import { translate as tr } from '../i18n/index.js';
-  import { lookup } from '../domain/catalog.js';
+  import { translate as tr } from '../i18n/index.ts';
+  import { lookup } from '../domain/catalog.ts';
   import ObservationTags from './ObservationTags.svelte';
   let { rows, expertFilter, hidden, onobserve } = $props();
 </script>

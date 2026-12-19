@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import Counter from './components/ui/Counter.svelte';
   import Feedback from './components/ui/Feedback.svelte';
   import Button from './components/ui/Button.svelte';
@@ -7,9 +7,9 @@
   import Title from './components/ui/Title.svelte';
   import ExpertFilter from './components/ui/ExpertFilter.svelte';
   import ActiveFilters from './components/ActiveFilters.svelte';
-  import { translate as tr } from './i18n/index.js';
+  import { translate as tr } from './i18n/index.ts';
   import { onMount } from 'svelte';
-  import { start } from './ui/controller.js';
+  import { start } from './ui/controller.ts';
   import Evidence from './components/Evidence.svelte';
   import GhostCard from './components/GhostCard.svelte';
   import GhostDialog from './components/GhostDialog.svelte';

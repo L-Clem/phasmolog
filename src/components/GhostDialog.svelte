@@ -1,5 +1,5 @@
-<script>
-  import { translate as tr } from '../i18n/index.js';
+<script lang="ts">
+  import { translate as tr } from '../i18n/index.ts';
   import WikiEntry from './WikiEntry.svelte';
   import GhostArticle from './GhostArticle.svelte';
   import WikiDialog from './ui/WikiDialog.svelte';

@@ -2,25 +2,25 @@
 
 Phasmolog is a browser-based investigation journal for **Phasmophobia**. Track evidence, ghost behavior, and hunt history to narrow down the list of possible ghosts. Use the journal on your own or share a live investigation with up to three other players.
 
-The [technical architecture documents](docs/architecture/README.md) describe the application and the rule engine in French. Run `node docs/architecture/build.mjs` to generate both PDFs.
+The [technical architecture documents](docs/architecture/README.md) describe the application and the rule engine in French. Run `deno run -A docs/architecture/build.ts` to generate both PDFs.
 
 ## Run locally
 
 The [standalone investigation engine](src/domain/rules/README.md) includes a dependency graph, rule sources, test instructions and examples for shared investigations. The UI uses one graph per investigation for live diagnostics, the guide, wiki, room tracking and contract settings.
 
-This guide covers the **Svelte 5** version. Use **Node.js 24** with npm. If you manage Node.js versions with NVM, check the active version with `node -v`.
+Use Deno 2.9+ for the TypeScript and Svelte 5 application.
 
 Open a terminal in the repository root and run the following commands.
 
 ```sh
-npm ci
-npm run dev
+deno install
+deno task dev
 ```
 
 Open the URL Vite prints in the terminal, usually `http://localhost:5173`. Vite reloads your changes automatically. Press `Ctrl+C` to stop the server.
 
-- `npm ci` installs the versions recorded in `package-lock.json`. Run it again when the lockfile changes.
-- For subsequent sessions, run `npm run dev`.
+- `deno install` installs the versions recorded in `deno.lock`. Run it again when the lockfile changes.
+- For subsequent sessions, run `deno task dev`.
 
 ## Use the journal
 
@@ -54,23 +54,23 @@ Room participants can set a public nickname and optionally link their seat to on
 
 The host validates edits and resolves conflicts. Cloudflare relays the messages over WebSocket. The relay can read their contents but does not store the investigation. An initial snapshot is followed by per-guest changes, with full snapshots for new rounds, conflicts or large changes. If the host does not return before the reservation expires, the room closes.
 
-For local multiplayer, run `npx wrangler dev --local --port 8787` from the repository root. Open the Wrangler URL in separate browser profiles, or use the Vite development server with Wrangler running on port 8787. The static preview alone supports solo play.
+For local multiplayer, run `deno run -A npm:wrangler dev --local --port 8787` from the repository root. Open the Wrangler URL in separate browser profiles, or use the Vite development server with Wrangler running on port 8787. The static preview alone supports solo play.
 
 ## Find your way around the code
 
 | Path | Responsibility |
 | --- | --- |
-| `src/main.js` and `src/App.svelte` | Application startup and page layout |
+| `src/main.ts` and `src/App.svelte` | Application startup and page layout |
 | `src/components/` | Svelte components and dialogs |
 | `src/components/ui/` | Reusable buttons, icons, headings, tags, dialog headers, and filters |
 | `src/theme.css` | Tailwind theme, including the high-contrast palette and responsive breakpoints |
 | `src/app.css` and `src/styles/` | Tailwind entry point, cascade layers, and shared component rules |
 | `src/ui/` | UI controllers, event handling, and DOM updates |
 | `src/i18n/` | Language selection, i18next and lazy-loaded JSON catalogs |
-| `src/domain/catalog.js` | Ghosts, evidence, and behaviors |
-| `src/domain/investigation.js` | Filtering, ranking, and suggested investigation steps |
-| `src/domain/contracts.js` | Contract settings and reward calculations |
-| `src/domain/journal.js` | Journal event types and validation |
+| `src/domain/catalog.ts` | Ghosts, evidence, and behaviors |
+| `src/domain/investigation.ts` | Filtering, ranking, and suggested investigation steps |
+| `src/domain/contracts.ts` | Contract settings and reward calculations |
+| `src/domain/journal.ts` | Journal event types and validation |
 | `src/sync/` | WebSocket client, session management, message validation and change merging |
 | `worker/` | WebSocket upgrades and one hibernating Durable Object per room |
 
@@ -87,17 +87,17 @@ Use `Disclosure` for native expandable sections, `Counter` for live counts and `
 ## Preview and verify a production build
 
 ```sh
-npm run build
-npm run preview
+deno task build
+deno task preview
 ```
 
 Vite writes the production files to `dist/`. Open the preview URL printed in the terminal. Rebuild after changing the source to see those changes in the preview.
 
-For the optional browser checks, install Playwright locally with `npm install --no-save --package-lock=false playwright`, run `npx playwright install chromium`, then `npm run test:ui`. Append `-- --screenshots` to save previews in `output/ui/`. The suite intercepts the room WebSocket locally.
+For the optional browser checks, install Playwright locally with `deno add --dev npm:playwright`, run `deno run -A npm:playwright install chromium`, then `deno task test:ui`. Append `--screenshots` to save previews in `output/ui/`. The suite intercepts the room WebSocket locally.
 
-Run `npm test` to check translation keys and verify that Vite keeps the catalogs in separate dynamic chunks. To inspect requests manually, open the Network panel and reload the preview. Only one of `fr-*.js` and `en-*.js` should load. Select the other language and check that its file appears then.
+Run `deno task check` to type-check the TypeScript modules and unit tests. Run `deno task test` to check translation keys and verify that Vite keeps the catalogs in separate dynamic chunks. To inspect requests manually, open the Network panel and reload the preview. Only one of `fr-*.js` and `en-*.js` should load. Select the other language and check that its file appears then.
 
-Use `$tr(...)` in Svelte and `tr(...)` in JavaScript. Keep the existing IDs and option values stable for saved profiles and multiplayer compatibility. Add new messages to both files in `src/i18n/locales/`.
+Use `$tr(...)` in Svelte and `tr(...)` in TypeScript. Keep the existing IDs and option values stable for saved profiles and multiplayer compatibility. Add new messages to both files in `src/i18n/locales/`.
 
 For a quick manual check, start a fresh investigation with the default settings. You should see 30 candidates initially and 13 after confirming EMF Level 5. If you change synchronization, connect two separate browser sessions and verify that edits propagate in both directions.
 
@@ -106,14 +106,14 @@ For a quick manual check, start a fresh investigation with the default settings.
 After installing dependencies, run a dry run from the repository root to verify the configuration without publishing.
 
 ```sh
-npx wrangler deploy --dry-run
+deno run -A npm:wrangler deploy --dry-run
 ```
 
 To publish, sign in with a Cloudflare account authorized to deploy **phasmolog**.
 
 ```sh
-npx wrangler login
-npx wrangler deploy
+deno run -A npm:wrangler login
+deno run -A npm:wrangler deploy
 ```
 
 ### Free plan and failure behavior

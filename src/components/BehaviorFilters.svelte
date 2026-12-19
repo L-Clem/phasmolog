@@ -1,6 +1,6 @@
-<script>
-  import { checks } from '../domain/catalog.js';
-  import { translate as tr } from '../i18n/index.js';
+<script lang="ts">
+  import { checks } from '../domain/catalog.ts';
+  import { translate as tr } from '../i18n/index.ts';
   let { wiki = false } = $props();
   const categories = [...new Set(checks.map((check) => check.cat))];
 </script>

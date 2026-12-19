@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   let { children, class: style, ...attributes } = $props();
 </script>
 
