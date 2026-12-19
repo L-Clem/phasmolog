@@ -121,13 +121,16 @@
     </div>
   </div>
   <footer>
-    <span>{$tr("App.30_entites_controle_du_12_decembre")}</span>
+    <span>{$tr("App.catalogueChecked")}</span>
     <a
-      href="https://www.kineticgames.co.uk/news/phasmophobia-v02100-december-update-patch-notes"
+      href="https://www.kineticgames.co.uk/news/Phasmophobia%20v0.21.1.0%20-%20Patch%20Notes"
       target="_blank"
       rel="noopener"
     >
-      {$tr("App.version_0_21_0_0")}
+      Version 0.21.1.0
+    </a>
+    <a href="https://www.kineticgames.co.uk/news/phasmophobia-hotfix-v0.21.0.1" target="_blank" rel="noopener">
+      {$tr("App.hotfix", { version: '0.21.0.1' })}
     </a>
     <a href="https://davoltamedia.com/en/phasmophobia/ghosts.html" target="_blank" rel="noopener">
       {$tr("App.vitesses_et_preuves_imposees")}

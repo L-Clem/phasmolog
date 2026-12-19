@@ -126,7 +126,10 @@ Le délai après un crucifix consommé suit celui d’une fin de chasse. Une fla
 
 ## Sources et limites
 
-Révision documentaire du 18 décembre 2026. La [mise à jour officielle 0.21.0.0](https://kineticgames.co.uk/news/phasmophobia-v02100-december-update-patch-notes) sert de repère de version. Les règles documentées du jeu priment sur les raccourcis du site.
+Révision du 19 décembre 2026 à partir de la [version 0.21.0.0](https://kineticgames.co.uk/news/phasmophobia-v02100-december-update-patch-notes). Les deux mises à jour suivantes ne signalent aucun changement des preuves, vitesses ou seuils de chasse.
+
+- Le [correctif 0.21.0.1 du 9 décembre](https://www.kineticgames.co.uk/news/phasmophobia-hotfix-v0.21.0.1) corrige les points d’événement en multijoueur et des problèmes graphiques sur Xbox et PC. Le carnet ne calcule pas ces points.
+- La [version 0.21.1.0 du 17 décembre](https://www.kineticgames.co.uk/news/Phasmophobia%20v0.21.1.0%20-%20Patch%20Notes) corrige la visibilité derrière les cachettes bloquées de Brownstone et retire cinq cachettes involontaires à Edgefield. On peut désormais éteindre l’ampli du garage avant une mesure au micro parabolique. Un joueur mort ne reçoit plus le bonus d’enquête parfaite. Ce bonus est indépendant du multiplicateur estimé par le carnet.
 
 | Domaine | Sources et vérification |
 | --- | --- |
