@@ -71,7 +71,10 @@ export class Room {
   }
 
   finish() {
-    for (const socket of this.active()) this.retire(socket, 4000);
+    // A pending close event must not recreate a reservation after deleteAll.
+    for (const socket of this.ctx.getWebSockets()) {
+      if (!socket.deserializeAttachment().retired) this.retire(socket, 4000);
+    }
     // With our compatibility date, deleteAll also cancels the room alarm.
     return this.ctx.storage.deleteAll();
   }

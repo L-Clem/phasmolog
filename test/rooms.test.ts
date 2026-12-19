@@ -79,7 +79,9 @@ test('The relay restores identities after hibernation and rejects guest broadcas
 
 test('Host leave deletes all room data and cancels recovery for disconnected guests', async () => {
   const host = socket(1), guest = socket(2), away = socket(3);
-  const ctx = context(host, guest, away);
+  const closing = socket(4);
+  closing.readyState = 2;
+  const ctx = context(host, guest, away, closing);
   ctx.storage.kv.put('extra', true);
   new Room(ctx).webSocketClose(away, 1006);
   assert.ok(ctx.storage.next);
@@ -89,6 +91,7 @@ test('Host leave deletes all room data and cancels recovery for disconnected gue
   assert.equal(host.closed, 4000);
   assert.equal(guest.closed, 4000);
   new Room(ctx).webSocketClose(guest, 1006);
+  new Room(ctx).webSocketClose(closing, 1006);
   assert.equal(ctx.storage.kv.size, 0);
   assert.equal(ctx.storage.next, null);
 });
@@ -241,6 +244,27 @@ test('Guest resumes with a private token and merges offline changes into a fresh
   assert.equal(c.session.visiting, true);
   c.session.leave();
   assert.deepEqual(c.state(), c.solo);
+});
+
+test('Stopping sharing during recovery resumes only to delete the old room', async t => {
+  const tick = clock(t);
+  const c = await client(t, true);
+  welcome(c, true);
+  c.connection.onclose({ code: 1006 });
+  c.session.leave();
+  assert.equal(c.team().code, '');
+  tick(1000);
+  assert.deepEqual(c.connection.protocols, [version, c.code, '1'.repeat(64)]);
+  welcome(c, true);
+  assert.deepEqual(c.connection.last, { kind: 'leave' });
+  assert.equal(c.team().code, '');
+
+  const host = socket(1), guest = socket(2);
+  const ctx = context(host, guest);
+  ctx.storage.kv.put('extra', true);
+  await new Room(ctx).webSocketMessage(host, JSON.stringify(c.connection.last));
+  assert.equal(guest.closed, 4000);
+  assert.equal(ctx.storage.kv.size, 0);
 });
 
 test('Host silence triggers a heartbeat timeout, recovery keeps the current journal', async t => {

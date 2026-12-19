@@ -361,6 +361,8 @@ export function createSession({
     },
     leave() {
       const visiting = !!local;
+      link?.leave();
+      link = null;
       disconnect();
       peerSetStatus(tr(visiting ? 'session.tu_as_retrouve_ton_enquete_locale' : 'session.partage_termine'));
       focus('peerInvite');

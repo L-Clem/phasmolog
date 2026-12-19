@@ -5,6 +5,7 @@ const delays = [1000, 2000, 4000, 8000, 15000];
 // A token belongs only to this tab, never to the public room code or the URL.
 export function openLink(invite, { welcome, packet, paused, ended }) {
   let socket, token, code = invite, stopped = false;
+  let leaving = false;
   let attempt = 0, expires = 0, retry, timeout, pulse, watchdog, limit;
 
   function clearConnection(closeCode) {
@@ -27,7 +28,13 @@ export function openLink(invite, { welcome, packet, paused, ended }) {
     globalThis.removeEventListener?.('offline', lost);
     (navigator as Navigator & {connection?: EventTarget}).connection?.removeEventListener?.('change', networkChanged);
     clearConnection(1000);
-    if (failed) ended();
+    if (failed && !leaving) ended();
+  }
+
+  function leave() {
+    // Keep the existing retry deadline, but resume only to close the host's room.
+    if (!invite && expires) leaving = true;
+    else stop();
   }
 
   function lost() {
@@ -93,7 +100,7 @@ export function openLink(invite, { welcome, packet, paused, ended }) {
           if (!accepted) {
             if (msg.kind === 'welcome' && msg.rulesVersion !== rulesVersion) {
               stop();
-              ended('version');
+              if (!leaving) ended('version');
               return;
             }
             if (msg.kind !== 'welcome' || !validCode(msg.code) || (code && code !== msg.code) ||
@@ -101,6 +108,7 @@ export function openLink(invite, { welcome, packet, paused, ended }) {
             accepted = true;
             code = msg.code;
             token = msg.token;
+            if (leaving) return stop();
             clearTimeout(timeout);
             clearTimeout(limit);
             attempt = expires = 0;
@@ -122,5 +130,5 @@ export function openLink(invite, { welcome, packet, paused, ended }) {
   (navigator as Navigator & {connection?: EventTarget}).connection?.addEventListener?.('change', networkChanged);
   // Let the caller install the link before a synchronous connection error.
   queueMicrotask(connect);
-  return { stop, retry: lost };
+  return { stop, leave, retry: lost };
 }
