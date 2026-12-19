@@ -4,8 +4,8 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import { writable, readonly } from 'svelte/store';
 
 const loaders = {
-  fr: () => import('./locales/fr.json', { with: { type: 'json' } }),
-  en: () => import('./locales/en.json', { with: { type: 'json' } }),
+  fr: () => import('./locales/fr.json'),
+  en: () => import('./locales/en.json'),
 };
 const detector = new LanguageDetector();
 const engine = i18next.createInstance();
