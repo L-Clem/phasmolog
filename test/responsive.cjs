@@ -15,11 +15,13 @@ async function check(page, name) {
       const selector = name.endsWith('-history') ? '.matchJournalHead' : '#matchForm';
       await page.locator(selector).evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
     }
+    if (name.endsWith('-states'))
+      await page.locator('#entityStates').evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
     const problems = await page.evaluate(() => {
       const issues = [];
       const area = document.querySelector('dialog[open]') || document.body;
       if (document.documentElement.scrollWidth > innerWidth) issues.push('page');
-      for (const el of [area, ...area.querySelectorAll('button, summary, form, [role=group], .matchBody, .pPage, #roomScroll, #pBody, #wikiScroll, #learnScroll')]) {
+      for (const el of [area, ...area.querySelectorAll('button, summary, form, .stateGrid, [data-entity-state], [role=group], .matchBody, .pPage, #roomScroll, #pBody, #wikiScroll, #learnScroll')]) {
         if (!el.clientWidth || !el.getClientRects().length) continue;
         if (el.scrollWidth > el.clientWidth + 2)
           issues.push((el.id || el.textContent.trim().slice(0,20)) + ' +' + (el.scrollWidth-el.clientWidth));
@@ -256,6 +258,36 @@ async function run(browser, locale) {
   changeScene(3,second,null);
   await page.waitForSelector('.sceneSummary strong',{state:'detached'});
   assert.equal(await page.locator('[data-fact=scene]').count(),1);
+  await page.emulateMedia({forcedColors:'none'});
+  await page.click('#entityStates summary');
+  await page.waitForSelector('[data-state-action=door]');
+  assert.equal(await page.locator('[data-entity-state]').count(),7);
+  await page.click('[data-state-action=door]');
+  assert.equal(await page.inputValue('#eventType'),'door');
+  await page.click('#matchSave');
+  await page.waitForSelector('[data-entity-state=Obambo] time');
+  const countdown = '[data-entity-state=Obambo] time';
+  assert.equal(await page.innerText(countdown),'01:00');
+  const age = {...snapshot,id:snapshot.id+2,author:3,fact:{type:'age',level:4}};
+  const updateAge = (serial,from,to) => relay({kind:'edit',from:'guest',round,serial,
+    changes:[['journal',String(age.id),from,to]]});
+  updateAge(4,null,age);
+  await page.waitForSelector('[data-entity-state="Thayé"] strong:has-text("4")');
+  await page.selectOption('#entityMoment',{index:1});
+  await page.waitForSelector('[data-state-action=age]',{state:'detached'});
+  assert.equal(await page.innerText('.stateToolbar time'),'00:30');
+  const corrected = {...age,fact:{type:'age',level:6}};
+  updateAge(5,age,corrected);
+  await page.waitForSelector('[data-entity-state="Thayé"] strong:has-text("6")');
+  await page.selectOption('#entityMoment',{index:0});
+  await page.waitForSelector('[data-state-action=age]');
+  await screen('states');
+  await page.click('#matchToggle');
+  await page.waitForFunction(selector => document.querySelector(selector)?.textContent !== '01:00',countdown);
+  await page.click('#matchToggle');
+  const paused = await page.innerText(countdown);
+  await page.waitForTimeout(1100);
+  assert.equal(await page.innerText(countdown),paused);
   await page.reload();
   await page.waitForSelector('.playerCard[data-player="2"] .text-denied');
   assert.equal(await page.locator('.playerCard .presence').count(), 0);

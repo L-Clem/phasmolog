@@ -1,5 +1,6 @@
 <script>
   import { siteById, mapLimits } from '../domain/maps.js';
+  import EntityStates from './EntityStates.svelte';
   import EventFields from './EventFields.svelte';
   import { types } from '../ui/events.js';
   import PlayerBar from './PlayerBar.svelte';
@@ -12,7 +13,7 @@
   import { translate as tr } from '../i18n/index.js';
   import { matchTime } from '../domain/journal.js';
   import HuntPanel from './HuntPanel.svelte';
-  let { team, spatial, rooms, entry, players, onsaveplayers, rows, clock, locked, expanded = $bindable(), newEvent, onselect,
+  let { team, frame, spatial, rooms, entry, players, onsaveplayers, rows, clock, locked, expanded = $bindable(), newEvent, onselect,
     onteam, ontoggle, onsettings, onreset } = $props();
 </script>
 
@@ -29,6 +30,7 @@
     <SessionToolbar {clock} {locked} {onteam} {ontoggle} {onsettings} {onreset} />
     <PlayerBar {players} {team} {expanded} onsave={onsaveplayers} />
     <div class="matchBody" id="matchBody" hidden={!expanded}>
+      <EntityStates {frame} {onselect} editing={!!entry} />
       <div class="matchLayout">
         <div class="matchEntry">
           <div class="matchClockActions">

@@ -75,3 +75,10 @@ Le parcours [responsive.cjs](../../test/responsive.cjs) lit la compilation Vite 
 - Depuis une chasse, reprendre son heure de départ. Afficher les scènes concurrentes pour que les joueurs puissent les départager.
 - Distinguer une valeur inconnue, une distance de zéro mètre et l’absence vérifiée d’appareil. Préciser quand tous les joueurs présents ont été recensés.
 - Vérifier la vue Playwright `scene`, la bascule en colonne unique sous 24 rem de largeur disponible et la restauration des libellés de pièces.
+
+## Suivi des états
+
+- Le panneau dépliable du suivi utilise `Disclosure` et les boutons communs. Les sept fiches passent sur une colonne quand la largeur disponible diminue.
+- Conserver les états inconnus, les hypothèses, les confirmations et les refus explicites dans le texte. Les vitesses correspondent au facteur de base de 100 %.
+- Masquer les raccourcis en consultation historique et les désactiver pendant une saisie. Seule la validation d’un formulaire modifie le journal.
+- Contrôler la vue Playwright `states` en français et en anglais, la pause du chrono et une correction distante sur une chasse sélectionnée.

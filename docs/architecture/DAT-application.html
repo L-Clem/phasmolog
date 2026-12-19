@@ -20,8 +20,7 @@
 <div><b>Interface</b>Diagnostic</div>
 </div>
 <h3>Périmètre du dossier</h3>
-<p>Ce dossier couvre le stockage, le partage et la livraison de la branche <code>migration</code>.</p>
-<p>Le navigateur héberge l’interface, le calcul et la session. Cloudflare sert les fichiers statiques et relaie les échanges en équipe. En coopération, l’onglet de l’hôte arbitre les modifications. Chaque participant recalcule les résultats à partir des entrées reçues.</p>
+<p>Cloudflare sert les fichiers et relaie les échanges. L’hôte arbitre les modifications. Chaque navigateur recalcule les résultats.</p>
 <h3>Sommaire</h3>
 <nav>
 <a href="#p2">Composants et responsabilités<span>02</span></a>
@@ -34,10 +33,11 @@
 <a href="#p9">Joueurs et identités du salon<span>09</span></a>
 <a href="#p10">Journal d’événements<span>10</span></a>
 <a href="#p11">Cartes et localisation<span>11</span></a>
+<a href="#p12">Suivi des états des entités<span>12</span></a>
 </nav>
-<aside><b>Lecture complémentaire.</b> Le DAT du moteur détaille les règles, les conflits métier et les interfaces de calcul. Le référentiel UI du lot 4.1 guide les prochains écrans du carnet.</aside>
+<aside><b>Lecture complémentaire.</b> Le DAT du moteur détaille les règles. Le référentiel UI décrit le système graphique.</aside>
 </main>
-<footer><span>APP · Lot 4.4</span><a href="#p1">Sommaire</a><span>01 / 11</span></footer>
+<footer><span>APP · Lot 4.5</span><a href="#p1">Sommaire</a><span>01 / 12</span></footer>
 </section>
 
 <section id="p2">
@@ -59,7 +59,7 @@
 <h3>Arrêt et changement de langue</h3>
 <p>Le démontage annule l’abonnement linguistique, le minuteur et les connexions. Un changement de langue recharge les libellés, reconstruit le moteur et réapplique les choix. Les valeurs internes des options restent stables pour les profils et les pairs.</p>
 </main>
-<footer><span>APP · Lot 4.4</span><a href="#p1">Sommaire</a><span>02 / 11</span></footer>
+<footer><span>APP · Lot 4.5</span><a href="#p1">Sommaire</a><span>02 / 12</span></footer>
 </section>
 
 <section id="p3">
@@ -87,7 +87,7 @@
 <p>Un changement de portée appelle <code>setScope</code>. La recherche textuelle et la catégorie restreignent ensuite la liste dans la vue. Un relevé de pièce appelle <code>replaceRooms</code> puis relit le classement des pièces.</p>
 <aside><b>Diagnostic d’un écart.</b> Vérifier successivement <code>seen</code>, le nœud <code>observation.Goryo.active</code>, sa visibilité et le filtre textuel. Effacer une recherche ne doit jamais décocher une observation.</aside>
 </main>
-<footer><span>APP · Lot 4.4</span><a href="#p1">Sommaire</a><span>03 / 11</span></footer>
+<footer><span>APP · Lot 4.5</span><a href="#p1">Sommaire</a><span>03 / 12</span></footer>
 </section>
 
 <section id="p4">
@@ -109,7 +109,7 @@
 <ul><li><b>Rechargement.</b> Le dernier profil enregistré et les événements locaux peuvent revenir. Les preuves et observations en mémoire repartent à zéro.</li><li><b>Départ d’un invité.</b> L’application restaure l’instantané local conservé en mémoire à l’entrée dans la session, tant que l’onglet existe.</li><li><b>Nouvelle enquête.</b> L’hôte réinitialise les choix, les pièces, le guide et le journal. Le contrat courant reste la base des réglages.</li></ul>
 <aside><b>Quand le stockage échoue.</b> Les choix restent utilisables en mémoire. Contrôler les avertissements de l’interface avant de compter sur une restauration après fermeture.</aside>
 </main>
-<footer><span>APP · Lot 4.4</span><a href="#p1">Sommaire</a><span>04 / 11</span></footer>
+<footer><span>APP · Lot 4.5</span><a href="#p1">Sommaire</a><span>04 / 12</span></footer>
 </section>
 
 <section id="p5">
@@ -138,7 +138,7 @@
 <p>Les messages sont limités à 128 Kio par invité et 2 000 000 octets côté hôte. Le salon répond automatiquement aux pings de 20 s. Après 45 s de silence ou une coupure, la place reste réservée 60 s. Un jeton en mémoire permet la reprise et la resynchronisation. En cas d’échec, l’invité retrouve son carnet solo. Les modifications en attente peuvent être perdues. Le rôle d’hôte reste fixe.</p>
 <p class="small">Références internes · worker/room.js · src/sync/session.js · src/sync/protocol.js</p>
 </main>
-<footer><span>APP · Lot 4.4</span><a href="#p1">Sommaire</a><span>05 / 11</span></footer>
+<footer><span>APP · Lot 4.5</span><a href="#p1">Sommaire</a><span>05 / 12</span></footer>
 </section>
 
 <section id="p6">
@@ -165,7 +165,7 @@ npm run preview</pre>
 <p>Les codes contiennent une description réseau. Les réserver aux participants et retirer des rapports partagés les codes, journaux et instantanés bruts.</p>
 <aside><b>Maintenance.</b> Le contrôleur lit encore certains champs directement dans le DOM. Lors d’un changement de composant, vérifier ses identifiants, les rappels Svelte et la forme de l’instantané transmis au moteur.</aside>
 </main>
-<footer><span>APP · Lot 4.4</span><a href="#p1">Sommaire</a><span>06 / 11</span></footer>
+<footer><span>APP · Lot 4.5</span><a href="#p1">Sommaire</a><span>06 / 12</span></footer>
 </section>
 <section id="p7">
 <header><b>Phasmolog</b> DAT · Application web</header>
@@ -191,7 +191,7 @@ guest.merge(changes, engine.round)</pre>
 <p>En Professionnel, charger un crucifix brûlé à 10 s puis une chasse naturelle filtrante à 32 s. Vérifier le Démon et le Mimic. Chez l’invité, confirmer les orbes. Seul le Mimic reste sur les deux postes. Annuler et vérifier le retour des deux pistes.</p>
 <aside><b>Périmètre.</b> Les fiches joueurs utilisent le journal partagé. Pour les anciennes observations de flamme rallumée, décocher le signe si la poupée vaudou a pu intervenir.</aside>
 </main>
-<footer><span>APP · Lot 4.4</span><a href="#p1">Sommaire</a><span>07 / 11</span></footer>
+<footer><span>APP · Lot 4.5</span><a href="#p1">Sommaire</a><span>07 / 12</span></footer>
 </section>
 <section id="p8">
 <header><b>Phasmolog</b> DAT · Application web</header>
@@ -213,7 +213,7 @@ guest.merge(changes, engine.round)</pre>
 <p>À moins de 992 px avec la taille de police par défaut, le carnet passe sur une colonne et la navigation basse apparaît. Sous 576 px, les actions de saisie du code et de la pièce passent sous le champ. Les marges protègent la zone de navigation du téléphone.</p>
 <aside><b>Vérification.</b> Après installation de Playwright et Chromium, lancer <code>npm run test:ui</code>. Le parcours local utilise les ressources compilées et un salon simulé, dans les deux langues. <code>npm test</code> couvre le moteur, le protocole et la reprise de session.</aside>
 </main>
-<footer><span>APP · Lot 4.4</span><a href="#p1">Sommaire</a><span>08 / 11</span></footer>
+<footer><span>APP · Lot 4.5</span><a href="#p1">Sommaire</a><span>08 / 12</span></footer>
 </section>
 <section id="p9">
 <header><b>Phasmolog</b> DAT · Application web</header>
@@ -233,7 +233,7 @@ guest.merge(changes, engine.round)</pre>
 <p>Les cartes associent le numéro stable, la dernière mesure datée et le statut déclaré. La présence réseau occupe une ligne séparée. Le dialogue utilise une grille de quatre, deux ou une colonne selon la largeur.</p>
 <aside><b>Livraison.</b> Déployer ensemble Worker et navigateur avec <code>phasmo.v4</code>. Le client contrôle <code>rulesVersion</code> 4.4 à l’accueil. Les tests de salon couvrent la reprise et les doublons. Playwright simule les présences en français et en anglais.</aside>
 </main>
-<footer><span>APP · Lot 4.4</span><a href="#p1">Sommaire</a><span>09 / 11</span></footer>
+<footer><span>APP · Lot 4.5</span><a href="#p1">Sommaire</a><span>09 / 12</span></footer>
 </section>
 <section id="p10">
 <header><b>Phasmolog</b> DAT · Application web</header>
@@ -253,7 +253,7 @@ guest.merge(changes, engine.round)</pre>
 <p>À l’ouverture, le contrôleur copie l’entrée. À la validation, il la compare à la version courante. Une modification reçue pendant la saisie impose de rouvrir la fiche. Une suppression distante ferme l’éditeur. Pour les envois simultanés, l’hôte arbitre selon la valeur attendue de la clé du journal.</p>
 <aside><b>Recette.</b> Vérifier en français et en anglais la lecture des observations longues, les filtres croisés, une note de 240 caractères, le conflit sur une même entrée et le rechargement. Les extensions spatiales du lot 4.4 exigent la version 4 du protocole.</aside>
 </main>
-<footer><span>APP · Lot 4.4</span><a href="#p1">Sommaire</a><span>10 / 11</span></footer>
+<footer><span>APP · Lot 4.5</span><a href="#p1">Sommaire</a><span>10 / 12</span></footer>
 </section>
 <section id="p11">
 <header><b>Phasmolog</b> DAT · Application web</header>
@@ -273,7 +273,26 @@ guest.merge(changes, engine.round)</pre>
 <p>Les faits carte et scène passent par les éditions du journal, avec auteur et identifiant stables. Les pairs partagent les mêmes identifiants de pièces et recalculent localement le résumé. Un ancien navigateur ne connaît pas les champs de localisation. Livrer le Worker et le client ensemble.</p>
 <aside><b>Recette.</b> Tester la création d’une pièce, les distances nulles, les champs inconnus, l’édition depuis une chasse et la restauration locale. La grille de position passe à une colonne lorsque le panneau fait moins de 24 rem.</aside>
 </main>
-<footer><span>APP · Lot 4.4</span><a href="#p1">Sommaire</a><span>11 / 11</span></footer>
+<footer><span>APP · Lot 4.5</span><a href="#p1">Sommaire</a><span>11 / 12</span></footer>
+</section>
+<section id="p12">
+<header><b>Phasmolog</b> DAT · Application web</header>
+<main>
+<h2>Suivi des états des entités</h2>
+<p class="lead">Dans Suivi, un panneau dépliable donne accès à sept hypothèses temporelles. Chaque participant peut consulter une chasse sans modifier la vue de ses coéquipiers.</p>
+<div class="flow"><div><b>Journal</b>Heure de partie</div><i>→</i><div><b>replayAt</b>Rejeu local</div><i>→</i><div><b>entityFrame</b>Instant choisi</div><i>→</i><div><b>EntityStates</b>Sept fiches</div></div>
+<h3>Deux modes de lecture</h3>
+<table>
+<tr><th>Mode</th><th>Comportement</th></tr>
+<tr><td>Chronomètre</td><td>À l’ouverture puis au changement de seconde, le contrôleur appelle le moteur avec le temps de partie. La pause arrête les décomptes. Le journal reste modifiable. Une correction force le recalcul même à seconde identique.</td></tr>
+<tr><td>Départ de chasse</td><td>Le sélecteur conserve l’identifiant de la chasse. Le panneau affiche les valeurs au départ et masque les raccourcis de saisie. Une correction rétroactive actualise ces valeurs. Supprimer la chasse sélectionnée rétablit le suivi courant.</td></tr>
+<tr><td>Raccourcis</td><td>Les commandes ouvrent les formulaires existants pour la cible, les protections ou les observations. L’utilisateur valide les faits dans le journal. Une saisie en cours désactive les raccourcis pour préserver le brouillon.</td></tr>
+</table>
+<h3>Durée de vie et synchronisation</h3>
+<p>La sélection et les fiches restent dans l’onglet. La synchronisation continue de transmettre le journal et l’horloge avec <code>phasmo.v4</code> et la révision 4.4. Les transitions locales ne créent aucun événement. À la reconnexion, le rejeu exploite les entrées reçues de l’hôte.</p>
+<aside><b>Recette.</b> Vérifier le repli du panneau, les intitulés en français et en anglais, la grille sur écran étroit, le gel du temps en pause et la réception d’un âge corrigé pendant la consultation d’une chasse. Les vitesses affichées correspondent à un facteur de 100 %.</aside>
+</main>
+<footer><span>APP · Lot 4.5</span><a href="#p1">Sommaire</a><span>12 / 12</span></footer>
 </section>
 </body>
 </html>

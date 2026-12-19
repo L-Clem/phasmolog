@@ -38,6 +38,8 @@ In the tracker, choose **Event or note** to log a timed event or a shared note. 
 
 Select a map in the tracker or enter its size manually. Use **Locate at hunt start** to record positions at the exact second of a hunt. Enter direct distances and path lengths separately. Leave unobserved values blank. Only mark a snapshot complete if it accounts for everyone in the investigation area.
 
+Open **Ghost states** in the tracker to follow seven time-dependent ghost profiles. Choose the current timer or a hunt start. Base speeds are shown at 100%. The selected view stays local. Use the shortcuts to log observations.
+
 ### Share an investigation over WebSocket
 
 1. The host opens the team panel, creates a session and privately shares the eight-character code. Anyone with the code can join and edit the journal until the room fills or closes.

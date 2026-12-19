@@ -2,6 +2,8 @@ import { playerView, playerDraft, playerFacts, playerEntries } from '../src/ui/p
 import { journalRecord, journalEntries, types, categoryOf } from '../src/ui/events.js';
 import { sites } from '../src/domain/maps.js';
 import { mapFact, sceneFact } from '../src/ui/spatial.js';
+import { entityFrame } from '../src/ui/entity-states.js';
+import { createInvestigationView } from '../src/ui/investigation.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
@@ -397,4 +399,79 @@ test('Localisation 4.4, carte et scène de pairs distincts, correction et collis
   assert.throws(() => sceneFact(fields,rooms));
   assert.throws(() => factEvent(5,0,{...scene,rooms}));
   assert.throws(() => factEvent(5,0,{...scene,rooms:[rooms[0],rooms[0]]}));
+});
+
+test('Suivi 4.5, sept états au départ, en chasse, à la transition et après correction', () => {
+  const initial = newRound();
+  initial.journal[1] = {...event(1,60,'hunt'),end:90};
+  const e = createEngine(initial);
+  const view = createInvestigationView();
+  const facts = [
+    [0,{type:'door'}], [1,{type:'profile',player:1,name:'Lou',location:'inside'}],
+    [2,{type:'target',player:1,confirmed:false}], [3,{type:'age',level:0}],
+    [4,{type:'object',object:9}], [5,{type:'object',object:9}],
+    [6,{type:'blowout'}], [7,{type:'blowout'}], [8,{type:'blowout'}],
+    [9,{type:'gallu',state:'normal'}], [58,{type:'protection',item:'salt'}],
+    [60,{type:'imitation',ghost:'Ombre'}], [65,{type:'age',level:3}],
+    [70,{type:'imitation',ghost:'Démon'}], [72,{type:'target',player:2}],
+  ];
+  facts.forEach(([at,f],i) => e.recordFact(i+2,at,f,1));
+  view.sync(e.snapshot(),{},0);
+  const live = at => entityFrame(view.replayAt(at));
+  const before = e.snapshot();
+  const prior = live(59);
+  assert.equal(prior.current.Gallu.due,60);
+  assert.equal(prior.current.Obambo.due,60);
+  assert.equal(prior.certainModel,'blank');
+  const start = entityFrame(view.replayAt(180),1);
+  assert.equal(start.at,60);
+  assert.equal(start.current.Gallu.mode,'enraged');
+  assert.equal(start.current.Obambo.due,180);
+  assert.equal(start.current.Obambo.aggressive,true);
+  assert.equal(start.current.Onryo.pending,true);
+  assert.equal(start.current.Deildegast.movedObjects,1);
+  assert.equal(start.current.Thayé.age,0);
+  assert.equal(start.current.Banshee.target,null);
+  assert.equal(start.target,1);
+  assert.equal(start.name,'Lou');
+  assert.equal(start.certainModel,'Ombre');
+  assert.equal(start.rejection,null);
+  assert.equal(live(80).current.Thayé.pendingAge,3);
+  assert.equal(live(80).rejection.reason,'busy');
+  const after = live(90);
+  assert.equal(after.current.Gallu.mode,'weakened');
+  assert.equal(after.current.Thayé.age,3);
+  assert.equal(after.current.Banshee.target,2);
+  assert.equal(after.current.Deildegast.movedObjects,0);
+  assert.equal(after.certainModel,null);
+  assert.equal(live(180).current.Obambo.due,300);
+  assert.equal(live(300).current.Obambo.due,420);
+  assert.deepEqual(e.snapshot(),before);
+  const changed = e.snapshot();
+  delete changed.journal[2];
+  delete changed.journal[1];
+  view.sync(changed,{},0);
+  const fallback = entityFrame(view.replayAt(100),1);
+  assert.equal(fallback.selected,null);
+  assert.equal(fallback.current.Obambo,null);
+  view.sync(newRound(),{},1);
+  assert.deepEqual(live(0),entityFrame(createEngine().replayAt(0)));
+});
+
+test('Les états affichés convergent après édition WebSocket sans synchroniser la vue', () => {
+  const initial = newRound(), host = createEngine(initial), guest = createEngine(initial);
+  host.recordFact(1,5,{type:'door'},1);
+  guest.recordFact(2,65,{type:'imitation',ghost:'Ombre'},2);
+  const a = host.diff(initial), b = guest.diff(initial);
+  host.merge(b);
+  guest.merge(a);
+  for (const at of [0,5,64,65,94,95,185]) {
+    const snapshot = host.snapshot();
+    const frame = entityFrame(host.replayAt(at));
+    assert.deepEqual(frame,entityFrame(guest.replayAt(at)));
+    assert.deepEqual(frame,entityFrame(createEngine(snapshot).replayAt(at)));
+    assert.deepEqual(host.diff(snapshot),[]);
+  }
+  assert.equal(entityFrame(host.replayAt(94)).certainModel,'Ombre');
+  assert.equal(entityFrame(host.replayAt(95)).certainModel,null);
 });

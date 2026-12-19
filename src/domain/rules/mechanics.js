@@ -25,10 +25,12 @@ export function traits({ age, movedObjects, sinceDoor, temperature, sanity } = {
   }
   if (sinceDoor != null) {
     if (!Number.isFinite(sinceDoor) || sinceDoor < 0) throw RangeError('Temps depuis l’ouverture');
-    const aggressive = sinceDoor >= 60 && (sinceDoor - 60) % 240 < 120;
+    const elapsed = sinceDoor - 60;
+    const aggressive = elapsed >= 0 && elapsed % 240 < 120;
+    const remaining = elapsed < 0 ? -elapsed : 120 - elapsed % 120;
     results.Obambo = aggressive
-      ? { aggressive, speed: 1.955, threshold: 65, durationFactor: 0.8 }
-      : { aggressive, speed: 1.445, threshold: 10, durationFactor: 1 };
+      ? { aggressive, remaining, speed: 1.955, threshold: 65, durationFactor: 0.8 }
+      : { aggressive, remaining, speed: 1.445, threshold: 10, durationFactor: 1 };
   }
   if (temperature != null) {
     if (!Number.isFinite(temperature)) throw RangeError('Température');

@@ -74,7 +74,7 @@ export function playerState(log) {
     const victim = members[target];
     const reading = teamReading(roster, members);
     hunts[e.id] = {
-      members: structuredClone(members), target,
+      members: structuredClone(members), target, suspected, retargetAt,
       average: reading?.at === e.at ? reading.value : null,
       living: roster?.filter(id => !['dead','disconnected'].includes(members[id]?.status)).length ?? null,
       targetSanity: e.observation?.target ?? (victim?.measuredAt === e.at ? victim.sanity : null),

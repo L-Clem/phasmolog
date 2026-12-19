@@ -260,3 +260,25 @@
 @container (width < 24rem) {
   .sceneGrid, .sceneTools { @apply grid-cols-1; }
 }
+
+#entityStates { @apply mb-3 min-w-0; }
+.stateToolbar { @apply flex items-end justify-between flex-wrap gap-2; }
+.stateToolbar label { @apply min-w-0 text-muted text-detail; }
+.stateToolbar select { @apply block max-w-full; }
+.stateToolbar time { @apply py-3; }
+.stateGrid {
+  @apply grid gap-2;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr));
+}
+.stateGrid article {
+  @apply m-0 min-w-0 flex flex-col gap-1 rounded-card border border-line bg-raised p-3 wrap-anywhere;
+}
+.stateGrid h3 { @apply m-0 text-body font-semibold text-paper; }
+.stateGrid strong { @apply text-mint text-body; }
+.stateGrid p, .stateGuide { @apply m-0 text-muted text-detail; }
+.stateGuide { @apply my-3; }
+.stateGrid .stateTimer { @apply text-paper; }
+.stateTimer time { @apply font-mono text-aux; }
+.stateGrid .stateWarning { @apply text-amber; }
+.stateGrid article > div { @apply mt-auto flex flex-wrap gap-1 pt-2; }
+.stateGrid article > div:empty { display: none; }

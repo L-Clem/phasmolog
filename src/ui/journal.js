@@ -13,7 +13,8 @@ import {
   matchValidEvent,
 } from '../domain/journal.js';
 import { playerView, playerFacts, playerEntries, nextEventId } from './players.js';
-import { journalEntries, factDetails, journalRecord } from './events.js';
+import { entityFrame } from './entity-states.js';
+import { types, journalEntries, factDetails, journalRecord } from './events.js';
 import { protocol } from '../domain/rules/contract.js';
 import { playerState } from '../domain/rules/players.js';
 
@@ -212,6 +213,21 @@ export function setupJournal(context) {
       ? tr('journal.aucun_evenement_de_ce_type')
       : tr('Tracker.demarre_le_chrono_puis_note_ta');
   }
+  let lastFrameSecond = null;
+  let selectedHunt = null;
+  function paintEntities(at, force = false) {
+    if (!$('entityStates').open) return;
+    if (!force && (selectedHunt != null || lastFrameSecond === at)) return;
+    const frame = entityFrame(context.rules.replayAt(at),selectedHunt);
+    selectedHunt = frame.selected;
+    lastFrameSecond = at;
+    view.entityFrame = frame;
+  }
+  $('entityStates').ontoggle = () => paintEntities(matchSeconds(),true);
+  $('entityMoment').onchange = () => {
+    selectedHunt = Number(val('entityMoment')) || null;
+    paintEntities(matchSeconds(),true);
+  };
   let nextRetarget = null;
   function paintPlayers(at) {
     let state = read('playerState');
@@ -231,6 +247,7 @@ export function setupJournal(context) {
   }
   function matchPaint(result, count) {
     paintPlayers(matchSeconds());
+    paintEntities(matchSeconds(),true);
     const {size,site,last,history} = read('spatialContext');
     view.spatial = {size,site,last,ambiguous: !!last && history.at(-2)?.at === last.at};
     const status = $('matchFilterStatus'),
@@ -388,6 +405,7 @@ export function setupJournal(context) {
     }
     matchSave();
     matchPaintClock();
+    paintEntities(matchSeconds(),true);
   }
   $('matchHunt').onclick = () => {
     const active = matchActiveHunt();
@@ -423,7 +441,7 @@ export function setupJournal(context) {
   $('matchSeeResult').onclick = () => moveFocus('result');
   function selectEvent(kind, button) {
     if (view.newEvent === kind) matchClose();
-    else if (kind === 'scene' || kind === 'map') matchEdit('note', null, button, kind);
+    else if (types.includes(kind) && kind !== 'note') matchEdit('note', null, button, kind);
     else matchEdit(kind, null, button);
   }
   $('matchForm').onsubmit = (event) => {
@@ -552,6 +570,7 @@ export function setupJournal(context) {
     if (match.since === null) return;
     const seconds = matchSeconds();
     matchTimeElement($('matchClock'), seconds);
+    paintEntities(seconds);
     if (nextRetarget !== null && nextRetarget <= seconds)
       paintPlayers(seconds);
     const hunt = matchActiveHunt();

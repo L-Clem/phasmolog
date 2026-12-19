@@ -105,7 +105,7 @@ export function ghostStates(log, players, spatial, options) {
     return {
       Gallu: gallu.read(), Onryo: flames.read(), Banshee: { target },
       'Le Mimic': mimic.read(at, active !== null),
-      Obambo: values.Obambo ?? null,
+      Obambo: values.Obambo ? { ...values.Obambo, due: at + values.Obambo.remaining } : null,
       Thayé: { age, pendingAge, ...values.Thayé },
       Deildegast: { movedObjects, ...values.Deildegast },
     };
